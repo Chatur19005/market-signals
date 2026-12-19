@@ -231,7 +231,7 @@ if (ln.getUTCHours() === SUMMARY_HOUR && state.lastSummary !== today) {
 
 for (const k of KEYS) state.lastCheck[k] = Date.now();
 state.updated = localStamp(Date.now()) + ' (local)';
-if (TG_TOKEN && !state.tgWelcomed) { await tgChat(); if (state.tgChat) { msgs.unshift(`✅ Market signals connected.\nYou'll get BTC, gold and Brent oil alerts here: new trades, TP1/TP2/stop hits, best-setup changes and a daily summary at ${SUMMARY_HOUR}:00.\nOpen trades right now: ${KEYS.filter(k => state.opens[k]).map(k => `${ASSETS[k].label} ${state.opens[k].side > 0 ? 'long' : 'short'} from ${fp(state.opens[k].entry, k)}`).join('; ') || 'none'}`); state.tgWelcomed = true; } }
+if (TG_TOKEN && !state.tgWelcomed) { const chat = await tgChat(); if (chat) { msgs.unshift(`✅ Market signals connected.\nYou'll get BTC, gold and Brent oil alerts here: new trades, TP1/TP2/stop hits, best-setup changes and a daily summary at ${SUMMARY_HOUR}:00.\nOpen trades right now: ${KEYS.filter(k => state.opens[k]).map(k => `${ASSETS[k].label} ${state.opens[k].side > 0 ? 'long' : 'short'} from ${fp(state.opens[k].entry, k)}`).join('; ') || 'none'}`); state.tgWelcomed = true; } }
 delete state.tgNew;
 for (const m of msgs) { await notify(m + '\n\nPaper trade signal, not financial advice.'); await sleep(1500); }
 if (!msgs.length) console.log('No new messages this run.');
