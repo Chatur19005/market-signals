@@ -75,6 +75,13 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:10px 8px;
     <div><div id="tvc"></div><div class="note">Orange EMA 20 · blue EMA 50 · grey EMA 200 · dashed lines: plan or open trade (entry, stop, TP1, TP2). Lower pane: RSI.</div></div>
   </div>
 </section>
+<section id="flow-sec" hidden><h2>Order flow (live)<small id="flowsub">Who is actually trading right now: aggressive buyers vs sellers, the order book around the price and the biggest trades. From Gate's live feed.</small></h2>
+  <div class="box" id="flowread" style="margin-bottom:12px;font-size:17px"></div>
+  <div class="plan" id="flowbox"></div>
+  <div id="flowc" style="height:230px;margin-top:12px;background:var(--card);border-radius:12px;border:1px solid var(--line)"></div>
+  <div class="note">Bars: buy minus sell volume each minute (green = buyers pushed harder). Line: running total since the start of the chart (CVD). Price rising while the line falls often means a weak move.</div>
+  <div class="scroll" style="margin-top:12px"><table id="bigtr"><thead><tr><th>Time</th><th>Big trade</th><th>Size</th><th>Price</th></tr></thead><tbody></tbody></table></div>
+</section>
 <section id="plan-sec"><h2 id="plantitle">Trade plan</h2><p id="plannote" style="margin:0 0 14px"></p><div class="plan" id="plan"></div></section>
 <section id="auto">
   <h2>Auto trades on this page<small id="autosub"></small></h2>
@@ -241,8 +248,8 @@ function applyLive(k,p){const b=D[k];if(!b||!b.length)return;let L=b[b.length-1]
   L.c=p;if(p>L.h)L.h=p;if(p<L.l)L.l=p}
 function onPrice(k,p){if(!isFinite(p)||p<=0)return;LIVE[k]=p;applyLive(k,p);checkExits(k,p);if(Date.now()-lastRender>(MODE==='1m'?1500:4000))render()}
 function stream(){const open=()=>{let s;try{s=new WebSocket('wss://api.gateio.ws/ws/v4/')}catch(e){setTimeout(open,8000);return}
-  s.onopen=()=>{liveOn=true;s.send(JSON.stringify({time:Math.floor(Date.now()/1000),channel:'spot.tickers',event:'subscribe',payload:SPOT.map(k=>ASSETS[k].pair)}));setMeta()};
-  s.onmessage=ev=>{try{const m=JSON.parse(ev.data);if(m.event==='update'&&m.result){const k=SPOT.find(x=>ASSETS[x].pair===m.result.currency_pair);if(k)onPrice(k,+m.result.last)}}catch(e){}};
+  s.onopen=()=>{liveOn=true;WS=s;s.send(JSON.stringify({time:Math.floor(Date.now()/1000),channel:'spot.tickers',event:'subscribe',payload:SPOT.map(k=>ASSETS[k].pair)}));FLOW.sub=null;flowSub();setMeta()};
+  s.onmessage=ev=>{try{const m=JSON.parse(ev.data);if(m.event!=='update'||!m.result)return;if(m.channel==='spot.trades'){flowTrade(m.result);return}if(m.channel==='spot.order_book'){flowBook(m.result);return}const k=SPOT.find(x=>ASSETS[x].pair===m.result.currency_pair);if(k)onPrice(k,+m.result.last)}catch(e){}};
   s.onerror=()=>{try{s.close()}catch(e){}};s.onclose=()=>{liveOn=false;setMeta();setTimeout(open,5000)}};open()}
 async function pollFut(){for(const k of KEYS){const a=ASSETS[k];if(a.kind==='spot'&&liveOn)continue;
   try{const j=a.kind==='spot'?await jget(`${GATE}/spot/tickers?currency_pair=${a.pair}`,8000):await jget(`${GATE}/futures/usdt/tickers?contract=${a.contract}`,8000);onPrice(k,+(Array.isArray(j)?j[0]:j).last)}catch(e){}}}
@@ -291,6 +298,55 @@ function watch(){for(const k of KEYS){const t=AT.opens[k];if(!t||!D[k])continue;
   const b=D[k];if(b.length>20){const At=atr(b),j=b.length-2,c=b[j],rg=c.h-c.l;
     if(isFinite(At[j-1])&&rg>3*At[j-1]&&t.side*(c.c-c.o)<0&&now-(t.al.spike||0)>10*CFG.ms&&c.t>t.opened){t.al.spike=now;add(`⚡ ${ASSETS[k].label}: sudden ${pct((c.c/c.o-1)*100)} candle against the trade (${(rg/At[j-1]).toFixed(1)}× normal). Consider closing or tightening the stop.`)}}
   if(CFG.conf&&C[k]&&C[k].length>60){const ca=analyze(C[k],k);if(ca.score*t.side<=-4&&now-(t.al.turn||0)>30*CFG.ms){t.al.turn=now;add(`⚠️ ${ASSETS[k].label}: the ${CFG.confName} chart turned ${ca.label} against this trade. Consider closing or moving the stop to entry.`)}}}}
+
+
+/* ---------- live order flow (crypto markets) ---------- */
+let WS=null;const FLOW={k:null,sub:null,trades:[],book:null,chart:null,last:0};
+function flowSub(){const k=A,a=ASSETS[k];if(!WS||WS.readyState!==1)return;const t=Math.floor(Date.now()/1000);
+  if(FLOW.sub&&FLOW.sub!==a.pair){for(const ch of['spot.trades','spot.order_book'])WS.send(JSON.stringify({time:t,channel:ch,event:'unsubscribe',payload:ch==='spot.trades'?[FLOW.sub]:[FLOW.sub,'100','1000ms']}))}
+  if(a.kind!=='spot'){FLOW.sub=null;return}
+  if(FLOW.sub!==a.pair){WS.send(JSON.stringify({time:t,channel:'spot.trades',event:'subscribe',payload:[a.pair]}));WS.send(JSON.stringify({time:t,channel:'spot.order_book',event:'subscribe',payload:[a.pair,'100','1000ms']}));FLOW.sub=a.pair}}
+async function flowPrime(k){const a=ASSETS[k];FLOW.k=k;FLOW.trades=[];FLOW.book=null;if(a.kind!=='spot')return;
+  try{const j=await jget(`${GATE}/spot/trades?currency_pair=${a.pair}&limit=1000`);FLOW.trades=j.map(x=>({t:+x.create_time_ms||+x.create_time*1000,q:+x.amount,p:+x.price,s:x.side==='buy'?1:-1})).sort((x,y)=>x.t-y.t)}catch(e){}
+  try{const b=await jget(`${GATE}/spot/order_book?currency_pair=${a.pair}&limit=100`);FLOW.book={bids:b.bids.map(([p,q])=>[+p,+q]),asks:b.asks.map(([p,q])=>[+p,+q])}}catch(e){}
+  flowSub();renderFlow(true)}
+function flowTrade(x){if(!FLOW.k||ASSETS[FLOW.k].pair!==x.currency_pair)return;FLOW.trades.push({t:+x.create_time_ms||Date.now(),q:+x.amount,p:+x.price,s:x.side==='buy'?1:-1});
+  const cut=Date.now()-60*6e4;if(FLOW.trades.length>20000||FLOW.trades[0].t<cut)FLOW.trades=FLOW.trades.filter(t=>t.t>=cut);if(Date.now()-FLOW.last>2000)renderFlow()}
+function flowBook(b){if(!FLOW.k||ASSETS[FLOW.k].pair!==b.s)return;FLOW.book={bids:(b.bids||[]).map(([p,q])=>[+p,+q]),asks:(b.asks||[]).map(([p,q])=>[+p,+q])}}
+// one reading of the flow over the last n minutes
+function flowStats(min){const now=Date.now(),L=FLOW.trades.filter(t=>t.t>=now-min*6e4);let bv=0,sv=0;for(const t of L)t.s>0?bv+=t.q:sv+=t.q;
+  const p0=L.length?L[0].p:NaN,p1=L.length?L[L.length-1].p:NaN;return{bv,sv,d:bv-sv,share:bv+sv?bv/(bv+sv):NaN,n:L.length,dp:p0?(p1/p0-1)*100:NaN,covered:FLOW.trades.length&&FLOW.trades[0].t<=now-min*6e4*0.9}}
+function bookStats(){const B=FLOW.book;if(!B||!B.bids.length||!B.asks.length)return null;const mid=(B.bids[0][0]+B.asks[0][0])/2,near=(l,r)=>l.filter(([p])=>Math.abs(p/mid-1)<=r);
+  const bq=near(B.bids,0.005).reduce((s,[,q])=>s+q,0),aq=near(B.asks,0.005).reduce((s,[,q])=>s+q,0),wall=l=>near(l,0.01).reduce((m,x)=>!m||x[1]>m[1]?x:m,null);
+  const all=[...near(B.bids,0.01),...near(B.asks,0.01)].map(x=>x[1]).sort((a,b)=>a-b),medq=all.length?all[Math.floor(all.length/2)]:0;
+  return{mid,imb:bq+aq?(bq-aq)/(bq+aq):0,bw:wall(B.bids),aw:wall(B.asks),medq}}
+// overall verdict: +1 buyers in control, -1 sellers, 0 mixed; plus a weak-move warning
+function flowVerdict(){const f5=flowStats(5),f15=flowStats(15),bk=bookStats();if(!f5.n)return null;
+  let v=0;if(f5.share>=0.56)v++;if(f5.share<=0.44)v--;if(f15.share>=0.54)v++;if(f15.share<=0.46)v--;if(bk&&bk.imb>0.2)v++;if(bk&&bk.imb<-0.2)v--;
+  const dir=v>=2?1:v<=-2?-1:0,weak=isFinite(f15.dp)&&((f15.dp>0.15&&f15.share<0.47)?'up':(f15.dp<-0.15&&f15.share>0.53)?'down':null);return{dir,v,f5,f15,bk,weak}}
+function renderFlow(force){const sec=$('flow-sec');if(MODE!=='1m'){sec.hidden=true;return}sec.hidden=false;FLOW.last=Date.now();
+  if(FLOW.k!==A){flowPrime(A);return}
+  if(ASSETS[A].kind!=='spot'){$('flowread').textContent='Live order flow is available for the crypto markets (BTC, ETH, SOL, LINK, ADA). Gold and Brent are futures contracts and are not covered yet.';$('flowbox').innerHTML='';$('bigtr').tBodies[0].innerHTML='';return}
+  const V=flowVerdict(),un=ASSETS[A].label,f1=flowStats(1);if(!V){$('flowread').textContent='Waiting for trades…';return}
+  const sh=x=>isFinite(x)?Math.round(x*100)+'% buy':'—',cs=x=>x>=0.55?'up':x<=0.45?'dn':'',q=x=>fmt(x,x<10?3:x<1000?1:0);
+  const t=a=>pl=>pl;let read=V.dir>0?'🟢 Buyers in control':V.dir<0?'🔴 Sellers in control':'⚪ Mixed: no side in control';
+  read+=` · last 5 min ${sh(V.f5.share)}, last 15 min ${sh(V.f15.share)}`;
+  if(V.weak==='up')read+=' · ⚠️ Weak rise: price went up but sellers traded more';if(V.weak==='down')read+=' · ⚠️ Weak drop: price fell but buyers traded more';
+  const b=D[A],a=b&&b.length>60?analyze(b,A):null;if(a&&a.dir){read+=a.dir===V.dir?` · ✅ Agrees with the ${a.dir>0?'Buy':'Sell'} signal`:V.dir===-a.dir?` · ❌ Against the ${a.dir>0?'Buy':'Sell'} signal: consider waiting`:` · Signal is ${a.label}, flow is not confirming yet`}
+  $('flowread').innerHTML=read;
+  const bk=V.bk,wall=(w,mid)=>w?`${fp(w[0])} · ${q(w[1])} ${un}`:'—',wsub=(w,mid)=>w?`${pct((w[0]/mid-1)*100)} away${bk.medq&&w[1]>5*bk.medq?' · big wall':''}`:'';
+  $('flowbox').innerHTML=box('Last 1 min',sh(f1.share),`${q(f1.bv)} bought · ${q(f1.sv)} sold`,cs(f1.share))+box('Last 5 min',sh(V.f5.share),`Delta ${V.f5.d>=0?'+':''}${q(V.f5.d)} ${un}`,cs(V.f5.share))+
+    box('Last 15 min',sh(V.f15.share),`Delta ${V.f15.d>=0?'+':''}${q(V.f15.d)} ${un} · price ${pct(V.f15.dp)}`,cs(V.f15.share))+
+    (bk?box('Order book (±0.5%)',(bk.imb>=0?'+':'')+Math.round(bk.imb*100)+'%',bk.imb>0.2?'More buy orders waiting':bk.imb<-0.2?'More sell orders waiting':'Balanced',bk.imb>0.2?'up':bk.imb<-0.2?'dn':'')+
+      box('Biggest bid (support)',bk.bw?fp(bk.bw[0]):'—',bk.bw?`${q(bk.bw[1])} ${un} · ${wsub(bk.bw,bk.mid)}`:'','up')+box('Biggest ask (resistance)',bk.aw?fp(bk.aw[0]):'—',bk.aw?`${q(bk.aw[1])} ${un} · ${wsub(bk.aw,bk.mid)}`:'','dn'):'');
+  // big trades: top by USD in last 60 minutes, at least 10x the median trade
+  const L=FLOW.trades,med=L.length?[...L].map(x=>x.q*x.p).sort((x,y)=>x-y)[Math.floor(L.length/2)]:0,big=L.filter(x=>x.q*x.p>=Math.max(50000,med*10)).slice(-10).reverse();
+  $('bigtr').tBodies[0].innerHTML=big.length?big.map(x=>`<tr><td>${new Date(x.t).toLocaleTimeString()}</td><td class="${x.s>0?'up':'dn'}">${x.s>0?'Buy':'Sell'}</td><td>${q(x.q)} ${un} · $${fmt(x.q*x.p,0)}</td><td>${fp(x.p)}</td></tr>`).join(''):'<tr><td colspan="4" style="color:var(--mute)">No unusually large trades in the last hour.</td></tr>';
+  flowChart()}
+function flowChart(){const LC=window.LightweightCharts;if(!LC)return;if(!FLOW.chart){const ink=getComputedStyle(document.body).color;FLOW.chart=LC.createChart($('flowc'),{autoSize:true,layout:{background:{type:'solid',color:'transparent'},textColor:ink,fontSize:11},grid:{vertLines:{visible:false},horzLines:{color:'rgba(128,128,140,.13)'}},rightPriceScale:{borderVisible:false},leftPriceScale:{visible:true,borderVisible:false},timeScale:{timeVisible:true,secondsVisible:false,borderVisible:false}});
+  FLOW.hist=FLOW.chart.addSeries(LC.HistogramSeries,{priceScaleId:'left',priceLineVisible:false,lastValueVisible:false});FLOW.cvd=FLOW.chart.addSeries(LC.LineSeries,{color:'#8b5cf6',lineWidth:2,priceLineVisible:false})}
+  const m=new Map();for(const t of FLOW.trades){const k=Math.floor(t.t/6e4)*60;m.set(k,(m.get(k)||0)+t.s*t.q)}const ks=[...m.keys()].sort((a,b)=>a-b);let c=0;
+  FLOW.hist.setData(ks.map(k=>({time:k,value:m.get(k),color:m.get(k)>=0?'rgba(21,163,74,.6)':'rgba(220,38,38,.6)'})));FLOW.cvd.setData(ks.map(k=>({time:k,value:(c+=m.get(k))})))}
 
 /* ---------- chart ---------- */
 const SC={};const T=t=>Math.floor(t/1000);
@@ -342,7 +398,7 @@ function render(){lastRender=Date.now();renderStrip();setMeta();
       (MODE==='1m'?box('Fees vs target',Math.round(feeEat*100)+'%','Share of the TP1 move used by ~0.1% round-trip fees',feeEat>0.3?'dn':'up'):'');
   }else{$('plantitle').textContent=`Trade plan · ${ASSETS[A].label} ${CFG.short}: no trade, wait`;$('plannote').textContent='No clear edge on this timeframe right now. Watch these levels.';
     $('plan').innerHTML=box('Break above',fp(a.res),'Resistance, last 60 candles','up')+box('Break below',fp(a.sup),'Support, last 60 candles','dn')+box('Typical candle (ATR)',fp(a.atr),`Per ${MODE==='1m'?'minute':'month'}`)}
-  autoTrade();watch();renderAT();renderScan();try{chartUpdate(a,pl)}catch(e){console.log(e)}}
+  autoTrade();watch();renderAT();renderScan();try{chartUpdate(a,pl)}catch(e){console.log(e)}try{if(MODE==='1m'&&Date.now()-FLOW.last>2000)renderFlow()}catch(e){console.log(e)}}
 function renderAT(){$('autosub').textContent=`One trade per market on the ${MODE==='1m'?'1-minute':'monthly'} chart, followed live. Saved in this browser only, separate from the main app.`;
   const open=KEYS.filter(k=>AT.opens[k]);
   $('active').innerHTML=open.length?open.map(k=>{const t=AT.opens[k],p=LIVE[k]||(D[k]&&D[k].length?D[k].at(-1).c:t.entry),pn=tradePnl(t,p),o=t.odds,dd=x=>pct((x/p-1)*100);
