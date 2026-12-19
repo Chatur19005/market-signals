@@ -177,7 +177,8 @@ for (const k of KEYS) {
     if (!t.tp1Hit && hitTP1) { t.tp1Hit = true; t.sl = t.entry; msgs.push(`🎯 ${ASSETS[k].label} TP1 hit at ${fp(t.tp1, k)}. Half taken, stop moved to entry ${fp(t.entry, k)}.`); }
     if (hitTP2) { close(k, 'TP2 hit', t.tp2); closed = true; break; }
   }
-  if (!closed && data[k][TF]) { const a = analyze(data[k][TF]); if (a.dir === -t.side) close(k, 'Signal flipped', a.p); }
+  const otf = t.tf || TF;
+  if (!closed && data[k][otf]) { const a = analyze(data[k][otf]); if (a.dir === -t.side) close(k, `Signal flipped (${otf})`, a.p); }
 }
 function close(k, reason, exit) {
   const t = state.opens[k]; const pnl = tradePnl(t, exit);
