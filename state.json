@@ -1,0 +1,53 @@
+{
+ "opens": {
+  "XAU": {
+   "side": -1,
+   "entry": 3664.14,
+   "sl": 3674.710121125275,
+   "tp1": 3653.569878874725,
+   "tp2": 3642.9997577494496,
+   "asset": "XAU",
+   "tf": "1h",
+   "opened": 1797668624126,
+   "label": "Sell",
+   "score": -2,
+   "tp1Hit": false
+  },
+  "BZ": {
+   "side": 1,
+   "entry": 88.14,
+   "sl": 87.79456820276084,
+   "tp1": 88.48543179723916,
+   "tp2": 88.83086359447832,
+   "asset": "BZ",
+   "tf": "1h",
+   "opened": 1797668624138,
+   "label": "Buy",
+   "score": 2,
+   "tp1Hit": false
+  },
+  "BTC": {
+   "side": 1,
+   "entry": 47148.9,
+   "sl": 46420.79423639889,
+   "tp1": 47877.00576360111,
+   "tp2": 48605.11152720223,
+   "asset": "BTC",
+   "tf": "1h",
+   "opened": 1797669560425,
+   "label": "Strong buy",
+   "score": 4,
+   "tp1Hit": false
+  }
+ },
+ "hist": [],
+ "lastClose": {},
+ "lastCheck": {
+  "BTC": 1797669560460,
+  "XAU": 1797669560460,
+  "BZ": 1797669560460
+ },
+ "lastBest": "XAU|1d|-1",
+ "updated": "2026-12-19 14:09 (local)",
+ "tgWelcomed": true
+}
