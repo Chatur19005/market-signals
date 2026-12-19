@@ -781,7 +781,7 @@ function draw(){
   if(!MC)return;
   const {a,fc}=MC,dd=ASSETS[A].d,ink=inkColor(),d=mainDom(),v=viewOf(MV,d),L0=a.bars.length-1,cw=(W-72)/v.span,X=i=>(i-v.s)*cw+cw/2+6;
   const i0=Math.max(0,Math.floor(v.s)),i1=Math.min(L0,Math.ceil(v.end)),bs=a.bars.slice(i0,i1+1);
-  const op=openAt(A,tf),pl=op||plan(a);
+  const op=chartTrade(A,tf),pl=op;
   const gv=fc.ghost.filter(g=>L0+g.x>=v.s-1&&L0+g.x<=v.end+1),cone=fc.path.filter(q=>L0+q.t<=v.end+1);
   let lo=Infinity,hi=-Infinity;
   bs.forEach(b=>{lo=Math.min(lo,b.l);hi=Math.max(hi,b.h)});
@@ -807,7 +807,7 @@ function draw(){
   [[a.e20,'#f7931a'],[a.e50,'#3b82f6'],[a.e200,'#8a8a94']].forEach(([e,col])=>{ctx.strokeStyle=col;ctx.lineWidth=1.6;ctx.beginPath();
     for(let i=i0;i<=i1;i++)if(isFinite(e[i]))ctx.lineTo(X(i),Y(e[i]));ctx.stroke()});
   ctx.lineWidth=1;
-  if(pl)[[op?'Open trade':'Entry',pl.entry,ink],['SL',pl.sl,'#dc2626'],['TP1',pl.tp1,'#15a34a'],['TP2',pl.tp2,'#15a34a']].forEach(([t,v2,col])=>{
+  if(pl)[[op.tf===tf?'Entry':'Entry ('+op.tf+')',pl.entry,ink],['SL',pl.sl,'#dc2626'],['TP1',pl.tp1,'#15a34a'],['TP2',pl.tp2,'#15a34a']].forEach(([t,v2,col])=>{
     if(v2<lo||v2>hi)return;ctx.setLineDash([5,4]);ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(6,Y(v2));ctx.lineTo(W-66,Y(v2));ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle=col;ctx.fillText(t,10,Y(v2)-4)});
   ctx.restore();
@@ -907,8 +907,8 @@ function scUpdate(a,fc){
   SC.coneLo.setData([{time:tl,value:a.p},...fc.path.map(q=>({time:tl+q.t*ts,value:q.lo}))]);
   SC.coneMid.setData([{time:tl,value:a.p},...fc.path.map(q=>({time:tl+q.t*ts,value:q.m}))]);
   SC.pls.forEach(p=>{try{SC.main.removePriceLine(p)}catch(e){}});SC.pls=[];
-  const op=openAt(A,tf),pl=op||plan(a,LIVE[A]||a.p),DS=LC.LineStyle.Dashed;
-  if(SCI.plan&&pl)[[op?'Open trade':'Entry',pl.entry,'#8a8a94'],['SL',pl.sl,'#dc2626'],['TP1',pl.tp1,'#15a34a'],['TP2',pl.tp2,'#15a34a']].forEach(([t,v,col])=>SC.pls.push(SC.main.createPriceLine({price:v,color:col,lineWidth:1,lineStyle:DS,axisLabelVisible:true,title:t})));
+  const op=chartTrade(A,tf),pl=op,DS=LC.LineStyle.Dashed;
+  if(SCI.plan&&pl)[[op.tf===tf?'Entry':'Entry ('+op.tf+')',pl.entry,'#8a8a94'],['SL',pl.sl,'#dc2626'],['TP1',pl.tp1,'#15a34a'],['TP2',pl.tp2,'#15a34a']].forEach(([t,v,col])=>SC.pls.push(SC.main.createPriceLine({price:v,color:col,lineWidth:1,lineStyle:DS,axisLabelVisible:true,title:t})));
   ls.get('sc_lines_'+A,[]).forEach(v=>SC.pls.push(SC.main.createPriceLine({price:v,color:'#f59e0b',lineWidth:2,lineStyle:LC.LineStyle.Solid,axisLabelVisible:true,title:'Line'})));
   if(SC.markers){const mk=[];if(op){const ot=T(op.opened),bi=bars.map(b=>T(b.t)).filter(t=>t<=ot).pop();if(bi)mk.push({time:bi,position:op.side>0?'belowBar':'aboveBar',color:op.side>0?'#15a34a':'#dc2626',shape:op.side>0?'arrowUp':'arrowDown',text:op.side>0?'Long':'Short'})}
     try{SC.markers.setMarkers(mk)}catch(e){}}
@@ -1106,6 +1106,8 @@ const saveAT=()=>ls.set('btc_at',AT);
 const BOT_SRC=['https://raw.githubusercontent.com/Chatur19005/market-signals/bot-state/state.json','https://api.github.com/repos/Chatur19005/market-signals/contents/state.json?ref=bot-state'];
 let BOT={ok:false,at:0,updated:null,wallet:null,err:null,known:null};
 function openAt(k,f){const x=AT.opens[k+'@'+f];if(x&&x.tf===f)return x;const y=AT.opens[k];return y&&y.tf===f?y:null}
+// chart levels: the bot's open trade on this coin (same timeframe first, else its other one); never a moving preview
+function chartTrade(k,f){return openAt(k,f)||Object.values(AT.opens).filter(t=>t&&t.asset===k).sort((a,b)=>TFS.indexOf(b.tf)-TFS.indexOf(a.tf))[0]||null}
 function applyBot(s,fresh){
   const o={};for(const [id,t] of Object.entries(s.opens||{})){const k=t&&(t.asset||id.split('@')[0]);if(t&&ASSETS[k])o[id]={...t,asset:k}}
   if(fresh&&BOT.known){for(const id in o)if(!BOT.known.has(id+o[id].opened)){const t=o[id],k=t.asset;alertMsg(`New ${ASSETS[k].label} ${t.side>0?'LONG':'SHORT'} on ${t.tf}: entry ${fp(t.entry,k)}, SL ${fp(t.sl,k)}, TP1 ${fp(t.tp1,k)}, TP2 ${fp(t.tp2,k)}.`,t.side>0)}}
