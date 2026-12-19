@@ -140,7 +140,7 @@ canvas{width:100%;display:block;background:var(--card);border-radius:12px;touch-
       <label for="aton"><input type="checkbox" id="aton" checked> Auto trading on</label>
       <div style="font-size:14px;color:var(--mute)">Markets to trade</div>
       <div class="row" id="atassets"></div>
-      <label>Timeframe <select id="attf"><option>15m</option><option selected>1h</option><option>4h</option><option>1d</option></select></label>
+      <label>Timeframe for new trades <select id="attf"><option>15m</option><option selected>1h</option><option>4h</option><option>1d</option></select></label>
       <label for="atconf"><input type="checkbox" id="atconf" checked> Higher timeframe must not disagree</label>
       <label for="atlong"><input type="checkbox" id="atlong"> Long trades only (spot / 5x long tokens)</label>
       <label for="atfund"><input type="checkbox" id="atfund"> Skip BTC trades against the fundamental bias</label>
@@ -722,9 +722,10 @@ function checkExits(k,p){
 function autoTradeAll(){
   if(!AT.on)return;
   for(const k of KEYS){
+    const ot=AT.opens[k];
+    if(ot){const ob=D[k][ot.tf];if(ob){const oa=analyze(ob,k);if(oa.dir===-ot.side)closeTrade(k,`Signal flipped (${ot.tf})`,LIVE[k]||oa.p)}continue}
     if(!AT.assets[k])continue;const bars=D[k][AT.tf];if(!bars)continue;
     const a=analyze(bars,k),p=LIVE[k]||a.p;
-    if(AT.opens[k]){if(a.dir===-AT.opens[k].side)closeTrade(k,'Signal flipped',p);continue}
     if(a.dir===0||(AT.long&&a.dir<0))continue;
     if(Date.now()-(AT.lastClose[k]||0)<3*TFMS[AT.tf])continue;
     if(k==='BTC'&&AT.fund&&FUND&&FUND.bias===-a.dir)continue;
