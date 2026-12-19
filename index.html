@@ -6,7 +6,7 @@
 <title>Market signal analyzer</title>
 <meta name="claude:search" content="A live trading dashboard for Bitcoin, gold and Brent oil with indicator signals, an opportunity scanner across markets and timeframes, automatic paper trades, short-term forecasts and long-term Elliott Wave projections. It also shows the Fear and Greed Index, news, an economic calendar and TradingView charts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f12);--ink:light-dark(#0b0b10,#ececf1);--mute:light-dark(#5b5b66,#9a9aa6);--line:light-dark(#e6e6ea,#26262c);--card:light-dark(#f6f6f8,#17171c);--acc:#f7931a;--up:#15a34a;--dn:#dc2626;--neu:#8a8a94;--fut:#8b5cf6}
 *{box-sizing:border-box;min-width:0}
@@ -159,29 +159,113 @@ canvas{width:100%;display:block;background:var(--card);border-radius:12px;touch-
 </section>
 
 <style>
-.atgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
-@media(max-width:860px){.atgrid{grid-template-columns:minmax(0,1fr)}}
-.cards{display:grid;gap:12px}
-.active{border-radius:14px;padding:16px 18px;background:var(--card);border-left:6px solid var(--neu)}
-.active.long{border-left-color:var(--up)}.active.short{border-left-color:var(--dn)}
-.active h3{margin:0 0 2px;font:700 22px/1.15 "Space Grotesk",sans-serif}
-.pnl{font:700 32px/1.1 "Space Grotesk",sans-serif;margin:6px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:16px 0}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px}
 .kv div{font-size:13px;color:var(--mute)}.kv b{display:block;color:var(--ink);font:600 17px "Space Grotesk",sans-serif}
 .set{display:grid;gap:8px;align-content:start}
 .set label{display:flex;gap:10px;align-items:center;font-size:15px;min-height:32px}
 .set input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
 .set .row{display:flex;flex-wrap:wrap;gap:8px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:16px 0}
+/* ---------- Auto trades: trading-terminal look ---------- */
+#auto{--t-bg:#0b0e11;--t-p:#12161c;--t-p2:#181d25;--t-line:#242b36;--t-ink:#e8eaed;--t-mute:#8b94a5;--t-up:#16c784;--t-dn:#f0434f;--t-acc:#f0b90b;color-scheme:dark;background:var(--t-bg);color:var(--t-ink);border:1px solid var(--t-line);border-radius:18px;padding:22px 20px;margin:28px 0}
+#auto .up{color:var(--t-up)}#auto .dn{color:var(--t-dn)}#auto .neu{color:var(--t-mute)}
+#auto .tnum,#auto .num{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.at-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:6px}
+.at-head h2{margin:0;font-size:22px}
+.at-live{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t-up);background:rgba(22,199,132,.1);border:1px solid rgba(22,199,132,.35);border-radius:999px;padding:3px 10px}
+.at-live.off{color:var(--t-acc);background:rgba(240,185,11,.1);border-color:rgba(240,185,11,.35)}
+.at-live i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 1.6s infinite}
+.at-intro{margin:0 0 16px;color:var(--t-mute);font-size:14px;max-width:80ch}
+.at-intro b{color:var(--t-ink)}
+.atgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media(max-width:900px){.atgrid{grid-template-columns:minmax(0,1fr)}.atgrid .set{order:-1}}
+@media(min-width:901px){#auto .set{position:sticky;top:190px}}
+.cards{display:grid;gap:12px}
+.tc{background:var(--t-p);border:1px solid var(--t-line);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden}
+.tc::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--t-mute)}
+.tc.long::before{background:var(--t-up)}.tc.short::before{background:var(--t-dn)}
+.tc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tc-id{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tc-sym{font:700 20px/1.1 "Space Grotesk",sans-serif;margin-right:2px}
+.tag{font:600 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;padding:5px 7px;border-radius:6px;background:var(--t-p2);border:1px solid var(--t-line);color:var(--t-mute)}
+.tag.long{color:var(--t-up);background:rgba(22,199,132,.12);border-color:rgba(22,199,132,.35)}
+.tag.short{color:var(--t-dn);background:rgba(240,67,79,.12);border-color:rgba(240,67,79,.35)}
+.tag.ok{color:var(--t-acc);border-color:rgba(240,185,11,.4)}
+.tc-pnl{text-align:right;white-space:nowrap}
+.tc-pnl b{display:block;font:700 26px/1.05 "JetBrains Mono",ui-monospace,monospace}
+.tc-pnl small{font-size:12px;color:var(--t-mute)}
+.tc-sub{font-size:13px;color:var(--t-mute);margin:4px 0 0}
+.lad{position:relative;height:6px;border-radius:3px;margin:34px 0 26px;background:linear-gradient(90deg,rgba(240,67,79,.45),rgba(139,148,165,.25) 45%,rgba(22,199,132,.45))}
+.lad .fill{position:absolute;top:0;bottom:0;border-radius:3px;opacity:.95}
+.lad .fill.up{background:var(--t-up)}.lad .fill.dn{background:var(--t-dn)}
+.lad .mk{position:absolute;top:-4px;width:2px;height:14px;background:var(--t-mute);transform:translateX(-1px)}
+.lad .mk span{position:absolute;top:17px;left:50%;transform:translateX(-50%);font:600 10px/1 "JetBrains Mono",monospace;color:var(--t-mute);white-space:nowrap}
+.lad .mk.sl{background:var(--t-dn)}.lad .mk.sl span{color:var(--t-dn);transform:none;left:0}
+.lad .mk.t2{background:var(--t-up)}.lad .mk.t2 span{color:var(--t-up);transform:none;left:auto;right:0}
+.lad .mk.t1{background:var(--t-up)}.lad .mk.t1 span{color:var(--t-up)}
+.lad .now{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--t-ink);border:3px solid var(--t-bg);box-shadow:0 0 0 1px var(--t-ink);transform:translate(-50%,-50%)}
+.lad .now span{position:absolute;bottom:17px;left:50%;transform:translateX(-50%);font:700 11px/1 "JetBrains Mono",monospace;color:var(--t-ink);background:var(--t-p2);border:1px solid var(--t-line);border-radius:5px;padding:3px 5px;white-space:nowrap}
+.tc-lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--t-line);border:1px solid var(--t-line);border-radius:10px;overflow:hidden}
+.tc-lv>div{background:var(--t-p2);padding:8px 10px}
+.tc-lv small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--t-mute)}
+.tc-lv b{display:block;font:600 14px/1.3 "JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--t-ink)}
+.tc-lv em{font-style:normal;font-size:11px;color:var(--t-mute)}
+.tc-meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.mbox{background:var(--t-p2);border:1px solid var(--t-line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--t-mute)}
+.mbox h4{margin:0 0 6px;font:600 11px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--t-mute)}
+.prob{display:grid;grid-template-columns:34px minmax(0,1fr) 40px;align-items:center;gap:8px;margin:4px 0}
+.prob .bar{height:6px;border-radius:3px;background:#262d38;overflow:hidden}.prob .bar i{display:block;height:100%;border-radius:3px;background:var(--t-up)}
+.prob b{font:700 13px "JetBrains Mono",monospace;color:var(--t-ink);text-align:right}
+.timer{font:700 24px/1.1 "JetBrains Mono",ui-monospace,monospace;color:var(--t-ink);font-variant-numeric:tabular-nums}
+.timer.due{color:var(--t-acc)}
+.late{display:inline-block;margin-top:6px;font-size:12px;color:var(--t-acc)}
+.tc-warn{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(240,185,11,.08);border:1px solid rgba(240,185,11,.35);font-size:13px}
+.tc-f{margin-top:10px;font-size:12px;color:var(--t-mute)}
+.tc.empty{text-align:center;padding:30px 16px}.tc.empty h3{margin:6px 0}
+#auto .set{display:grid;gap:12px;align-content:start}
+.wal{background:var(--t-p);border:1px solid var(--t-line);border-radius:14px;padding:14px 16px}
+.wal .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--t-mute)}
+.wal .bal{font:700 30px/1.15 "JetBrains Mono",ui-monospace,monospace;margin:4px 0}
+.wal .row2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.wal .row2 div{background:var(--t-p2);border:1px solid var(--t-line);border-radius:8px;padding:6px 8px;font-size:11px;color:var(--t-mute)}
+.wal .row2 b{display:block;font:700 15px "JetBrains Mono",monospace;color:var(--t-ink)}
+.syn{font-size:12px;color:var(--t-mute);line-height:1.5}
+#auto .set .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#auto button{background:var(--t-p2);border-color:var(--t-line);color:var(--t-ink);min-height:40px;font-size:14px}
+#auto button:hover{border-color:var(--t-acc)}
+#auto .stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0 12px}
+#auto .box{background:var(--t-p);border-color:var(--t-line);padding:12px 14px}
+#auto .box b{color:var(--t-mute);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+#auto .box .num{font-size:22px}
+#auto .box small{color:var(--t-mute);font-size:12px}
+#auto table{width:100%;border-collapse:collapse;font-size:13px}
+#auto th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--t-mute);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--t-line)}
+#auto td{padding:9px 10px;border-bottom:1px solid var(--t-line)}
+#auto tbody tr:hover{background:var(--t-p)}
+@media(max-width:640px){
+  #auto{padding:16px 12px;margin:20px -8px;border-radius:14px}
+  .tc{padding:12px}.tc-sym{font-size:18px}.tc-pnl b{font-size:22px}
+  .tc-lv{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .tc-lv>div{grid-column:span 2;padding:7px 8px}.tc-lv>div:nth-child(4),.tc-lv>div:nth-child(5){grid-column:span 3}
+  .tc-lv b{font-size:13px}
+  .at-intro{font-size:13px}
+  #auto .set .row button{font-size:13px;padding:0 8px}
+  .tc-meta{grid-template-columns:minmax(0,1fr)}
+  .timer{font-size:22px}
+  #auto .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #auto .stack td{padding:3px 0;padding-inline-start:8em;border:0}
+  #auto .stack tr{border-bottom:1px solid var(--t-line)}
+  .lad .mk span{font-size:9px}
+}
 #toast{position:fixed;right:16px;bottom:16px;max-width:360px;background:#111;color:#fff;padding:14px 16px;border-radius:12px;box-shadow:0 8px 30px #0005;font-size:15px;display:none;z-index:9;border-left:6px solid var(--acc)}
 </style>
 <section id="auto">
-  <h2>Auto trades</h2>
-  <p style="margin:0 0 14px">These are the trades of your Telegram bot (@chatur_market_signals_bot), so this page, your phone and Telegram always show the same trades. The bot checks the markets every 15 minutes on GitHub, opens a trade with entry, stop-loss and targets, and follows it: half closes at TP1 (the stop then moves to the entry), the rest at TP2 or the stop. These are <b>paper trades</b>: no real orders are placed, so copy them on Gate yourself if you want to.</p>
+  <div class="at-head"><h2>Auto trades</h2><span class="at-live off" id="atlive"><i></i>Connecting</span></div>
+  <p class="at-intro">These are the trades of your Telegram bot (@chatur_market_signals_bot), so this page, your phone and Telegram always show the same trades. The bot checks the markets every 15 minutes on GitHub, opens a trade with entry, stop-loss and targets, and follows it: half closes at TP1 (the stop then moves to the entry), the rest at TP2 or the stop. These are <b>paper trades</b>: no real orders are placed, so copy them on Gate yourself if you want to.</p>
   <div class="atgrid">
     <div class="cards" id="active"></div>
     <div class="set">
-      <div id="botsync" style="font-size:14px;color:var(--mute)">Loading the bot's trades…</div>
+      <div id="botsync"><div class="wal"><div class="syn">Loading the bot's trades…</div></div></div>
       <div hidden>
       <label for="aton"><input type="checkbox" id="aton" checked> Auto trading on</label>
       <div style="font-size:14px;color:var(--mute)">Markets to trade</div>
@@ -1061,38 +1145,61 @@ function watchTrades(){
 }
 /* live countdown to TP: past median time, scaled by how much of the way is still left from the current price */
 const ETAS={};
-const cd=ms=>{if(ms<=0)return 'now';const s=Math.floor(ms/1e3),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,P=n=>String(n).padStart(2,'0');return h?`${h}h ${P(m)}m ${P(x)}s`:`${m}m ${P(x)}s`};
-function liveEta(id,t,o,p){
-  const hit1=t.tp1Hit,tp=hit1?t.tp2:t.tp1,med=hit1?o.t2:o.t1,name=hit1?'TP2':'TP1';
-  if(!isFinite(med))return `\u23f1 ${name}: not enough past wins to estimate the time`;
-  const full=Math.abs(tp-t.entry)||1,left=t.side*(tp-p)/full,now=Date.now();
-  if(left<=0)return `\u23f1 Price is at ${name} now \u00b7 the bot books it at its next check (within 15 min)`;
-  const rem=med*o.ms*Math.min(left,2),eta=now+rem,old=ETAS[id+name];
+const cd=ms=>{if(ms<=0)return 'due now';const s=Math.floor(ms/1e3),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,P=n=>String(n).padStart(2,'0');return h?`${h}h ${P(m)}m ${P(x)}s`:`${m}m ${P(x)}s`};
+function etaInfo(id,t,o,p){
+  const hit1=t.tp1Hit,tp=hit1?t.tp2:t.tp1,name=hit1?'TP2':'TP1',med=o?(hit1?o.t2:o.t1):NaN;
+  const full=Math.abs(tp-t.entry)||1,left=t.side*(tp-p)/full,prog=Math.max(0,Math.min(1,1-left));
+  if(left<=0)return{name,state:'at',prog:1};
+  if(!isFinite(med))return{name,state:'na',prog};
+  const rem=med*o.ms*Math.min(left,2),now=Date.now(),eta=now+rem,old=ETAS[id+name];
   // keep the countdown steady: only move it when the new estimate differs by more than 10% or 2 minutes
   const at=old&&Math.abs(old-eta)<Math.max(12e4,0.1*rem)?old:eta;ETAS[id+name]=at;
-  const late=now-t.opened>med*o.ms*1.5;
-  return `\u23f1 ${name} in <b data-eta="${at}">${cd(at-now)}</b> (around ${when(at)}) \u00b7 ${Math.round(Math.max(0,1-left)*100)}% of the way there${late?` \u00b7 <span class="dn">slower than usual: past ${name} wins took about ${dur(med*o.ms)}</span>`:''}${!hit1&&isFinite(o.t2)?` \u00b7 TP2 about ${dur(o.t2*o.ms*Math.min(Math.max(t.side*(t.tp2-p)/(Math.abs(t.tp2-t.entry)||1),0),2))} from now`:''}`;
+  const t2=!hit1&&isFinite(o.t2)?o.t2*o.ms*Math.min(Math.max(t.side*(t.tp2-p)/(Math.abs(t.tp2-t.entry)||1),0),2):NaN;
+  return{name,state:'ok',at,prog,late:now-t.opened>med*o.ms*1.5,med:med*o.ms,t2};
 }
-setInterval(()=>{const n=Date.now();document.querySelectorAll('[data-eta]').forEach(e=>{const ms=+e.dataset.eta-n;e.textContent=ms>0?cd(ms):'due now'})},1000);
+setInterval(()=>{const n=Date.now();document.querySelectorAll('[data-eta]').forEach(e=>{const ms=+e.dataset.eta-n;e.textContent=cd(ms);e.classList.toggle('due',ms<=0)})},1000);
+function ladder(t,p,k){
+  const lo=t.sl,hi=t.tp2,f=x=>Math.max(0,Math.min(100,(x-lo)/((hi-lo)||1)*100)),e=f(t.entry),n=f(p),up=t.side*(p-t.entry)>=0;
+  return `<div class="lad" role="img" aria-label="Price ${fp(p,k)} between stop ${fp(t.sl,k)} and TP2 ${fp(t.tp2,k)}">
+    <div class="fill ${up?'up':'dn'}" style="left:${Math.min(e,n)}%;width:${Math.abs(n-e)}%"></div>
+    <div class="mk sl" style="left:0"><span>SL</span></div><div class="mk" style="left:${e}%"><span>ENTRY</span></div>
+    <div class="mk t1" style="left:${f(t.tp1)}%"><span>TP1${t.tp1Hit?' \u2713':''}</span></div><div class="mk t2" style="left:100%"><span>TP2</span></div>
+    <div class="now" style="left:${n}%"><span>${fp(p,k)}</span></div></div>`;
+}
+function tradeCard(id){
+  const t=AT.opens[id],k=t.asset,p=LIVE[k]||(D[k][t.tf]&&D[k][t.tf].at(-1).c)||t.entry,pn=tradePnl(t,p),lev=t.w&&t.w.lev?t.w.lev:5,L=t.side>0;
+  const dist=x=>{const v=(x/p-1)*100;return `<em class="${v>=0?'up':'dn'}">${v>=0?'+':''}${v.toFixed(2)}%</em>`};
+  const o=t.odds||(D[k][t.tf]?odds(k,t.tf,{dir:t.side,score:t.score}):null),p1=t.prob!=null?t.prob:o&&o.p,E=etaInfo(id,t,o,p);
+  const pr=(lab,v)=>v==null?'':`<div class="prob"><span>${lab}</span><div class="bar"><i style="width:${Math.round(v*100)}%"></i></div><b>${pc(v)}</b></div>`;
+  const eta=E.state==='at'?`<div class="timer due">At ${E.name}</div><div>The bot books it at its next check (within 15 min).</div>`
+    :E.state==='na'?`<div class="timer">\u2014</div><div>Not enough past wins to time ${E.name}.</div>`
+    :`<div class="timer" data-eta="${E.at}">${cd(E.at-Date.now())}</div><div>to ${E.name} \u00b7 around ${when(E.at)} \u00b7 ${Math.round(E.prog*100)}% of the way${isFinite(E.t2)?` \u00b7 TP2 \u2248 ${dur(E.t2)}`:''}</div>${E.late?`<span class="late">\u26a0 Slower than usual: past ${E.name} wins took about ${dur(E.med)}</span>`:''}`;
+  return `<article class="tc ${L?'long':'short'}">
+    <div class="tc-h"><div class="tc-id"><span class="tc-sym">${ASSETS[k].label}</span><span class="tag ${L?'long':'short'}">${L?'Long':'Short'}</span><span class="tag">${esc(t.tf)}</span><span class="tag">${lev}x</span>${t.tp1Hit?'<span class="tag ok">TP1 \u2713 \u00b7 risk-free</span>':''}</div>
+      <div class="tc-pnl ${cls(pn)}"><b>${pct(pn)}</b><small>${pct(pn*lev)} at ${lev}x</small></div></div>
+    <div class="tc-sub">${esc(ASSETS[k].name)} \u00b7 opened ${when(t.opened)} \u00b7 ${esc(t.label)} (${t.score>0?'+':''}${t.score})</div>
+    ${ladder(t,p,k)}
+    <div class="tc-lv"><div><small>Entry</small><b>${fp(t.entry,k)}</b></div><div><small>Now</small><b>${fp(p,k)}</b><em class="${cls(pn)}">${pct(pn)}</em></div>
+      <div><small>Stop</small><b class="dn">${fp(t.sl,k)}</b>${dist(t.sl)}</div><div><small>TP1${t.tp1Hit?' \u2713':''}</small><b class="up">${fp(t.tp1,k)}</b>${dist(t.tp1)}</div><div><small>TP2</small><b class="up">${fp(t.tp2,k)}</b>${dist(t.tp2)}</div></div>
+    <div class="tc-meta"><div class="mbox"><h4>Success chance</h4>${pr('TP1',p1)}${pr('TP2',o?o.p2:null)}<div>${o?`${o.n} past signals`:'No history yet'}${t.mp!=null?` \u00b7 model ${pc(t.mp)}`:''}</div></div>
+      <div class="mbox"><h4>Time to target</h4>${eta}</div></div>
+    ${t.warns&&t.warns.length?`<div class="tc-warn">${t.warns.slice(-3).map(w=>`<div>${esc(w.m)} <small class="neu">${when(w.t)}</small></div>`).join('')}</div>`:''}
+    <div class="tc-f">\ud83e\udd16 Managed by the Telegram bot: it closes at TP or stop and messages you.</div></article>`;
+}
 function renderAT(){
   const el=$('active'),open=Object.keys(AT.opens).filter(id=>AT.opens[id]).sort((x,y)=>KEYS.indexOf(AT.opens[x].asset)-KEYS.indexOf(AT.opens[y].asset)||TFS.indexOf(AT.opens[y].tf)-TFS.indexOf(AT.opens[x].tf));
-  const bs=$('botsync');if(bs){const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
-    bs.innerHTML=BOT.ok?`🔄 Synced with the Telegram bot · checked ${ago(BOT.at)}${BOT.updated?` · bot last ran ${ago(Date.parse(BOT.updated))}`:''}${BOT.wallet?`<br>💼 Practice wallet: <b>$${(+BOT.wallet.bal).toFixed(2)}</b> (started at $${BOT.wallet.start}, ${BOT.wallet.wins} wins · ${BOT.wallet.losses} losses)`:''}`:BOT.err?`⚠️ Could not load the bot's trades (${esc(BOT.err)}). Showing the last ones saved on this device; trying again every minute.`:'Loading the bot\'s trades…'}
-  if(!open.length)el.innerHTML=`<div class="active"><div style="color:var(--mute)">No open trades</div><h3>Waiting for a signal</h3><p style="margin:6px 0 0">The bot has no open trade right now. When it opens one you get a Telegram message and it shows here on every device.</p></div>`;
-  else el.innerHTML=open.map(id=>{const t=AT.opens[id],k=t.asset,p=LIVE[k]||(D[k][t.tf]&&D[k][t.tf].at(-1).c)||t.entry,pn=tradePnl(t,p),dist=x=>pct((x/p-1)*100);
-    return `<div class="active ${t.side>0?'long':'short'}"><div style="color:var(--mute)">${esc(ASSETS[k].name)} · ${esc(t.tf)} · since ${when(t.opened)} · signal ${esc(t.label)} (${t.score>0?'+':''}${t.score})</div>
-      <h3 class="${t.side>0?'up':'dn'}">${ASSETS[k].label} ${t.side>0?'LONG (buy)':'SHORT (sell)'}</h3>
-      <div class="pnl ${cls(pn)}">${pct(pn)} <span style="font-size:16px;color:var(--mute)">price · ${pct(pn*5)} at 5x</span></div>
-      <div class="kv"><div>Entry<b>${fp(t.entry,k)}</b></div><div>Now<b>${fp(p,k)}</b></div>
-      <div>Stop-loss<b class="dn">${fp(t.sl,k)}</b>${dist(t.sl)}</div><div>TP1${t.tp1Hit?' ✓':''}<b class="up">${fp(t.tp1,k)}</b>${dist(t.tp1)}</div><div>TP2<b class="up">${fp(t.tp2,k)}</b>${dist(t.tp2)}</div></div>
-      ${(()=>{const o=t.odds||(D[k][t.tf]?odds(k,t.tf,{dir:t.side,score:t.score}):null);return o?`<div style="margin-top:8px">📈 Success chance <b>${pc(t.prob!=null?t.prob:o.p)}</b> to TP1 · <b>${pc(o.p2)}</b> to TP2 <small style="color:var(--mute)">(${o.n} past signals)</small>${t.mp!=null?` · 🤖 model <b>${pc(t.mp)}</b>`:''}<br>${liveEta(id,t,o,p)}</div>`:''})()}
-      ${t.warns&&t.warns.length?`<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.4)">${t.warns.slice(-3).map(w=>`<div>${esc(w.m)} <small style="color:var(--mute)">${when(w.t)}</small></div>`).join('')}</div>`:''}
-      <div style="margin-top:10px;font-size:14px;color:var(--mute)">🤖 Managed by the Telegram bot: it closes at TP or stop and messages you.</div></div>`}).join('');
+  const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
+  const lv=$('atlive');if(lv){lv.className='at-live'+(BOT.ok?'':' off');lv.innerHTML=`<i></i>${BOT.ok?`Synced \u00b7 ${open.length} open`:BOT.err?'Offline':'Connecting'}`}
+  const bs=$('botsync');if(bs){const W=BOT.wallet,r=W?(W.bal/W.start-1)*100:0;
+    bs.innerHTML=`<div class="wal">${W?`<div class="k">Practice wallet</div><div class="bal ${cls(r)}">$${(+W.bal).toFixed(2)}</div><div class="syn">${pct(r)} since start ($${W.start})</div>
+      <div class="row2"><div>Wins<b class="up">${W.wins}</b></div><div>Losses<b class="dn">${W.losses}</b></div><div>Open<b>${open.length}</b></div></div>`:''}
+      <div class="syn" style="margin-top:${W?10:0}px">${BOT.ok?`\ud83d\udd04 Synced with the Telegram bot \u00b7 checked ${ago(BOT.at)}${BOT.updated?` \u00b7 bot last ran ${ago(Date.parse(BOT.updated))}`:''}`:BOT.err?`\u26a0\ufe0f Could not load the bot's trades (${esc(BOT.err)}). Showing the last ones saved on this device; trying again every minute.`:'Loading the bot\'s trades\u2026'}</div></div>`}
+  el.innerHTML=open.length?open.map(tradeCard).join(''):`<div class="tc empty"><div class="neu">No open trades</div><h3>Waiting for a signal</h3><p class="neu" style="margin:0">When the bot opens a trade you get a Telegram message and it shows here on every device.</p></div>`;
   const H=AT.hist,w=H.filter(h=>h.pnl>0).length,tot=H.reduce((s,h)=>s+h.pnl,0);
-  const per=KEYS.map(k=>{const hk=H.filter(h=>h.asset===k);return hk.length?`${ASSETS[k].label} ${pct(hk.reduce((s,h)=>s+h.pnl,0))} (${hk.length})`:null}).filter(Boolean).join(' · ');
-  $('stats').innerHTML=box('Closed trades',H.length,'Same on every device')+box('Win rate',H.length?Math.round(w/H.length*100)+'%':'—',`${w} wins · ${H.length-w} losses`)+
+  const per=KEYS.map(k=>{const hk=H.filter(h=>h.asset===k);return hk.length?`${ASSETS[k].label} ${pct(hk.reduce((s,h)=>s+h.pnl,0))} (${hk.length})`:null}).filter(Boolean).join(' \u00b7 ');
+  $('stats').innerHTML=box('Closed trades',H.length,'Same on every device')+box('Win rate',H.length?Math.round(w/H.length*100)+'%':'\u2014',`${w} wins \u00b7 ${H.length-w} losses`)+
     box('Total result',pct(tot),per||'Price % added up',cls(tot))+box('At 5x',pct(tot*5),'Rough, before fees and decay',cls(tot));
-  $('hist').tBodies[0].innerHTML=H.length?H.slice(0,60).map(h=>`<tr><td>${when(h.opened)}</td><td>${esc(ASSETS[h.asset]?ASSETS[h.asset].label:h.asset)}</td><td class="${h.side>0?'up':'dn'}">${h.side>0?'Long':'Short'} · ${esc(h.tf)}</td><td class="num">${fp(h.entry,h.asset)}</td><td class="num">${fp(h.exit,h.asset)}</td><td>${esc(h.reason)}</td><td class="${cls(h.pnl)}"><b>${pct(h.pnl)}</b></td><td class="${cls(h.pnl)}">${pct(h.pnl*5)}</td></tr>`).join(''):'<tr><td colspan="8" style="color:var(--mute)">No closed trades yet.</td></tr>';
+  $('hist').tBodies[0].innerHTML=H.length?H.slice(0,60).map(h=>`<tr><td data-l="Opened">${when(h.opened)}</td><td data-l="Market"><b>${esc(ASSETS[h.asset]?ASSETS[h.asset].label:h.asset)}</b></td><td data-l="Side" class="${h.side>0?'up':'dn'}">${h.side>0?'Long':'Short'} \u00b7 ${esc(h.tf)}</td><td data-l="Entry" class="num">${fp(h.entry,h.asset)}</td><td data-l="Exit" class="num">${fp(h.exit,h.asset)}</td><td data-l="Result">${esc(h.reason)}</td><td data-l="Price %" class="num ${cls(h.pnl)}"><b>${pct(h.pnl)}</b></td><td data-l="5x %" class="num ${cls(h.pnl)}">${pct(h.pnl*5)}</td></tr>`).join(''):'<tr><td colspan="8" class="neu">No closed trades yet.</td></tr>';
 }
 
 /* ---------- scanner ---------- */
