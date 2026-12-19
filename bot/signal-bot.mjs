@@ -1,8 +1,9 @@
 // Signal bot for BTC, ETH, SOL, LINK, ADA, gold (XAU) and Brent oil (BZ).
 // Runs on GitHub Actions every 15 minutes. Uses the same 6-indicator scoring as the web app,
 // keeps paper trades in bot/state.json and sends alerts to Telegram (and WhatsApp via CallMeBot if set up).
-// Paper trades only: this script never places real orders.
+// Optional: mirrors each trade on Binance USD-M Futures DEMO (virtual money) when BINANCE_DEMO_KEY/SECRET are set.
 import { readFile, writeFile } from 'node:fs/promises';
+import { createHmac } from 'node:crypto';
 
 const STATE_FILE = new URL('./state.json', import.meta.url);
 const PHONE = (process.env.WHATSAPP_PHONE || '').trim();
@@ -15,6 +16,10 @@ const SUMMARY_HOUR = Number(process.env.SUMMARY_HOUR_LOCAL ?? 8);      // local 
 const TZ_OFFSET_MIN = Number(process.env.TZ_OFFSET_MIN ?? 330);          // Sri Lanka = UTC+5:30
 const BEST_MIN_SCORE = Number(process.env.BEST_MIN_SCORE ?? 4);          // only announce strong best setups
 const DRY = process.argv.includes('--dry');
+const BN_KEY = (process.env.BINANCE_DEMO_KEY || '').trim();
+const BN_SECRET = (process.env.BINANCE_DEMO_SECRET || '').trim();
+const BN_BASE = process.env.BINANCE_TEST_BASE || 'https://demo-fapi.binance.com';                        // Binance Futures DEMO only (virtual funds)
+const RISK_PCT = Number(process.env.RISK_PCT ?? 1);                     // % of demo balance lost if the stop is hit
 
 const TFS = ['15m', '1h', '4h', '1d'];
 const TFMS = { '15m': 9e5, '1h': 36e5, '4h': 144e5, '1d': 864e5 };
@@ -152,6 +157,106 @@ async function whatsapp(text) {
   }
 }
 
+/* ---------- Binance Futures DEMO (virtual money) ---------- */
+// Leverage cap per market; the bot uses less when the stop is wide so liquidation stays at least
+// 3x further away than the stop. Size comes from risk: RISK_PCT of the balance is lost if the stop hits.
+const BN = {
+  BTC: { syms: ['BTCUSDT'], max: 10 }, ETH: { syms: ['ETHUSDT'], max: 10 },
+  SOL: { syms: ['SOLUSDT'], max: 5 }, LINK: { syms: ['LINKUSDT'], max: 5 }, ADA: { syms: ['ADAUSDT'], max: 5 },
+  XAU: { syms: ['XAUUSDT', 'PAXGUSDT'], max: 10 }, BZ: { syms: ['BZUSDT', 'BRENTUSDT', 'UKOILUSDT'], max: 5 },
+};
+const bn = { on: false, info: {}, off: 0, bal: 0, log: [] };
+async function bnPublic(path) { return getJSON(BN_BASE + path, {}, 15000); }
+async function bnReq(method, path, params = {}) {
+  const q = new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)])), recvWindow: '10000', timestamp: String(Date.now() + bn.off) }).toString();
+  const sig = createHmac('sha256', BN_SECRET).update(q).digest('hex');
+  const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 15000);
+  try {
+    const r = await fetch(`${BN_BASE}${path}?${q}&signature=${sig}`, { method, headers: { 'X-MBX-APIKEY': BN_KEY }, signal: ac.signal });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || (j && j.code && j.code < 0 && j.code !== 200)) { const e = new Error(`${j.code ?? r.status} ${j.msg ?? ''}`.trim()); e.code = j.code; throw e; }
+    return j;
+  } finally { clearTimeout(to); }
+}
+const decs = s => { const t = String(s); return t.includes('.') ? t.replace(/0+$/, '').split('.')[1].length : 0; };
+const floorStep = (x, step) => { const d = decs(step), st = Number(step); return (Math.floor(x / st + 1e-9) * st).toFixed(d); };
+const roundTick = (x, tick) => { const d = decs(tick), st = Number(tick); return (Math.round(x / st) * st).toFixed(d); };
+async function bnInit() {
+  try {
+    const t = await bnPublic('/fapi/v1/time'); bn.off = t.serverTime - Date.now();
+    const ex = await bnPublic('/fapi/v1/exchangeInfo');
+    const live = new Map(ex.symbols.filter(s => s.status === 'TRADING' && s.contractType === 'PERPETUAL').map(s => [s.symbol, s]));
+    for (const k of KEYS) { const sym = BN[k].syms.find(x => live.has(x)); if (!sym) continue;
+      const s = live.get(sym), f = n => s.filters.find(x => x.filterType === n) || {};
+      bn.info[k] = { sym, step: f('MARKET_LOT_SIZE').stepSize || f('LOT_SIZE').stepSize, minQty: +(f('MARKET_LOT_SIZE').minQty || f('LOT_SIZE').minQty || 0), maxQty: +(f('MARKET_LOT_SIZE').maxQty || 1e12), tick: f('PRICE_FILTER').tickSize, minNotional: +(f('MIN_NOTIONAL').notional || 5) }; }
+    console.log('Binance demo reachable. Markets:', KEYS.map(k => `${k}=${bn.info[k] ? bn.info[k].sym : 'not listed'}`).join(' '));
+  } catch (e) { console.log('Binance demo not reachable from here:', e.message); return; }
+  if (!BN_KEY || !BN_SECRET) { console.log('Binance demo: no API key set, trades stay paper only.'); return; }
+  try {
+    const acc = await bnReq('GET', '/fapi/v3/account');
+    bn.bal = +(acc.availableBalance ?? acc.totalWalletBalance ?? 0); bn.equity = +(acc.totalMarginBalance ?? bn.bal);
+    const dual = await bnReq('GET', '/fapi/v1/positionSide/dual');
+    if (dual.dualSidePosition) { try { await bnReq('POST', '/fapi/v1/positionSide/dual', { dualSidePosition: 'false' }); } catch (e) { console.log('Binance: could not switch to one-way mode:', e.message); return; } }
+    bn.on = true; console.log(`Binance demo connected. Equity ${bn.equity.toFixed(2)} USDT, available ${bn.bal.toFixed(2)} USDT`);
+    if (!state.bnHello) { msgs.push(`🔗 Binance Futures DEMO connected (virtual money)\nBalance: ${fmt(bn.equity, 2)} USDT\nEach new trade risks ${RISK_PCT}% of the balance at the stop. Leverage up to ${[...new Set(KEYS.filter(k => bn.info[k]).map(k => `${BN[k].max}x ${ASSETS[k].label}`))].join(', ')}.\nMarkets on Binance: ${KEYS.filter(k => bn.info[k]).map(k => ASSETS[k].label).join(', ')}${KEYS.some(k => !bn.info[k]) ? `\nPaper only (not on Binance): ${KEYS.filter(k => !bn.info[k]).map(k => ASSETS[k].label).join(', ')}` : ''}`); state.bnHello = true; }
+  } catch (e) { console.log('Binance demo key error:', e.message); if (state.bnErr !== e.message) { msgs.push(`⚠️ Binance demo: key not working (${e.message}). Trades stay paper only until fixed.`); state.bnErr = e.message; } }
+}
+async function bnPosition(k) { const r = await bnReq('GET', '/fapi/v3/positionRisk', { symbol: bn.info[k].sym }); const p = (r || []).find(x => x.symbol === bn.info[k].sym); return p ? { amt: +p.positionAmt, entry: +p.entryPrice, mark: +p.markPrice, upnl: +p.unRealizedProfit } : { amt: 0 }; }
+async function bnAlgo(k, side, type, trigger, extra) {
+  const i = bn.info[k];
+  return bnReq('POST', '/fapi/v1/algoOrder', { algoType: 'CONDITIONAL', symbol: i.sym, side, type, triggerPrice: roundTick(trigger, i.tick), workingType: 'MARK_PRICE', priceProtect: 'true', ...extra });
+}
+async function bnCancelAll(k) { try { await bnReq('DELETE', '/fapi/v1/algoOpenOrders', { symbol: bn.info[k].sym }); } catch (e) { if (!/-2011|no.*order/i.test(e.message)) console.log(`Binance ${k} cancel:`, e.message); } }
+// Open a position for paper trade t. Returns a short text for the Telegram message, or null.
+async function bnOpen(k, t) {
+  if (!bn.on || !bn.info[k]) return null;
+  const i = bn.info[k], stopDist = Math.abs(t.entry - t.sl) / t.entry;
+  const lev = Math.max(1, Math.min(BN[k].max, Math.floor(1 / (3 * stopDist))));
+  const free = KEYS.filter(x => !(state.opens[x] && state.opens[x].bn)).length || 1;
+  let notional = (bn.equity * RISK_PCT / 100) / stopDist;
+  notional = Math.min(notional, bn.bal * lev * 0.9 / Math.max(1, Math.min(free, 4)));   // keep margin for other markets
+  let qty = floorStep(Math.min(notional / t.entry, i.maxQty), i.step);
+  if (+qty < i.minQty || +qty * t.entry < i.minNotional) return `Binance demo: skipped (size too small for the balance).`;
+  try {
+    try { await bnReq('POST', '/fapi/v1/marginType', { symbol: i.sym, marginType: 'ISOLATED' }); } catch (e) { if (e.code !== -4046) console.log(`Binance ${k} margin type:`, e.message); }
+    let L = lev; for (;;) { try { await bnReq('POST', '/fapi/v1/leverage', { symbol: i.sym, leverage: L }); break; } catch (e) { if (L <= 1) throw e; L = Math.max(1, Math.floor(L / 2)); } }
+    const side = t.side > 0 ? 'BUY' : 'SELL', exit = t.side > 0 ? 'SELL' : 'BUY';
+    const o = await bnReq('POST', '/fapi/v1/order', { symbol: i.sym, side, type: 'MARKET', quantity: qty, newOrderRespType: 'RESULT' });
+    const fill = +o.avgPrice || t.entry, shift = fill - t.entry;
+    // keep the plan's distances, measured from the real fill
+    t.entry = fill; t.sl += shift; t.tp1 += shift; t.tp2 += shift;
+    const half = floorStep(+o.executedQty / 2, i.step);
+    const bnT = { sym: i.sym, qty: +o.executedQty, lev: L, ids: {} };
+    try { bnT.ids.sl = (await bnAlgo(k, exit, 'STOP_MARKET', t.sl, { closePosition: 'true' })).algoId; } catch (e) { bnT.err = 'stop: ' + e.message; }
+    try { if (+half >= i.minQty) bnT.ids.tp1 = (await bnAlgo(k, exit, 'TAKE_PROFIT_MARKET', t.tp1, { quantity: half, reduceOnly: 'true' })).algoId; } catch (e) { bnT.err = (bnT.err ? bnT.err + '; ' : '') + 'TP1: ' + e.message; }
+    try { bnT.ids.tp2 = (await bnAlgo(k, exit, 'TAKE_PROFIT_MARKET', t.tp2, { closePosition: 'true' })).algoId; } catch (e) { bnT.err = (bnT.err ? bnT.err + '; ' : '') + 'TP2: ' + e.message; }
+    if (bnT.err && !bnT.ids.sl) {   // never leave a position without a stop
+      await bnCancelAll(k); await bnReq('POST', '/fapi/v1/order', { symbol: i.sym, side: exit, type: 'MARKET', quantity: o.executedQty, reduceOnly: 'true' }).catch(() => {});
+      return `Binance demo: order closed again because the stop could not be placed (${bnT.err}).`;
+    }
+    t.bn = bnT; bn.bal -= (+o.executedQty * fill) / L;
+    return `Binance demo: ${t.side > 0 ? 'bought' : 'sold'} ${o.executedQty} ${i.sym} at ${fp(fill, k)}, ${L}x isolated, margin ≈ ${fmt(+o.executedQty * fill / L, 2)} USDT, risk ≈ ${fmt(+o.executedQty * Math.abs(fill - t.sl), 2)} USDT. Stop and targets set on Binance.${bnT.err ? `\n⚠️ ${bnT.err}` : ''}`;
+  } catch (e) { console.log(`Binance ${k} open failed:`, e.message); return `Binance demo: order failed (${e.message}).`; }
+}
+async function bnStopToEntry(k, t) {
+  if (!bn.on || !t.bn) return null;
+  try {
+    const exit = t.side > 0 ? 'SELL' : 'BUY';
+    if (t.bn.ids.sl) { try { await bnReq('DELETE', '/fapi/v1/algoOrder', { symbol: t.bn.sym, algoId: t.bn.ids.sl }); } catch (e) { /* may have fired already */ } }
+    t.bn.ids.sl = (await bnAlgo(k, exit, 'STOP_MARKET', t.entry, { closePosition: 'true' })).algoId;
+    return 'Binance demo: stop moved to entry.';
+  } catch (e) { return `Binance demo: could not move stop (${e.message}).`; }
+}
+async function bnClose(k, t) {
+  if (!bn.on || !t.bn) return null;
+  try {
+    await bnCancelAll(k);
+    const p = await bnPosition(k);
+    if (p.amt !== 0) await bnReq('POST', '/fapi/v1/order', { symbol: t.bn.sym, side: p.amt > 0 ? 'SELL' : 'BUY', type: 'MARKET', quantity: floorStep(Math.abs(p.amt), bn.info[k].step), reduceOnly: 'true' });
+    return p.amt !== 0 ? 'Binance demo: position closed.' : 'Binance demo: already closed by its stop/target.';
+  } catch (e) { return `Binance demo: close failed (${e.message}).`; }
+}
+
 /* ---------- main ---------- */
 const state = await readFile(STATE_FILE, 'utf8').then(JSON.parse).catch(() => ({}));
 state.opens ??= {}; state.hist ??= []; state.lastClose ??= {}; state.lastCheck ??= {};
@@ -165,6 +270,30 @@ for (const k of KEYS) {
   }
 }
 console.log('Sources:', JSON.stringify(srcs));
+const lastPx = k => { const b = data[k]['15m'] || data[k][TF]; return b ? b.at(-1).c : NaN; };
+const bnLater = [];   // [message index, async job returning text]
+await bnInit();
+if (bn.on) {
+  // positions that Binance already closed (stop or TP2 fired between runs)
+  for (const k of KEYS) { const t = state.opens[k]; if (!t || !t.bn || !bn.info[k]) continue;
+    try { const p = await bnPosition(k);
+      if (p.amt === 0) { let px = lastPx(k);
+        try { const tr = await bnReq('GET', '/fapi/v1/userTrades', { symbol: t.bn.sym, limit: 5 }); if (tr && tr.length) px = +tr.at(-1).price; } catch (e) { /* use last candle */ }
+        const byStop = Math.abs(px - t.sl) <= Math.abs(px - t.tp2);
+        await bnCancelAll(k); t.bn.done = true;
+        close(k, byStop ? (t.tp1Hit ? 'Stop at entry after TP1 (Binance)' : 'Stop-loss hit (Binance)') : 'TP2 hit (Binance)', px); }
+    } catch (e) { console.log(`Binance ${k} position check:`, e.message); } }
+  // put already-open paper trades on Binance if price is still between the stop and TP1
+  for (const k of KEYS) { const t = state.opens[k]; if (!t || t.bn || t.bnTried || !bn.info[k]) continue;
+    t.bnTried = true; const px = lastPx(k); if (!Number.isFinite(px)) continue;
+    const inside = t.side > 0 ? px > t.sl && px < t.tp1 : px < t.sl && px > t.tp1; if (t.tp1Hit || !inside) continue;
+    const tmp = { ...t, entry: px }; const txt = await bnOpen(k, tmp);
+    if (tmp.bn) { t.bn = tmp.bn; t.sl = tmp.sl; t.tp1 = tmp.tp1; t.tp2 = tmp.tp2; t.bnEntry = tmp.entry; }
+    if (txt) msgs.push(`🔗 ${ASSETS[k].label} ${t.side > 0 ? 'LONG' : 'SHORT'} (open trade) placed on Binance demo
+Stop ${fp(t.sl, k)} · TP1 ${fp(t.tp1, k)} · TP2 ${fp(t.tp2, k)}
+${txt}`);
+  }
+}
 
 // 1) manage open trades: check every 15m candle since the last run for stop / targets
 for (const k of KEYS) {
@@ -178,7 +307,7 @@ for (const k of KEYS) {
     const hitTP1 = t.side > 0 ? b.h >= t.tp1 : b.l <= t.tp1;
     const hitTP2 = t.side > 0 ? b.h >= t.tp2 : b.l <= t.tp2;
     if (hitSL) { close(k, t.tp1Hit ? 'Stop at entry after TP1' : 'Stop-loss hit', t.sl); closed = true; break; }   // assume the stop came first if both touched
-    if (!t.tp1Hit && hitTP1) { t.tp1Hit = true; t.sl = t.entry; msgs.push(`🎯 ${ASSETS[k].label} TP1 hit at ${fp(t.tp1, k)}. Half taken, stop moved to entry ${fp(t.entry, k)}.`); }
+    if (!t.tp1Hit && hitTP1) { t.tp1Hit = true; t.sl = t.entry; msgs.push(`🎯 ${ASSETS[k].label} TP1 hit at ${fp(t.tp1, k)}. Half taken, stop moved to entry ${fp(t.entry, k)}.`); if (t.bn) { const tt = t; bnLater.push([msgs.length - 1, () => bnStopToEntry(k, tt)]); } }
     if (hitTP2) { close(k, 'TP2 hit', t.tp2); closed = true; break; }
   }
   const otf = t.tf || TF;
@@ -188,8 +317,10 @@ function close(k, reason, exit) {
   const t = state.opens[k]; const pnl = tradePnl(t, exit);
   state.hist.unshift({ ...t, asset: k, exit, reason, pnl, closed: Date.now() }); state.hist = state.hist.slice(0, 300);
   state.opens[k] = null; state.lastClose[k] = Date.now();
-  msgs.push(`${pnl > 0 ? '✅' : '❌'} ${ASSETS[k].label} ${t.side > 0 ? 'LONG' : 'SHORT'} closed: ${reason}\nExit ${fp(exit, k)} · result ${pct(pnl)} (about ${pct(pnl * 5)} at 5x)`);
+  msgs.push(`${pnl > 0 ? '✅' : '❌'} ${ASSETS[k].label} ${t.side > 0 ? 'LONG' : 'SHORT'} closed: ${reason}\nExit ${fp(exit, k)} · result ${pct(pnl)} (about ${pct(pnl * (t.bn ? t.bn.lev : 5))} at ${t.bn ? t.bn.lev : 5}x)`);
+  if (t.bn && !t.bn.done) bnLater.push([msgs.length - 1, () => bnClose(k, t)]);
 }
+for (const [i, job] of bnLater.splice(0)) { const txt = await job(); if (txt) msgs[i] += '\n' + txt; }
 
 // 2) open new trades on the bot timeframe
 for (const k of KEYS) {
@@ -199,10 +330,11 @@ for (const k of KEYS) {
   if (Date.now() - (state.lastClose[k] || 0) < 3 * TFMS[TF]) continue;
   const hi = TFS[TFS.indexOf(TF) + 1]; if (hi && data[k][hi] && analyze(data[k][hi]).dir === -a.dir) continue;
   const pl = plan(a); const as = ASSETS[k];
-  state.opens[k] = { ...pl, asset: k, tf: TF, opened: Date.now(), label: a.label, score: a.score, tp1Hit: false };
+  state.opens[k] = { ...pl, asset: k, tf: TF, opened: Date.now(), label: a.label, score: a.score, tp1Hit: false, bnTried: true };
+  const bnTxt = await bnOpen(k, state.opens[k]); Object.assign(pl, { entry: state.opens[k].entry, sl: state.opens[k].sl, tp1: state.opens[k].tp1, tp2: state.opens[k].tp2 });
   const tok = as.tok ? as.tok[pl.side > 0 ? 0 : 1] : null, m = x => (x / pl.entry - 1) * 100;
   msgs.push(`${pl.side > 0 ? '🟢' : '🔴'} NEW ${as.label} ${pl.side > 0 ? 'LONG (buy)' : 'SHORT (sell)'} · ${TF}\nSignal: ${a.label} (${a.score > 0 ? '+' : ''}${a.score})${a.why.length ? ' · ' + a.why.slice(0, 3).join(', ') : ''}\nEntry ${fp(pl.entry, k)}\nStop ${fp(pl.sl, k)} (${pct(m(pl.sl))})\nTP1 ${fp(pl.tp1, k)} (${pct(m(pl.tp1))})\nTP2 ${fp(pl.tp2, k)} (${pct(m(pl.tp2))})` +
-    (tok ? `\n${tok} moves about 5x these %.` : as.kind === 'fut' ? `\nOn Gate: ${as.contract} futures.` : '') + (pl.side < 0 && as.kind === 'spot' ? '\nSpot cannot short: use the 5x short token or futures, or just avoid buying.' : ''));
+    (tok ? `\n${tok} moves about 5x these %.` : as.kind === 'fut' ? `\nOn Gate: ${as.contract} futures.` : '') + (pl.side < 0 && as.kind === 'spot' && !bnTxt ? '\nSpot cannot short: use the 5x short token or futures, or just avoid buying.' : '') + (bnTxt ? '\n' + bnTxt : ''));
 }
 
 // 3) best setup across markets
@@ -238,7 +370,7 @@ for (const k of KEYS) state.lastCheck[k] = Date.now();
 state.updated = localStamp(Date.now()) + ' (local)';
 if (TG_TOKEN && !state.tgWelcomed) { const chat = await tgChat(); if (chat) { msgs.unshift(`✅ Market signals connected.\nYou'll get BTC, ETH, SOL, LINK, ADA, gold and Brent oil alerts here: new trades, TP1/TP2/stop hits, best-setup changes and a daily summary at ${SUMMARY_HOUR}:00.\nOpen trades right now: ${KEYS.filter(k => state.opens[k]).map(k => `${ASSETS[k].label} ${state.opens[k].side > 0 ? 'long' : 'short'} from ${fp(state.opens[k].entry, k)}`).join('; ') || 'none'}`); state.tgWelcomed = true; } }
 delete state.tgNew;
-for (const m of msgs) { await notify(m + '\n\nPaper trade signal, not financial advice.'); await sleep(1500); }
+for (const m of msgs) { await notify(m + `\n\n${bn.on ? 'Binance DEMO (virtual money) + paper signal' : 'Paper trade signal'}, not financial advice.`); await sleep(1500); }
 if (!msgs.length) console.log('No new messages this run.');
 await writeFile(STATE_FILE, JSON.stringify(state, null, 1) + '\n');
 console.log('Open trades:', KEYS.map(k => `${k}:${state.opens[k] ? (state.opens[k].side > 0 ? 'long' : 'short') : '-'}`).join(' '));
