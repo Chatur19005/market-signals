@@ -96,16 +96,16 @@
  "hist": [],
  "lastClose": {},
  "lastCheck": {
-  "BTC": 1797687435368,
-  "XAU": 1797687435368,
-  "BZ": 1797687435368,
-  "ETH": 1797687435368,
-  "SOL": 1797687435368,
-  "LINK": 1797687435368,
-  "ADA": 1797687435368
+  "BTC": 1797688334372,
+  "XAU": 1797688334372,
+  "BZ": 1797688334372,
+  "ETH": 1797688334372,
+  "SOL": 1797688334372,
+  "LINK": 1797688334372,
+  "ADA": 1797688334372
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-19 19:07 (local)",
+ "updated": "2026-12-19 19:22 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -123,6 +123,9 @@
   "n:Gold Rate jumps to Rs388,236 Per Tola in Pakistan; Full Price list here - Daily Pakistan": 1797684734266,
   "n:Gold's biggest plot twist of 2026: Sharp rally, brutal crash and 3 lessons on momentum, volatility, geopolitics - Livemi": 1797684734266,
   "n:Will Bitcoin Crash in 2027? What the Data Says. - Nasdaq": 1797685633897,
-  "n:Will Bitcoin Crash in 2027? What the Data Says. - The Globe and Mail": 1797687433428
+  "n:Will Bitcoin Crash in 2027? What the Data Says. - The Globe and Mail": 1797687433428,
+  "n:The Depths of Bitcoin's Plunge: VanEck's 12-Month Outlook Is \"Cautiously Optimistic,\" With Quantum-Resistant Draft as th": 1797688332647,
+  "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1797688332647,
+  "n:Drift Protocol Loses $540,000 in USDC After Legacy Solana Vault Exploit - Hokanews": 1797688333022
  }
 }
