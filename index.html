@@ -191,6 +191,7 @@ canvas{width:100%;display:block;background:var(--card);border-radius:12px;touch-
 .tag.long{color:var(--t-up);background:rgba(22,199,132,.12);border-color:rgba(22,199,132,.35)}
 .tag.short{color:var(--t-dn);background:rgba(240,67,79,.12);border-color:rgba(240,67,79,.35)}
 .tag.ok{color:var(--t-acc);border-color:rgba(240,185,11,.4)}
+.tag.rr{color:#7cc4ff;border-color:rgba(124,196,255,.4);background:rgba(124,196,255,.1)}.tag.rrlow{color:var(--t-acc);border-color:rgba(240,185,11,.4)}
 .tc-pnl{text-align:right;white-space:nowrap}
 .tc-pnl b{display:block;font:700 26px/1.05 "JetBrains Mono",ui-monospace,monospace}
 .tc-pnl small{font-size:12px;color:var(--t-mute)}
@@ -1169,18 +1170,19 @@ function ladder(t,p,k){
 function tradeCard(id){
   const t=AT.opens[id],k=t.asset,p=LIVE[k]||(D[k][t.tf]&&D[k][t.tf].at(-1).c)||t.entry,pn=tradePnl(t,p),lev=t.w&&t.w.lev?t.w.lev:5,L=t.side>0;
   const dist=x=>{const v=(x/p-1)*100;return `<em class="${v>=0?'up':'dn'}">${v>=0?'+':''}${v.toFixed(2)}%</em>`};
+  const r0=t.r0||Math.abs(t.entry-t.sl),rr=x=>r0>0?Math.abs(x-t.entry)/r0:NaN,rr1=t.rr1||rr(t.tp1),rr2=t.rr2||rr(t.tp2),rrs=v=>isFinite(v)?'1:'+v.toFixed(1):'\u2014';
   const o=t.odds||(D[k][t.tf]?odds(k,t.tf,{dir:t.side,score:t.score}):null),p1=t.prob!=null?t.prob:o&&o.p,E=etaInfo(id,t,o,p);
   const pr=(lab,v)=>v==null?'':`<div class="prob"><span>${lab}</span><div class="bar"><i style="width:${Math.round(v*100)}%"></i></div><b>${pc(v)}</b></div>`;
   const eta=E.state==='at'?`<div class="timer due">At ${E.name}</div><div>The bot books it at its next check (within 15 min).</div>`
     :E.state==='na'?`<div class="timer">\u2014</div><div>Not enough past wins to time ${E.name}.</div>`
     :`<div class="timer" data-eta="${E.at}">${cd(E.at-Date.now())}</div><div>to ${E.name} \u00b7 around ${when(E.at)} \u00b7 ${Math.round(E.prog*100)}% of the way${isFinite(E.t2)?` \u00b7 TP2 \u2248 ${dur(E.t2)}`:''}</div>${E.late?`<span class="late">\u26a0 Slower than usual: past ${E.name} wins took about ${dur(E.med)}</span>`:''}`;
   return `<article class="tc ${L?'long':'short'}">
-    <div class="tc-h"><div class="tc-id"><span class="tc-sym">${ASSETS[k].label}</span><span class="tag ${L?'long':'short'}">${L?'Long':'Short'}</span><span class="tag">${esc(t.tf)}</span><span class="tag">${lev}x</span>${t.tp1Hit?'<span class="tag ok">TP1 \u2713 \u00b7 risk-free</span>':''}</div>
+    <div class="tc-h"><div class="tc-id"><span class="tc-sym">${ASSETS[k].label}</span><span class="tag ${L?'long':'short'}">${L?'Long':'Short'}</span><span class="tag">${esc(t.tf)}</span><span class="tag">${lev}x</span><span class="tag ${rr2>=2?'rr':'rrlow'}" title="Risk to reward at TP2">R:R ${rrs(rr2)}</span>${t.tp1Hit?'<span class="tag ok">TP1 \u2713 \u00b7 risk-free</span>':''}</div>
       <div class="tc-pnl ${cls(pn)}"><b>${pct(pn)}</b><small>${pct(pn*lev)} at ${lev}x</small></div></div>
     <div class="tc-sub">${esc(ASSETS[k].name)} \u00b7 opened ${when(t.opened)} \u00b7 ${esc(t.label)} (${t.score>0?'+':''}${t.score})</div>
     ${ladder(t,p,k)}
     <div class="tc-lv"><div><small>Entry</small><b>${fp(t.entry,k)}</b></div><div><small>Now</small><b>${fp(p,k)}</b><em class="${cls(pn)}">${pct(pn)}</em></div>
-      <div><small>Stop</small><b class="dn">${fp(t.sl,k)}</b>${dist(t.sl)}</div><div><small>TP1${t.tp1Hit?' \u2713':''}</small><b class="up">${fp(t.tp1,k)}</b>${dist(t.tp1)}</div><div><small>TP2</small><b class="up">${fp(t.tp2,k)}</b>${dist(t.tp2)}</div></div>
+      <div><small>Stop${t.tp1Hit?' (at entry)':''}</small><b class="dn">${fp(t.sl,k)}</b>${dist(t.sl)} <em>\u00b7 risk 1R</em></div><div><small>TP1${t.tp1Hit?' \u2713':''}</small><b class="up">${fp(t.tp1,k)}</b>${dist(t.tp1)} <em>\u00b7 ${rrs(rr1)}</em></div><div><small>TP2</small><b class="up">${fp(t.tp2,k)}</b>${dist(t.tp2)} <em>\u00b7 ${rrs(rr2)}</em></div></div>
     <div class="tc-meta"><div class="mbox"><h4>Success chance</h4>${pr('TP1',p1)}${pr('TP2',o?o.p2:null)}<div>${o?`${o.n} past signals`:'No history yet'}${t.mp!=null?` \u00b7 model ${pc(t.mp)}`:''}</div></div>
       <div class="mbox"><h4>Time to target</h4>${eta}</div></div>
     ${t.warns&&t.warns.length?`<div class="tc-warn">${t.warns.slice(-3).map(w=>`<div>${esc(w.m)} <small class="neu">${when(w.t)}</small></div>`).join('')}</div>`:''}
