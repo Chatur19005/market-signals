@@ -20,6 +20,10 @@ const BN_KEY = (process.env.BINANCE_DEMO_KEY || '').trim();
 const BN_SECRET = (process.env.BINANCE_DEMO_SECRET || '').trim();
 const BN_BASE = process.env.BINANCE_TEST_BASE || 'https://demo-fapi.binance.com';                        // Binance Futures DEMO only (virtual funds)
 const RISK_PCT = Number(process.env.RISK_PCT ?? 1);                     // % of demo balance lost if the stop is hit
+const WALLET_START = Number(process.env.WALLET_START ?? 100);           // practice wallet (USD), paper only
+const MAX_LEV = Number(process.env.MAX_LEVERAGE ?? 20);                 // leverage ceiling for the practice wallet
+const MAX_RISK = Number(process.env.MAX_RISK_PCT ?? 5);                 // most of the wallet one trade may lose at its stop
+const FEE = 0.0005;                                                     // 0.05% taker fee each side
 
 const TFS = ['15m', '1h', '4h', '1d'];
 const TFMS = { '15m': 9e5, '1h': 36e5, '4h': 144e5, '1d': 864e5 };
@@ -257,19 +261,72 @@ async function bnClose(k, t) {
   } catch (e) { return `Binance demo: close failed (${e.message}).`; }
 }
 
+/* ---------- success chance from past signals + $100 practice wallet ---------- */
+// Replays the same rules on past candles: every bar with a Buy/Sell signal opens a test trade
+// (stop 1.5 ATR, TP1 1.5 ATR for half, TP2 3 ATR, stop to entry after TP1, max 48 bars).
+// Result in R (1R = the stop distance): stop first -1, TP1 then entry stop +0.5, TP2 +1.5.
+function backtest(bars, maxBars = 48) {
+  const out = [];
+  for (let i = 210; i < bars.length - 2; i++) {
+    const a = analyze(bars.slice(0, i + 1)); if (a.dir === 0 || !Number.isFinite(a.atr)) continue;
+    const pl = plan(a), s = pl.side; let tp1 = false, R = null, sl = pl.sl;
+    for (let j = i + 1; j < Math.min(bars.length, i + 1 + maxBars); j++) {
+      const b = bars[j];
+      if (s > 0 ? b.l <= sl : b.h >= sl) { R = tp1 ? 0.5 : -1; break; }
+      if (!tp1 && (s > 0 ? b.h >= pl.tp1 : b.l <= pl.tp1)) { tp1 = true; sl = pl.entry; }
+      if (s > 0 ? b.h >= pl.tp2 : b.l <= pl.tp2) { R = 1.5; break; }
+    }
+    if (R === null) { if (i + 1 + maxBars > bars.length) continue;   // still running at the end of the data
+      const last = bars[Math.min(bars.length - 1, i + maxBars)].c, r = s * (last - pl.entry) / Math.abs(pl.entry - pl.sl); R = tp1 ? 0.5 + 0.5 * r : r; }
+    out.push({ dir: s, sc: Math.min(5, Math.abs(a.score)), R, win: tp1 || R > 0 });
+  }
+  return out;
+}
+const tests = {};
+function odds(k, a) {
+  const sc = Math.min(5, Math.abs(a.score));
+  const pick = arr => arr.filter(t => t.dir === a.dir && t.sc === sc);
+  let set = pick(tests[k] || []), where = `${ASSETS[k].label} ${TF}`;
+  if (set.length < 15) { set = pick(KEYS.flatMap(x => tests[x] || [])); where = `all markets ${TF}`; }
+  const n = set.length, w = set.filter(t => t.win).length;
+  const p = (w + 1) / (n + 2);                                     // smoothed so tiny samples stay near 50%
+  const eR = n ? set.reduce((x, t) => x + t.R, 0) / n : 0, eR2 = n ? set.reduce((x, t) => x + t.R * t.R, 0) / n : 1;
+  return { p, n, w, eR, kelly: eR > 0 ? eR / eR2 : 0, where };
+}
+// Size a practice-wallet trade: half-Kelly risk (capped), leverage from size vs. margin, liquidation kept beyond 2x the stop.
+function walletSize(t, o) {
+  const W = state.wallet; if (o.eR <= 0 || o.p < 0.5 || o.n < 15) return { skip: o.n < 15 ? 'not enough past signals to judge' : 'this setup lost money in the past' };
+  const free = W.bal - KEYS.reduce((x, k) => x + (state.opens[k] && state.opens[k].w ? state.opens[k].w.margin : 0), 0);
+  if (free < 5) return { skip: 'wallet margin all in use' };
+  const riskPct = Math.max(0.5, Math.min(MAX_RISK, 50 * o.kelly));   // half Kelly, as % of wallet
+  const stop = Math.abs(t.entry - t.sl) / t.entry;
+  let notional = (W.bal * riskPct / 100) / (stop + 2 * FEE);
+  const levCap = Math.max(1, Math.min(MAX_LEV, Math.floor(1 / (2 * stop))));
+  const marginCap = Math.min(free, W.bal / 3);                       // at most a third of the wallet per trade
+  notional = Math.min(notional, marginCap * levCap);
+  const lev = Math.max(1, Math.min(levCap, Math.ceil(notional / marginCap)));
+  return { lev, notional, margin: notional / lev, risk: notional * (stop + 2 * FEE), riskPct: notional * (stop + 2 * FEE) / W.bal * 100 };
+}
+const usd = n => (n < 0 ? '-$' : '$') + fmt(Math.abs(n), 2);
+function walletLine() { const W = state.wallet, g = (W.bal / W.start - 1) * 100; return `Wallet ${usd(W.bal)} (${pct(g)} since start, ${W.wins}W/${W.losses}L)`; }
+
 /* ---------- main ---------- */
 const state = await readFile(STATE_FILE, 'utf8').then(JSON.parse).catch(() => ({}));
 state.opens ??= {}; state.hist ??= []; state.lastClose ??= {}; state.lastCheck ??= {};
+state.wallet ??= { start: WALLET_START, bal: WALLET_START, wins: 0, losses: 0, peak: WALLET_START, since: Date.now() };
 const msgs = [];
 const data = {}, srcs = {};
 for (const k of KEYS) {
   data[k] = {};
   for (const tf of TFS) {
-    try { const r = await candles(k, tf); data[k][tf] = r.bars; srcs[k] = r.src; }
+    try { const r = await candles(k, tf, tf === TF ? 1000 : 300); data[k][tf] = r.bars; srcs[k] = r.src; }
     catch (e) { console.log('Data error:', e.message); }
   }
 }
 console.log('Sources:', JSON.stringify(srcs));
+for (const k of KEYS) if (data[k][TF]) { tests[k] = backtest(data[k][TF]); }
+if (!state.walletHello) { msgs.push(`💼 $${WALLET_START} practice wallet started (paper money)\nEach new trade now shows its success chance from past signals. Size and leverage follow that chance: half-Kelly risk, at most ${MAX_RISK}% of the wallet lost per trade, up to ${MAX_LEV}x, liquidation kept beyond twice the stop. Setups that lost money in the past are skipped by the wallet.`); state.walletHello = true; }
+console.log('Past signals tested:', KEYS.map(k => `${k}=${(tests[k] || []).length}`).join(' '));
 const lastPx = k => { const b = data[k]['15m'] || data[k][TF]; return b ? b.at(-1).c : NaN; };
 const bnLater = [];   // [message index, async job returning text]
 await bnInit();
@@ -318,6 +375,9 @@ function close(k, reason, exit) {
   state.hist.unshift({ ...t, asset: k, exit, reason, pnl, closed: Date.now() }); state.hist = state.hist.slice(0, 300);
   state.opens[k] = null; state.lastClose[k] = Date.now();
   msgs.push(`${pnl > 0 ? '✅' : '❌'} ${ASSETS[k].label} ${t.side > 0 ? 'LONG' : 'SHORT'} closed: ${reason}\nExit ${fp(exit, k)} · result ${pct(pnl)} (about ${pct(pnl * (t.bn ? t.bn.lev : 5))} at ${t.bn ? t.bn.lev : 5}x)`);
+  if (t.w) { const W = state.wallet, gross = t.w.notional * pnl / 100, fees = t.w.notional * FEE * 2, net = gross - fees;
+    W.bal += net; W.peak = Math.max(W.peak, W.bal); net > 0 ? W.wins++ : W.losses++; state.hist[0].usd = net;
+    msgs[msgs.length - 1] += `\n💰 ${usd(net)} on ${usd(t.w.margin)} margin (${t.w.lev}x, fees ${usd(fees)})\n${walletLine()}`; }
   if (t.bn && !t.bn.done) bnLater.push([msgs.length - 1, () => bnClose(k, t)]);
 }
 for (const [i, job] of bnLater.splice(0)) { const txt = await job(); if (txt) msgs[i] += '\n' + txt; }
@@ -331,10 +391,15 @@ for (const k of KEYS) {
   const hi = TFS[TFS.indexOf(TF) + 1]; if (hi && data[k][hi] && analyze(data[k][hi]).dir === -a.dir) continue;
   const pl = plan(a); const as = ASSETS[k];
   state.opens[k] = { ...pl, asset: k, tf: TF, opened: Date.now(), label: a.label, score: a.score, tp1Hit: false, bnTried: true };
+  const o = odds(k, a), ws = walletSize(state.opens[k], o);
+  if (!ws.skip) state.opens[k].w = { lev: ws.lev, notional: ws.notional, margin: ws.margin, risk: ws.risk };
+  state.opens[k].prob = o.p;
+  const oddsTxt = `\n📈 Success chance: ${Math.round(o.p * 100)}% reach TP1 before the stop (${o.w} of ${o.n} past ${o.where} signals like this${o.n ? `, average ${o.eR >= 0 ? '+' : ''}${o.eR.toFixed(2)}R per trade` : ''})`;
+  const walTxt = ws.skip ? `\n💼 $${WALLET_START} wallet: skipped (${ws.skip}).` : `\n💼 $${WALLET_START} wallet: ${ws.lev}x, margin ${usd(ws.margin)}, size ${usd(ws.notional)}, loses ${usd(ws.risk)} (${ws.riskPct.toFixed(1)}%) if stopped\n${walletLine()}`;
   const bnTxt = await bnOpen(k, state.opens[k]); Object.assign(pl, { entry: state.opens[k].entry, sl: state.opens[k].sl, tp1: state.opens[k].tp1, tp2: state.opens[k].tp2 });
   const tok = as.tok ? as.tok[pl.side > 0 ? 0 : 1] : null, m = x => (x / pl.entry - 1) * 100;
   msgs.push(`${pl.side > 0 ? '🟢' : '🔴'} NEW ${as.label} ${pl.side > 0 ? 'LONG (buy)' : 'SHORT (sell)'} · ${TF}\nSignal: ${a.label} (${a.score > 0 ? '+' : ''}${a.score})${a.why.length ? ' · ' + a.why.slice(0, 3).join(', ') : ''}\nEntry ${fp(pl.entry, k)}\nStop ${fp(pl.sl, k)} (${pct(m(pl.sl))})\nTP1 ${fp(pl.tp1, k)} (${pct(m(pl.tp1))})\nTP2 ${fp(pl.tp2, k)} (${pct(m(pl.tp2))})` +
-    (tok ? `\n${tok} moves about 5x these %.` : as.kind === 'fut' ? `\nOn Gate: ${as.contract} futures.` : '') + (pl.side < 0 && as.kind === 'spot' && !bnTxt ? '\nSpot cannot short: use the 5x short token or futures, or just avoid buying.' : '') + (bnTxt ? '\n' + bnTxt : ''));
+    (tok ? `\n${tok} moves about 5x these %.` : as.kind === 'fut' ? `\nOn Gate: ${as.contract} futures.` : '') + (pl.side < 0 && as.kind === 'spot' && !bnTxt ? '\nSpot cannot short: use the 5x short token or futures, or just avoid buying.' : '') + oddsTxt + walTxt + (bnTxt ? '\n' + bnTxt : ''));
 }
 
 // 3) best setup across markets
@@ -362,7 +427,7 @@ if (ln.getUTCHours() === SUMMARY_HOUR && state.lastSummary !== today) {
   const day = state.hist.filter(h => h.closed > Date.now() - 864e5), tot = day.reduce((s, h) => s + h.pnl, 0);
   const open = KEYS.filter(k => state.opens[k]).map(k => { const t = state.opens[k], p = data[k]['1h'] ? data[k]['1h'].at(-1).c : t.entry; return `${ASSETS[k].label} ${t.side > 0 ? 'long' : 'short'} from ${fp(t.entry, k)}: ${pct(tradePnl(t, p))}`; });
   const all = state.hist, w = all.filter(h => h.pnl > 0).length;
-  msgs.push(`📊 Daily summary ${today}\n\n${lines.join('\n\n')}\n\n${best ? `Best setup: ${ASSETS[best.k].label} ${best.tf} ${best.a.label} (${best.a.score > 0 ? '+' : ''}${best.a.score})` : 'No clear setup'}\nOpen trades: ${open.length ? open.join('; ') : 'none'}\nLast 24h: ${day.length} closed, ${pct(tot)}\nAll time: ${all.length} trades, win rate ${all.length ? Math.round(w / all.length * 100) : 0}%`);
+  msgs.push(`📊 Daily summary ${today}\n\n${lines.join('\n\n')}\n\n${best ? `Best setup: ${ASSETS[best.k].label} ${best.tf} ${best.a.label} (${best.a.score > 0 ? '+' : ''}${best.a.score})` : 'No clear setup'}\nOpen trades: ${open.length ? open.join('; ') : 'none'}\nLast 24h: ${day.length} closed, ${pct(tot)}\nAll time: ${all.length} trades, win rate ${all.length ? Math.round(w / all.length * 100) : 0}%\n💼 ${walletLine()}, peak ${usd(state.wallet.peak)}`);
   state.lastSummary = today;
 }
 
