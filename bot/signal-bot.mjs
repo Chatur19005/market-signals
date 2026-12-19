@@ -304,7 +304,7 @@ function replay(bars,MAXB=48,START=210,SLM=1.5,TPM=1.5){const I=indic(bars),out=
       if(dir>0?b.h>=tp2:b.l<=tp2){t2=j-i;res=0.5*TPM/SLM+0.5*2*TPM/SLM;break}}
     if(res===null){if(i+MAXB>=bars.length)continue;const rr=dir*(I.c[i+MAXB]-p)/(SLM*k);res=t1?0.5*TPM/SLM+0.5*rr:rr}
     // R = result in stop distances; ret = result in % of price after 0.1% round-trip fees
-    out.push({t:bars[i].t,dir,sc:Math.min(5,Math.abs(s.sc)),R:res,ret:res*SLM*k/p*100-0.1,t1,t2,f:featAt(I,bars,i,dir,s.sc,s.vr)})}
+    out.push({t:bars[i].t,dir,sc:Math.min(5,Math.abs(s.sc)),R:res,ret:res*SLM*k/p*100-0.1,t1,t2,rsi:I.R[i],adx:I.X[i],f:featAt(I,bars,i,dir,s.sc,s.vr)})}
   return out}
 function featNow(bars,dir){const I=indic(bars),i=bars.length-1,s=scoreAt(I,bars,i);return s?featAt(I,bars,i,dir,s.sc,s.vr):null}
 // Logistic regression, trained on the oldest 80% of past signals and checked on the newest 20%, then refit on all.
@@ -387,11 +387,43 @@ for (const L of LANES) { const bars = data[L.k][L.tf]; if (!bars || bars.length 
   const was = tuneOf(L.id); state.tune[L.id] = nt;
   if (was.sl !== nt.sl || was.tp !== nt.tp) msgs.push(`🔧 Self-tuning: ${ASSETS[L.k].label} ${L.tf} now uses stop ${nt.sl}× ATR, TP1 ${nt.tp}×, TP2 ${2 * nt.tp}× ATR${win ? '' : ' (back to standard)'}.\nOn the newest ${nt.n} past signals it was not tuned on: ${nt.va >= 0 ? '+' : ''}${nt.va.toFixed(3)}% per trade after fees vs ${nt.vaDef >= 0 ? '+' : ''}${nt.vaDef.toFixed(3)}% with the standard setting.`);
 }
-for (const k of KEYS) if (data[k][TF]) { const T0 = tuneOf(k); tests[k] = replay(data[k][TF], 48, 210, T0.sl, T0.tp); }
-for (const l of EXTRA) if (data[l.k][l.tf]) { const T0 = tuneOf(l.id); tests[l.k + '|' + l.tf] = replay(data[l.k][l.tf], 48, 210, T0.sl, T0.tp); }
+const testsAll = {};
+for (const k of KEYS) if (data[k][TF]) { const T0 = tuneOf(k); tests[k] = testsAll[k] = replay(data[k][TF], 48, 210, T0.sl, T0.tp); }
+for (const l of EXTRA) if (data[l.k][l.tf]) { const T0 = tuneOf(l.id); tests[l.k + '|' + l.tf] = testsAll[l.k + '|' + l.tf] = replay(data[l.k][l.tf], 48, 210, T0.sl, T0.tp); }
+
+// 4) Filter tuning, once a day per lane, aimed at a higher win rate without giving up profit.
+// Each past signal gets the facts below; a filter set is kept only if, on the newest 30% it was not chosen on,
+// it wins at least 3 points more often than no filter AND makes at least as much per trade.
+const hiCtx = (k, tf) => { const hi = TFS[TFS.indexOf(tf) + 1], H = hi && data[k][hi]; if (!H || H.length < 220) return () => ({ hd: 0, ht: 0 });
+  const IH = indic(H), hms = TFMS[hi], tms = TFMS[tf];
+  return t => { let j = -1; for (let x = H.length - 1; x >= 0; x--) if (H[x].t + hms <= t + tms) { j = x; break; }
+    if (j < 210) return { hd: 0, ht: 0 }; const s0 = scoreAt(IH, H, j); return { hd: s0 ? (s0.sc >= 2 ? 1 : s0.sc <= -2 ? -1 : 0) : 0, ht: IH.c[j] > IH.e50[j] ? 1 : -1 }; }; };
+const FILTERS = { agree: ['higher timeframe agrees', x => x.hd === x.dir], rsi: ['RSI 30-70', x => x.rsi > 30 && x.rsi < 70], weak: ['skip Strong (±4+)', x => x.sc <= 3],
+  htrend: ['with higher-timeframe trend', x => x.ht === x.dir], adx: ['ADX above 20', x => x.adx > 20] };
+const COMBOS = [[], ['agree'], ['rsi'], ['agree', 'rsi'], ['weak'], ['htrend'], ['htrend', 'rsi'], ['weak', 'htrend', 'rsi'], ['adx'], ['agree', 'adx']];
+const passes = (x, set) => set.every(f => FILTERS[f][1](x));
+const fTxt = set => set.length ? set.map(f => FILTERS[f][0]).join(' + ') : 'no extra filter';
+const winR = l => l.length ? l.filter(x => x.ret > 0).length / l.length : 0;
+state.filt ??= {};
+for (const L of LANES) { const key = L.tf === TF ? L.k : L.k + '|' + L.tf, list = testsAll[key]; if (!list || list.length < 80) continue;
+  const ctx = hiCtx(L.k, L.tf); for (const x of list) Object.assign(x, ctx(x.t)).hd;   // the higher-timeframe facts at that moment
+  if (state.filt[L.id] && state.filt[L.id].date === todayL) continue;
+  const base = list.filter(x => x.hd !== -x.dir);   // the bot's standing rule: the higher timeframe must not disagree
+  const cut = base[Math.floor(base.length * 0.7)].t, sp = l => [l.filter(x => x.t < cut), l.filter(x => x.t >= cut)];
+  const [bTr, bVa] = sp(base);
+  const cands = COMBOS.map(set => { const [tr, va] = sp(base.filter(x => passes(x, set))); return { set, tr, va }; })
+    .filter(c => c.set.length && c.tr.length >= 25 && meanRet(c.tr) >= meanRet(bTr)).sort((a, b) => winR(b.tr) - winR(a.tr) || meanRet(b.tr) - meanRet(a.tr));
+  const best = cands[0], ok = best && best.va.length >= 15 && winR(best.va) >= winR(bVa) + 0.03 && meanRet(best.va) >= meanRet(bVa);
+  const nf = { set: ok ? best.set : [], date: todayL, win: ok ? winR(best.va) : winR(bVa), winBase: winR(bVa), avg: ok ? meanRet(best.va) : meanRet(bVa), avgBase: meanRet(bVa), n: ok ? best.va.length : bVa.length };
+  const was = (state.filt[L.id] || { set: [] }).set.join(); state.filt[L.id] = nf;
+  if (was !== nf.set.join()) msgs.push(`🎯 Win-rate tuning: ${ASSETS[L.k].label} ${L.tf} now trades only with ${fTxt(nf.set)}.\nOn the newest ${nf.n} past signals it was not chosen on: win rate ${Math.round(nf.win * 100)}% vs ${Math.round(nf.winBase * 100)}% before, ${nf.avg >= 0 ? '+' : ''}${nf.avg.toFixed(3)}% per trade vs ${nf.avgBase >= 0 ? '+' : ''}${nf.avgBase.toFixed(3)}%.`);
+}
+const filtOf = id => (state.filt[id] || { set: [] }).set;
+// success chances then describe only the trades the filters let through
+for (const L of LANES) { const key = L.tf === TF ? L.k : L.k + '|' + L.tf; if (testsAll[key] && filtOf(L.id).length) tests[key] = testsAll[key].filter(x => x.hd !== -x.dir && passes(x, filtOf(L.id))); }
 // 2) learning from its own trades: every closed bot trade (with what the market looked like at entry) joins training, counted 3 times
 const ownTrain = state.live.filter(x => x.f).flatMap(x => [x, x, x]);
-const MODEL = trainModel([...KEYS.flatMap(k => tests[k] || []), ...ownTrain]);
+const MODEL = trainModel([...KEYS.flatMap(k => testsAll[k] || []), ...ownTrain]);
 if (MODEL) console.log(`Model: ${MODEL.n} past signals, newest ${MODEL.test} test: right ${(MODEL.acc * 100).toFixed(0)}% vs ${(MODEL.accBase * 100).toFixed(0)}% guessing, Brier ${MODEL.brier.toFixed(3)} vs ${MODEL.brierBase.toFixed(3)}${MODEL.useful ? ' (used)' : ' (not better than history, not used)'}`);
 const modelP = (k, dir) => { if (!MODEL || !data[k][TF]) return null; const f = featNow(data[k][TF], dir); return f ? MODEL.model.p(f) : null; };
 if (!state.walletHello) { msgs.push(`💼 $${WALLET_START} practice wallet started (paper money)\nEach new trade now shows its success chance from past signals. Size and leverage follow that chance: half-Kelly risk, at most ${MAX_RISK}% of the wallet lost per trade, up to ${MAX_LEV}x, liquidation kept beyond twice the stop. Setups that lost money in the past are skipped by the wallet.`); state.walletHello = true; }
@@ -535,6 +567,10 @@ for (const L of LANES) {
   if (a.dir === 0 || (LONG_ONLY && a.dir < 0)) continue;
   if (Date.now() - (state.lastClose[id] || 0) < 3 * TFMS[LTF]) continue;
   const hi = TFS[TFS.indexOf(LTF) + 1]; if (hi && data[k][hi] && analyze(data[k][hi]).dir === -a.dir) continue;
+  if (filtOf(id).length) { const Hb = hi && data[k][hi], IH = Hb && Hb.length > 60 ? indic(Hb) : null, jH = Hb ? Hb.length - 2 : -1, Ib = indic(bars), iL = bars.length - 1;
+    const x = { dir: a.dir, sc: Math.min(5, Math.abs(a.score)), rsi: a.rsi, adx: Ib.X[iL],
+      hd: IH ? analyze(Hb.slice(0, -1)).dir : 0, ht: IH && Number.isFinite(IH.e50[jH]) ? (IH.c[jH] > IH.e50[jH] ? 1 : -1) : 0 };
+    if (!passes(x, filtOf(id))) { console.log(`Filtered out: ${id} ${a.dir > 0 ? 'long' : 'short'} (${fTxt(filtOf(id))})`); continue; } }
   const TU = tuneOf(id), pl = plan(a, a.p, TU.sl, TU.tp); const as = ASSETS[k];
   state.opens[id] = { ...pl, asset: k, tf: LTF, opened: Date.now(), label: a.label, score: a.score, tp1Hit: false, bnTried: true, slm: TU.sl, tpm: TU.tp, f: featNow(bars, a.dir) };
   const o = odds(k, a, LTF), mp = LTF === TF ? modelP(k, a.dir) : null;
@@ -547,7 +583,7 @@ for (const L of LANES) {
   const walTxt = ws.skip ? `\n💼 $${WALLET_START} wallet: skipped (${ws.skip}).` : `\n💼 $${WALLET_START} wallet: ${ws.lev}x, margin ${usd(ws.margin)}, size ${usd(ws.notional)}, loses ${usd(ws.risk)} (${ws.riskPct.toFixed(1)}%) if stopped\n${walletLine()}`;
   const bnTxt = LTF === TF ? await bnOpen(k, state.opens[id]) : null; Object.assign(pl, { entry: state.opens[id].entry, sl: state.opens[id].sl, tp1: state.opens[id].tp1, tp2: state.opens[id].tp2 });
   const tok = as.tok ? as.tok[pl.side > 0 ? 0 : 1] : null, m = x => (x / pl.entry - 1) * 100;
-  msgs.push(`${pl.side > 0 ? '🟢' : '🔴'} NEW ${as.label} ${pl.side > 0 ? 'LONG (buy)' : 'SHORT (sell)'} · ${LTF}${LTF !== TF ? ' ⚡ fast' : ''}\nSignal: ${a.label} (${a.score > 0 ? '+' : ''}${a.score})${a.why.length ? ' · ' + a.why.slice(0, 3).join(', ') : ''}${TU.sl !== 1.5 || TU.tp !== 1.5 ? `\n🔧 Tuned levels: stop ${TU.sl}× ATR, targets ${TU.tp}× / ${2 * TU.tp}×` : ''}\nEntry ${fp(pl.entry, k)}\nStop ${fp(pl.sl, k)} (${pct(m(pl.sl))})\nTP1 ${fp(pl.tp1, k)} (${pct(m(pl.tp1))})\nTP2 ${fp(pl.tp2, k)} (${pct(m(pl.tp2))})` +
+  msgs.push(`${pl.side > 0 ? '🟢' : '🔴'} NEW ${as.label} ${pl.side > 0 ? 'LONG (buy)' : 'SHORT (sell)'} · ${LTF}${LTF !== TF ? ' ⚡ fast' : ''}\nSignal: ${a.label} (${a.score > 0 ? '+' : ''}${a.score})${a.why.length ? ' · ' + a.why.slice(0, 3).join(', ') : ''}${filtOf(id).length ? `\n🎯 Passed filters: ${fTxt(filtOf(id))}` : ''}${TU.sl !== 1.5 || TU.tp !== 1.5 ? `\n🔧 Tuned levels: stop ${TU.sl}× ATR, targets ${TU.tp}× / ${2 * TU.tp}×` : ''}\nEntry ${fp(pl.entry, k)}\nStop ${fp(pl.sl, k)} (${pct(m(pl.sl))})\nTP1 ${fp(pl.tp1, k)} (${pct(m(pl.tp1))})\nTP2 ${fp(pl.tp2, k)} (${pct(m(pl.tp2))})` +
     (tok ? `\n${tok} moves about 5x these %.` : as.kind === 'fut' ? `\nOn Gate: ${as.contract} futures.` : '') + (pl.side < 0 && as.kind === 'spot' && !bnTxt ? '\nSpot cannot short: use the 5x short token or futures, or just avoid buying.' : '') + oddsTxt + walTxt + (bnTxt ? '\n' + bnTxt : ''));
 }
 
@@ -576,7 +612,7 @@ if (ln.getUTCHours() === SUMMARY_HOUR && state.lastSummary !== today) {
   const day = state.hist.filter(h => h.closed > Date.now() - 864e5), tot = day.reduce((s, h) => s + h.pnl, 0);
   const open = Object.keys(state.opens).filter(id => state.opens[id]).map(id => { const t = state.opens[id], k = t.asset || id, p = data[k]['1h'] ? data[k]['1h'].at(-1).c : t.entry; return `${ASSETS[k].label}${tfTag(t)} ${t.side > 0 ? 'long' : 'short'} from ${fp(t.entry, k)}: ${pct(tradePnl(t, p))}`; });
   const all = state.hist, w = all.filter(h => h.pnl > 0).length;
-  msgs.push(`📊 Daily summary ${today}\n\n${lines.join('\n\n')}\n\n${best ? `Best setup: ${ASSETS[best.k].label} ${best.tf} ${best.a.label} (${best.a.score > 0 ? '+' : ''}${best.a.score})` : 'No clear setup'}\nOpen trades: ${open.length ? open.join('; ') : 'none'}\nLast 24h: ${day.length} closed, ${pct(tot)}\nAll time: ${all.length} trades, win rate ${all.length ? Math.round(w / all.length * 100) : 0}%\n💼 ${walletLine()}, peak ${usd(state.wallet.peak)}${MODEL ? `\n🤖 Model: trained on ${MODEL.n} past signals. On the newest ${MODEL.test} it was right ${Math.round(MODEL.acc * 100)}% (guessing ${Math.round(MODEL.accBase * 100)}%)${MODEL.selN >= 20 ? `; trades it rated 55%+ won ${Math.round(MODEL.selWin * 100)}% vs ${Math.round(MODEL.allWin * 100)}% for all` : ''}. Watches most: ${MODEL.top.map(x => x.n).join(', ')}.` : ''}${state.live.length ? `\n📚 Learned from ${state.live.length} of its own trades: TP1 reached ${Math.round(state.live.filter(x => x.t1).length / state.live.length * 100)}%.` : ''}\n🔧 Levels: ${LANES.map(l => { const u = tuneOf(l.id); return `${ASSETS[l.k].label}${l.tf !== TF ? ' ' + l.tf : ''} ${u.sl}/${u.tp}`; }).join(', ')} (stop/TP1 in ATR).`);
+  msgs.push(`📊 Daily summary ${today}\n\n${lines.join('\n\n')}\n\n${best ? `Best setup: ${ASSETS[best.k].label} ${best.tf} ${best.a.label} (${best.a.score > 0 ? '+' : ''}${best.a.score})` : 'No clear setup'}\nOpen trades: ${open.length ? open.join('; ') : 'none'}\nLast 24h: ${day.length} closed, ${pct(tot)}\nAll time: ${all.length} trades, win rate ${all.length ? Math.round(w / all.length * 100) : 0}%\n💼 ${walletLine()}, peak ${usd(state.wallet.peak)}${MODEL ? `\n🤖 Model: trained on ${MODEL.n} past signals. On the newest ${MODEL.test} it was right ${Math.round(MODEL.acc * 100)}% (guessing ${Math.round(MODEL.accBase * 100)}%)${MODEL.selN >= 20 ? `; trades it rated 55%+ won ${Math.round(MODEL.selWin * 100)}% vs ${Math.round(MODEL.allWin * 100)}% for all` : ''}. Watches most: ${MODEL.top.map(x => x.n).join(', ')}.` : ''}${state.live.length ? `\n📚 Learned from ${state.live.length} of its own trades: TP1 reached ${Math.round(state.live.filter(x => x.t1).length / state.live.length * 100)}%.` : ''}\n🔧 Levels: ${LANES.map(l => { const u = tuneOf(l.id); return `${ASSETS[l.k].label}${l.tf !== TF ? ' ' + l.tf : ''} ${u.sl}/${u.tp}`; }).join(', ')} (stop/TP1 in ATR).${LANES.some(l => filtOf(l.id).length) ? `\n🎯 Filters: ${LANES.filter(l => filtOf(l.id).length).map(l => `${ASSETS[l.k].label}${l.tf !== TF ? ' ' + l.tf : ''}: ${fTxt(filtOf(l.id))}`).join('; ')}` : ''}`);
   state.lastSummary = today;
 }
 
