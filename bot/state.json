@@ -30,10 +30,11 @@
  "hist": [],
  "lastClose": {},
  "lastCheck": {
-  "BTC": 1797669088078,
-  "XAU": 1797669088078,
-  "BZ": 1797669088078
+  "BTC": 1797669205051,
+  "XAU": 1797669205051,
+  "BZ": 1797669205051
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-19 14:01 (local)"
+ "updated": "2026-12-19 14:03 (local)",
+ "tgWelcomed": true
 }
