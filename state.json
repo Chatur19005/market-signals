@@ -11,7 +11,8 @@
    "opened": 1797668624126,
    "label": "Sell",
    "score": -2,
-   "tp1Hit": false
+   "tp1Hit": false,
+   "al": {}
   },
   "BZ": {
    "side": 1,
@@ -24,7 +25,8 @@
    "opened": 1797668624138,
    "label": "Buy",
    "score": 2,
-   "tp1Hit": false
+   "tp1Hit": false,
+   "al": {}
   },
   "BTC": {
    "side": 1,
@@ -37,7 +39,8 @@
    "opened": 1797669560425,
    "label": "Strong buy",
    "score": 4,
-   "tp1Hit": false
+   "tp1Hit": false,
+   "al": {}
   },
   "SOL": {
    "side": 1,
@@ -50,7 +53,8 @@
    "opened": 1797678431983,
    "label": "Strong buy",
    "score": 4,
-   "tp1Hit": false
+   "tp1Hit": false,
+   "al": {}
   },
   "ADA": {
    "side": 1,
@@ -63,7 +67,8 @@
    "opened": 1797678432011,
    "label": "Strong buy",
    "score": 4,
-   "tp1Hit": false
+   "tp1Hit": false,
+   "al": {}
   },
   "LINK": {
    "side": 1,
@@ -84,22 +89,23 @@
     "margin": 31.05851708683732,
     "risk": 5
    },
-   "prob": 0.65625
+   "prob": 0.65625,
+   "al": {}
   }
  },
  "hist": [],
  "lastClose": {},
  "lastCheck": {
-  "BTC": 1797683833919,
-  "XAU": 1797683833919,
-  "BZ": 1797683833919,
-  "ETH": 1797683833919,
-  "SOL": 1797683833919,
-  "LINK": 1797683833919,
-  "ADA": 1797683833919
+  "BTC": 1797684734895,
+  "XAU": 1797684734895,
+  "BZ": 1797684734895,
+  "ETH": 1797684734895,
+  "SOL": 1797684734895,
+  "LINK": 1797684734895,
+  "ADA": 1797684734895
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-19 18:07 (local)",
+ "updated": "2026-12-19 18:22 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -109,5 +115,12 @@
   "peak": 100,
   "since": 1797682026210
  },
- "walletHello": true
+ "walletHello": true,
+ "seen": {
+  "n:GALA Bridge Exploit: Did Stolen Funds in Tornado Cash Hit GALA Price? - CoinGabbar": 1797684733238,
+  "n:Panoptic V2 Security Incident: Markets Paused After Exploit - CoinGabbar": 1797684733238,
+  "n:DriftProtocol Vault Drained of $540K in USDC as Exploit - Cryptonews.net": 1797684733599,
+  "n:Gold Rate jumps to Rs388,236 Per Tola in Pakistan; Full Price list here - Daily Pakistan": 1797684734266,
+  "n:Gold's biggest plot twist of 2026: Sharp rally, brutal crash and 3 lessons on momentum, volatility, geopolitics - Livemi": 1797684734266
+ }
 }
