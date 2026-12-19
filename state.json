@@ -307,17 +307,17 @@
   "LINK": 1797701301771
  },
  "lastCheck": {
-  "BTC": 1797715729701,
-  "XAU": 1797715729701,
-  "BZ": 1797715729701,
-  "ETH": 1797715729701,
-  "SOL": 1797715729701,
-  "LINK": 1797715729701,
-  "ADA": 1797715729701,
-  "BTC@15m": 1797715729701
+  "BTC": 1797716629722,
+  "XAU": 1797716629722,
+  "BZ": 1797716629722,
+  "ETH": 1797716629722,
+  "SOL": 1797716629722,
+  "LINK": 1797716629722,
+  "ADA": 1797716629722,
+  "BTC@15m": 1797716629722
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-20 02:58 (local)",
+ "updated": "2026-12-20 03:13 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -345,7 +345,8 @@
   "n:Peter Schiff Warns of $25K Bitcoin Crash by Year-End - ZyCrypto": 1797693733266,
   "n:Aave Eyes $53M ETH Rescue for Kelp Exploit - Briefs Finance": 1797698602041,
   "n:McGlone Doubles Down on $10K Bitcoin Crash Call for 2027 - Bitcoin News": 1797708502958,
-  "n:Michael Saylor's Net Worth Plunges to $2.9 Billion as Analyst Urges Strategy to Sell 350K Bitcoin - Benzinga": 1797708502958
+  "n:Michael Saylor's Net Worth Plunges to $2.9 Billion as Analyst Urges Strategy to Sell 350K Bitcoin - Benzinga": 1797708502958,
+  "n:Bitcoin’s 31.6% plunge prompts advice to use tr... - Pluang": 1797716627955
  },
  "lane:BTC@15m": true,
  "tune": {
