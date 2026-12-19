@@ -140,17 +140,17 @@
   "ADA": 1797692833010
  },
  "lastCheck": {
-  "BTC": 1797692835357,
-  "XAU": 1797692835357,
-  "BZ": 1797692835357,
-  "ETH": 1797692835357,
-  "SOL": 1797692835357,
-  "LINK": 1797692835357,
-  "ADA": 1797692835357,
-  "BTC@15m": 1797692835357
+  "BTC": 1797693735206,
+  "XAU": 1797693735206,
+  "BZ": 1797693735206,
+  "ETH": 1797693735206,
+  "SOL": 1797693735206,
+  "LINK": 1797693735206,
+  "ADA": 1797693735206,
+  "BTC@15m": 1797693735206
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-19 20:37 (local)",
+ "updated": "2026-12-19 20:52 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -174,7 +174,8 @@
   "n:Drift Protocol Loses $540,000 in USDC After Legacy Solana Vault Exploit - Hokanews": 1797688333022,
   "n:Will Bitcoin Crash In 2027? - BusinessToday Malaysia": 1797691033763,
   "n:Six Lawsuit-Linked Bitcoin Wallets Move 6,378 BTC Worth Over $300M - www.tokenpost.com": 1797691933283,
-  "n:Six Bitcoin wallets tied to a New York lawsuit ... - Pluang": 1797692834771
+  "n:Six Bitcoin wallets tied to a New York lawsuit ... - Pluang": 1797692834771,
+  "n:Peter Schiff Warns of $25K Bitcoin Crash by Year-End - ZyCrypto": 1797693733266
  },
  "lane:BTC@15m": true,
  "tune": {
