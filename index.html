@@ -347,6 +347,7 @@ const pct=n=>isFinite(n)?(n>=0?'+':'')+n.toFixed(2)+'%':'—';
 const cls=d=>d>0?'up':d<0?'dn':'neu';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const box=(t,v,sub,c='')=>`<div class="box"><b>${t}</b><div class="num ${c}">${v}</div>${sub?`<small>${sub}</small>`:''}</div>`;
+const dur=ms=>ms>=864e5*2?Math.round(ms/864e5)+' days':ms>=72e5?Math.round(ms/36e5)+' hours':Math.round(ms/6e4)+' minutes';
 const when=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
 const mdate=t=>new Date(t).toLocaleDateString('en-US',{month:'short',year:'numeric'});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -357,7 +358,7 @@ async function tget(url,ms=20000){const ac=new AbortController(),to=setTimeout((
 const GATE='https://api.gateio.ws/api/v4';
 const gateTf=t=>t==='1w'?'7d':t;
 async function candles(k,t,n){
-  const a=ASSETS[k];n=n||(t==='1d'||t==='1w'?1000:300);
+  const a=ASSETS[k];n=n||1000;
   const tries=a.kind==='spot'?[
     ['Gate',()=>jget(`${GATE}/spot/candlesticks?currency_pair=${a.pair}&interval=${gateTf(t)}&limit=${n}`),x=>x.map(r=>({t:+r[0]*1000,o:+r[5],h:+r[3],l:+r[4],c:+r[2],v:+r[6]}))],
     ['Binance',()=>jget(`https://data-api.binance.vision/api/v3/klines?symbol=${a.bin}&interval=${t}&limit=${n}`,7000),x=>x.map(r=>({t:r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]}))]
@@ -464,6 +465,46 @@ function plan(a,p=a.p){const k=a.atr;
   if(a.dir>0)return{side:1,entry:p,sl:p-1.5*k,tp1:p+1.5*k,tp2:p+3*k};
   if(a.dir<0)return{side:-1,entry:p,sl:p+1.5*k,tp1:p-1.5*k,tp2:p-3*k};
   return null}
+
+
+/* ---------- success chance and time from past signals ---------- */
+// Replays the scoring rules on every past candle (all indicators are causal, so one pass is exact):
+// a Buy/Sell signal opens a test trade with the same stop/targets; TP1 hit counts as a success.
+const BT={};
+function backtest(bars){
+  const c=bars.map(b=>b.c),v=bars.map(b=>b.v),e20=ema(c,20),e50=ema(c,50),e200=ema(c,200),e12=ema(c,12),e26=ema(c,26);
+  const macd=c.map((_,i)=>e12[i]-e26[i]),sig=ema(macd,9),hist=macd.map((m,i)=>m-sig[i]),R=rsi(c),At=atr(bars),B=bb(c),out=[],MAXB=48;
+  for(let i=210;i<bars.length-1;i++){
+    const p=c[i];if(!isFinite(At[i])||!isFinite(B.lo[i]))continue;
+    let sc=(isFinite(e200[i])?p>e200[i]:p>e50[i])?1:-1;sc+=e20[i]>e50[i]?1:-1;
+    const r=R[i];sc+=r<30?2:r>70?-2:r>=50?1:-1;
+    let mv=hist[i]>0?1:-1;for(let j=i-2;j<=i;j++){if(hist[j-1]<=0&&hist[j]>0)mv=2;if(hist[j-1]>=0&&hist[j]<0)mv=-2}sc+=mv;
+    sc+=p<B.lo[i]?1:p>B.up[i]?-1:0;
+    const va=sma(v,20,i-1);if(va>0&&v[i]/va>1.5)sc+=bars[i].c>=bars[i].o?1:-1;
+    const dir=sc>=2?1:sc<=-2?-1:0;if(!dir)continue;
+    const k=At[i],sl0=p-dir*1.5*k,tp1=p+dir*1.5*k,tp2=p+dir*3*k;let sl=sl0,t1=0,t2=0,res=null;
+    for(let j=i+1;j<Math.min(bars.length,i+1+MAXB);j++){const b=bars[j];
+      if(dir>0?b.l<=sl:b.h>=sl){res=t1?0.5:-1;break}
+      if(!t1&&(dir>0?b.h>=tp1:b.l<=tp1)){t1=j-i;sl=p}
+      if(dir>0?b.h>=tp2:b.l<=tp2){t2=j-i;res=1.5;break}}
+    if(res===null){if(i+MAXB>=bars.length)continue;const last=c[i+MAXB],rr=dir*(last-p)/(1.5*k);res=t1?0.5+0.5*rr:rr}
+    out.push({dir,sc:Math.min(5,Math.abs(sc)),R:res,t1,t2});
+  }
+  return out;
+}
+function btFor(k,t){const b=D[k]&&D[k][t];if(!b||b.length<260)return null;const key=b.length+'|'+b[b.length-1].t;
+  if(!BT[k+t]||BT[k+t].key!==key)BT[k+t]={key,list:backtest(b)};return BT[k+t].list}
+const med=a=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
+function odds(k,t,a){
+  if(!a||!a.dir)return null;const sc=Math.min(5,Math.abs(a.score)),pick=l=>(l||[]).filter(x=>x.dir===a.dir&&x.sc===sc);
+  let set=pick(btFor(k,t)),where=`${ASSETS[k].label} ${t}`;
+  if(set.length<15){set=pick(KEYS.flatMap(x=>btFor(x,t)||[]));where=`all markets ${t}`}
+  const n=set.length;if(!n)return null;
+  const w=set.filter(x=>x.t1).length,w2=set.filter(x=>x.t2).length,eR=set.reduce((s,x)=>s+x.R,0)/n;
+  return{p:(w+1)/(n+2),p2:(w2+1)/(n+2),n,w,eR,t1:med(set.filter(x=>x.t1).map(x=>x.t1)),t2:med(set.filter(x=>x.t2).map(x=>x.t2)),where,ms:TFMS[t]};
+}
+const pc=x=>Math.round(x*100)+'%';
+const etaTxt=(o,from)=>o?`TP1 ≈ ${isFinite(o.t1)?dur(o.t1*o.ms):'?'}${isFinite(o.t2)?` · TP2 ≈ ${dur(o.t2*o.ms)}`:''}${from&&isFinite(o.t1)?` (TP1 around ${when(from+o.t1*o.ms)})`:''}`:'';
 
 /* ---------- swings, forecasts ---------- */
 function zigzag(b,th){
@@ -934,8 +975,9 @@ function autoTradeAll(){
     if(ASSETS[k].crypto&&AT.fund&&FUND&&FUND.bias===-a.dir)continue;
     if(AT.conf){const hi=TFS[TFS.indexOf(AT.tf)+1];if(hi&&D[k][hi]&&analyze(D[k][hi],k).dir===-a.dir)continue}
     const pl=plan(a,p);
-    AT.opens[k]={...pl,asset:k,tf:AT.tf,opened:Date.now(),label:a.label,score:a.score,tp1Hit:false};saveAT();
-    alertMsg(`New ${ASSETS[k].label} ${pl.side>0?'LONG':'SHORT'} on ${AT.tf}: entry ${fp(p,k)}, SL ${fp(pl.sl,k)}, TP1 ${fp(pl.tp1,k)}, TP2 ${fp(pl.tp2,k)}.`,pl.side>0);
+    const o=odds(k,AT.tf,a);
+    AT.opens[k]={...pl,asset:k,tf:AT.tf,opened:Date.now(),label:a.label,score:a.score,tp1Hit:false,odds:o};saveAT();
+    alertMsg(`New ${ASSETS[k].label} ${pl.side>0?'LONG':'SHORT'} on ${AT.tf}: entry ${fp(p,k)}, SL ${fp(pl.sl,k)}, TP1 ${fp(pl.tp1,k)}, TP2 ${fp(pl.tp2,k)}.${o?` Success chance ${pc(o.p)}, ${etaTxt(o)}.`:''}`,pl.side>0);
   }
 }
 function renderAT(){
@@ -947,6 +989,7 @@ function renderAT(){
       <div class="pnl ${cls(pn)}">${pct(pn)} <span style="font-size:16px;color:var(--mute)">price · ${pct(pn*5)} at 5x</span></div>
       <div class="kv"><div>Entry<b>${fp(t.entry,k)}</b></div><div>Now<b>${fp(p,k)}</b></div>
       <div>Stop-loss<b class="dn">${fp(t.sl,k)}</b>${dist(t.sl)}</div><div>TP1${t.tp1Hit?' ✓':''}<b class="up">${fp(t.tp1,k)}</b>${dist(t.tp1)}</div><div>TP2<b class="up">${fp(t.tp2,k)}</b>${dist(t.tp2)}</div></div>
+      ${(()=>{const o=t.odds||(D[k][t.tf]?odds(k,t.tf,{dir:t.side,score:t.score}):null);return o?`<div style="margin-top:8px">📈 Success chance <b>${pc(o.p)}</b> to TP1 · <b>${pc(o.p2)}</b> to TP2 <small style="color:var(--mute)">(${o.n} past signals)</small><br>⏱ ${t.tp1Hit?`TP2 ≈ ${isFinite(o.t2)?dur(o.t2*o.ms)+' after entry (around '+when(t.opened+o.t2*o.ms)+')':'?'}`:etaTxt(o,t.opened)}</div>`:''})()}
       <div style="margin-top:10px"><button data-close="${k}">Close this trade now</button></div></div>`}).join('');
   const H=AT.hist,w=H.filter(h=>h.pnl>0).length,tot=H.reduce((s,h)=>s+h.pnl,0);
   const per=KEYS.map(k=>{const hk=H.filter(h=>h.asset===k);return hk.length?`${ASSETS[k].label} ${pct(hk.reduce((s,h)=>s+h.pnl,0))} (${hk.length})`:null}).filter(Boolean).join(' · ');
@@ -959,7 +1002,7 @@ function renderAT(){
 function renderScan(){
   const rows=[],cell={};
   for(const k of KEYS)for(const t of TFS){const b=D[k][t];if(!b)continue;const a=analyze(b,k);cell[k+t]=a;rows.push({k,t,a})}
-  $('scan').tBodies[0].innerHTML=KEYS.map(k=>`<tr><td><b>${ASSETS[k].label}</b><br><small style="color:var(--mute)">${LIVE[k]||D[k]['1h']?fp(LIVE[k]||D[k]['1h'].at(-1).c,k):'—'}</small></td>`+TFS.map(t=>{const a=cell[k+t];return a?`<td><button data-go="${k}|${t}" class="${cls(a.dir)}">${a.label}<small>score ${a.score>0?'+':''}${a.score} · RSI ${a.rsi.toFixed(0)}</small></button></td>`:'<td style="color:var(--mute)">—</td>'}).join('')+'</tr>').join('');
+  $('scan').tBodies[0].innerHTML=KEYS.map(k=>`<tr><td><b>${ASSETS[k].label}</b><br><small style="color:var(--mute)">${LIVE[k]||D[k]['1h']?fp(LIVE[k]||D[k]['1h'].at(-1).c,k):'—'}</small></td>`+TFS.map(t=>{const a=cell[k+t];return a?`<td><button data-go="${k}|${t}" class="${cls(a.dir)}">${a.label}<small>score ${a.score>0?'+':''}${a.score} · RSI ${a.rsi.toFixed(0)}${(()=>{const o=a.dir?odds(k,t,a):null;return o?` · ${pc(o.p)} win`:''})()}</small></button></td>`:'<td style="color:var(--mute)">—</td>'}).join('')+'</tr>').join('');
   const cand=rows.filter(r=>{if(r.a.dir===0)return false;const hi=TFS[TFS.indexOf(r.t)+1],h=hi&&cell[r.k+hi];return !h||h.dir!==-r.a.dir}).sort((x,y)=>Math.abs(y.a.score)-Math.abs(x.a.score)||TFS.indexOf(y.t)-TFS.indexOf(x.t));
   const b=cand[0],el=$('best');
   if(!b){el.className='best';el.innerHTML=`<div><div style="color:var(--mute)">Best setup right now</div><h3>No clear opportunity</h3><div>All markets are neutral or their timeframes disagree. Waiting is a position too.</div></div>`;return}
@@ -967,6 +1010,7 @@ function renderScan(){
   el.className='best '+(b.a.dir>0?'long':'short');
   el.innerHTML=`<div><div style="color:var(--mute)">Best setup right now</div><h3 class="${cls(b.a.dir)}">${ASSETS[b.k].label} ${b.t}: ${b.a.label} (${b.a.score>0?'+':''}${b.a.score})</h3>
     <div>${h?`${hi} chart ${h.dir===b.a.dir?'agrees':'is neutral'} · `:''}Entry ${fp(pl.entry,b.k)} · stop ${fp(pl.sl,b.k)} · TP1 ${fp(pl.tp1,b.k)} · TP2 ${fp(pl.tp2,b.k)}</div>
+    ${(()=>{const o=odds(b.k,b.t,b.a);return o?`<div>📈 Success chance <b>${pc(o.p)}</b> · ⏱ ${etaTxt(o)}</div>`:''})()}
     ${cand.length>1?`<div style="color:var(--mute);font-size:14px;margin-top:4px">Next: ${cand.slice(1,3).map(r=>`${ASSETS[r.k].label} ${r.t} ${r.a.label} (${r.a.score>0?'+':''}${r.a.score})`).join(' · ')}</div>`:''}</div>
     <button data-go="${b.k}|${b.t}">Open this chart</button>`;
 }
@@ -1047,7 +1091,6 @@ $('spotcv').addEventListener('pointerleave',()=>{SPV.hover=null;drawSpot()});
 document.addEventListener('click',ev=>{const r=ev.target.closest('[data-spot]');if(r){setAsset(r.dataset.spot);$('spot').scrollIntoView({behavior:'smooth'})}});
 
 /* ---------- render ---------- */
-const dur=ms=>ms>=864e5*2?Math.round(ms/864e5)+' days':ms>=72e5?Math.round(ms/36e5)+' hours':Math.round(ms/6e4)+' minutes';
 function render(){
   const bars=D[A][tf];const as=ASSETS[A];
   $('title').textContent=as.name;document.documentElement.style.setProperty('--acc',as.color);$('top').toggleAttribute('data-dark',!!as.dark);document.documentElement.style.setProperty('--toph',$('top').offsetHeight+'px');renderStrip();
@@ -1061,7 +1104,7 @@ function render(){
   const pos=a.V.filter(v=>v.vote>0).map(v=>v.reading.toLowerCase()),neg=a.V.filter(v=>v.vote<0).map(v=>v.reading.toLowerCase());
   $('why').textContent=(pos.length?'For: '+pos.join(', ')+'. ':'')+(neg.length?'Against: '+neg.join(', ')+'.':'');
   $('ind').tBodies[0].innerHTML=a.V.map(v=>`<tr><td>${v.name}</td><td class="num">${v.value}</td><td>${v.reading}</td><td class="${cls(v.vote)}"><b>${v.vote>0?'+':''}${v.vote}</b></td></tr>`).join('');
-  const pl=plan(a,p);
+  const pl=plan(a,p),o=odds(A,tf,a);
   if(pl){
     const m=x=>(x/pl.entry-1)*100,rr=Math.abs(pl.tp2-pl.entry)/Math.abs(pl.entry-pl.sl),tok=as.tok?as.tok[pl.side>0?0:1]:null,f=x=>Math.abs(m(x))*5,tk=x=>tok?` · about ${x} on ${tok}`:'';
     $('plantitle').textContent=`Trade plan · ${as.label}: `+(pl.side>0?'Long (buy)':'Short (sell)');
@@ -1069,7 +1112,10 @@ function render(){
       :(as.kind==='spot'||as.tok?`On spot you cannot short ${as.label}: this means stay out of new buys or take profit. Shorting needs futures or the inverse token ${as.tok?as.tok[1]:''} (about 5 times the move).`:'Futures (BZ_USDT) can be shorted directly. Use the stop-loss: oil can jump on news.');
     $('plan').innerHTML=box('Entry',fp(pl.entry),'Current price')+box('Stop-loss',fp(pl.sl),`${pct(m(pl.sl))}${tk('−'+f(pl.sl).toFixed(1)+'%')}`,'dn')+
       box('Take-profit 1',fp(pl.tp1),`${pct(m(pl.tp1))}${tk('+'+f(pl.tp1).toFixed(1)+'%')}`,'up')+box('Take-profit 2',fp(pl.tp2),`${pct(m(pl.tp2))}${tk('+'+f(pl.tp2).toFixed(1)+'%')}`,'up')+
-      box('Risk : reward','1 : '+rr.toFixed(1),'To TP2')+box('Support / resistance',fp(a.sup)+' / '+fp(a.res),'Last 60 candles');
+      box('Risk : reward','1 : '+rr.toFixed(1),'To TP2')+box('Support / resistance',fp(a.sup)+' / '+fp(a.res),'Last 60 candles')+
+      (o?box('Success chance',pc(o.p),`Reach TP1 before the stop · ${o.w} of ${o.n} past ${o.where} signals like this`,o.p>=0.55?'up':o.p<0.45?'dn':'')+
+        box('TP2 chance',pc(o.p2),`Average ${o.eR>=0?'+':''}${o.eR.toFixed(2)}R per past trade`,o.eR>0?'up':'dn')+
+        box('Approx. time',isFinite(o.t1)?dur(o.t1*o.ms):'—',`To TP1, median of past wins${isFinite(o.t2)?` · TP2 ≈ ${dur(o.t2*o.ms)}`:''}`):box('Success chance','—','Not enough history yet'));
   }else{
     $('plantitle').textContent=`Trade plan · ${as.label}: no trade, wait`;
     $('plannote').textContent='The indicators disagree, so there is no clear edge. Wait for a break of one of these levels with strong volume, or check the scanner for another market.';
