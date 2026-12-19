@@ -6,7 +6,7 @@ on:
   workflow_dispatch: {}      # lets you run it by hand from the Actions tab
 
 permissions:
-  contents: write            # needed to save bot/state.json (open trades and history)
+  contents: write            # needed to save the trade state on the bot-state branch
 
 concurrency:
   group: signals
@@ -17,10 +17,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
         with:
-          node-version: '20'
+          fetch-depth: 1
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      # Open trades and history live on a separate branch (bot-state), so saving them
+      # does not republish the website on every run.
+      - name: Load trade state
+        run: |
+          if git fetch --depth=1 origin bot-state 2>/dev/null; then
+            git show FETCH_HEAD:state.json > bot/state.json && echo "Loaded state from bot-state branch"
+          else
+            echo "No bot-state branch yet: starting from bot/state.json on main"
+          fi
+
       - name: Run signal bot
         env:
           WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
@@ -33,9 +46,26 @@ jobs:
           TZ_OFFSET_MIN: '330'
           BEST_MIN_SCORE: '4'
         run: node bot/signal-bot.mjs
+
       - name: Save trade state
         run: |
+          set -e
+          cp bot/state.json "$RUNNER_TEMP/state.json"
           git config user.name "signal-bot"
           git config user.email "signal-bot@users.noreply.github.com"
-          git add bot/state.json
-          git diff --cached --quiet || (git commit -m "bot: update state" && git push)
+          if git fetch --depth=1 origin bot-state 2>/dev/null; then
+            git worktree add "$RUNNER_TEMP/st" FETCH_HEAD
+            cd "$RUNNER_TEMP/st"
+            git checkout -B bot-state
+          else
+            git worktree add --detach "$RUNNER_TEMP/st"
+            cd "$RUNNER_TEMP/st"
+            git checkout --orphan bot-state
+            git rm -rf -q .
+          fi
+          cp "$RUNNER_TEMP/state.json" state.json
+          git add state.json
+          if git diff --cached --quiet; then echo "State unchanged"; exit 0; fi
+          git commit -q -m "bot: update state"
+          for i in 1 2 3; do git push origin bot-state && exit 0; sleep 5; done
+          exit 1
