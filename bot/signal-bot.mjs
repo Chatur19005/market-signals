@@ -468,7 +468,7 @@ const WORDS = {
 };
 // a headline must name the market, and price-list / explainer pieces are ignored
 const NAMEW = { BTC: /\b(bitcoin|btc)\b/i, ETH: /\b(ethereum|ether|eth)\b/i, SOL: /\b(solana|sol)\b/i, LINK: /\b(chainlink|link token)\b/i, ADA: /\b(cardano|ada)\b/i, XAU: /\bgold\b/i, BZ: /\b(oil|brent|crude|opec)\b/i };
-const JUNK = /per tola|per gram|price today|rates? today|today in|price list|full list|lessons|explained|what is|how to|prediction|forecast for|\?\s*-/i;
+const JUNK = /\?|\b(will|could|might|may|should|outlook|predicts?|prediction)\b|per tola|per gram|price today|rates? today|today in|price list|full list|lessons|explained|what is|how to|prediction|forecast for|\?\s*-/i;
 const STRONG = ['hack', 'hacked', 'exploit', 'ban', 'bans', 'crash', 'crashes', 'plunge', 'plunges', 'surge', 'surges', 'soar', 'approval', 'approved', 'approves', 'sanctions', 'attack', 'war', 'opec cut', 'collapse', 'sues', 'lawsuit', 'rate hike', 'rate cut', 'ceasefire', 'record high', 'all-time high'];
 const decodeX = t => t.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 async function headlines(k) {
