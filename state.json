@@ -96,16 +96,16 @@
  "hist": [],
  "lastClose": {},
  "lastCheck": {
-  "BTC": 1797684734895,
-  "XAU": 1797684734895,
-  "BZ": 1797684734895,
-  "ETH": 1797684734895,
-  "SOL": 1797684734895,
-  "LINK": 1797684734895,
-  "ADA": 1797684734895
+  "BTC": 1797685635629,
+  "XAU": 1797685635629,
+  "BZ": 1797685635629,
+  "ETH": 1797685635629,
+  "SOL": 1797685635629,
+  "LINK": 1797685635629,
+  "ADA": 1797685635629
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-19 18:22 (local)",
+ "updated": "2026-12-19 18:37 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -121,6 +121,7 @@
   "n:Panoptic V2 Security Incident: Markets Paused After Exploit - CoinGabbar": 1797684733238,
   "n:DriftProtocol Vault Drained of $540K in USDC as Exploit - Cryptonews.net": 1797684733599,
   "n:Gold Rate jumps to Rs388,236 Per Tola in Pakistan; Full Price list here - Daily Pakistan": 1797684734266,
-  "n:Gold's biggest plot twist of 2026: Sharp rally, brutal crash and 3 lessons on momentum, volatility, geopolitics - Livemi": 1797684734266
+  "n:Gold's biggest plot twist of 2026: Sharp rally, brutal crash and 3 lessons on momentum, volatility, geopolitics - Livemi": 1797684734266,
+  "n:Will Bitcoin Crash in 2027? What the Data Says. - Nasdaq": 1797685633897
  }
 }
