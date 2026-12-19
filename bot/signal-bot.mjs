@@ -269,16 +269,16 @@ function backtest(bars, maxBars = 48) {
   const out = [];
   for (let i = 210; i < bars.length - 2; i++) {
     const a = analyze(bars.slice(0, i + 1)); if (a.dir === 0 || !Number.isFinite(a.atr)) continue;
-    const pl = plan(a), s = pl.side; let tp1 = false, R = null, sl = pl.sl;
+    const pl = plan(a), s = pl.side; let tp1 = false, R = null, sl = pl.sl, t1 = 0, t2 = 0;
     for (let j = i + 1; j < Math.min(bars.length, i + 1 + maxBars); j++) {
       const b = bars[j];
       if (s > 0 ? b.l <= sl : b.h >= sl) { R = tp1 ? 0.5 : -1; break; }
-      if (!tp1 && (s > 0 ? b.h >= pl.tp1 : b.l <= pl.tp1)) { tp1 = true; sl = pl.entry; }
-      if (s > 0 ? b.h >= pl.tp2 : b.l <= pl.tp2) { R = 1.5; break; }
+      if (!tp1 && (s > 0 ? b.h >= pl.tp1 : b.l <= pl.tp1)) { tp1 = true; sl = pl.entry; t1 = j - i; }
+      if (s > 0 ? b.h >= pl.tp2 : b.l <= pl.tp2) { R = 1.5; t2 = j - i; break; }
     }
     if (R === null) { if (i + 1 + maxBars > bars.length) continue;   // still running at the end of the data
       const last = bars[Math.min(bars.length - 1, i + maxBars)].c, r = s * (last - pl.entry) / Math.abs(pl.entry - pl.sl); R = tp1 ? 0.5 + 0.5 * r : r; }
-    out.push({ dir: s, sc: Math.min(5, Math.abs(a.score)), R, win: tp1 || R > 0 });
+    out.push({ dir: s, sc: Math.min(5, Math.abs(a.score)), R, win: tp1 || R > 0, t1, t2 });
   }
   return out;
 }
@@ -291,7 +291,8 @@ function odds(k, a) {
   const n = set.length, w = set.filter(t => t.win).length;
   const p = (w + 1) / (n + 2);                                     // smoothed so tiny samples stay near 50%
   const eR = n ? set.reduce((x, t) => x + t.R, 0) / n : 0, eR2 = n ? set.reduce((x, t) => x + t.R * t.R, 0) / n : 1;
-  return { p, n, w, eR, kelly: eR > 0 ? eR / eR2 : 0, where };
+  const med = a => { if (!a.length) return NaN; const q = [...a].sort((x, y) => x - y); return q[Math.floor(q.length / 2)]; };
+  return { p, n, w, eR, kelly: eR > 0 ? eR / eR2 : 0, where, p2: (set.filter(t => t.t2).length + 1) / (n + 2), t1: med(set.filter(t => t.t1).map(t => t.t1)), t2: med(set.filter(t => t.t2).map(t => t.t2)) };
 }
 // Size a practice-wallet trade: half-Kelly risk (capped), leverage from size vs. margin, liquidation kept beyond 2x the stop.
 function walletSize(t, o) {
@@ -307,6 +308,7 @@ function walletSize(t, o) {
   const lev = Math.max(1, Math.min(levCap, Math.ceil(notional / marginCap)));
   return { lev, notional, margin: notional / lev, risk: notional * (stop + 2 * FEE), riskPct: notional * (stop + 2 * FEE) / W.bal * 100 };
 }
+const dur = ms => ms >= 1728e5 ? Math.round(ms / 864e5) + ' days' : ms >= 72e5 ? Math.round(ms / 36e5) + ' hours' : Math.round(ms / 6e4) + ' minutes';
 const usd = n => (n < 0 ? '-$' : '$') + fmt(Math.abs(n), 2);
 function walletLine() { const W = state.wallet, g = (W.bal / W.start - 1) * 100; return `Wallet ${usd(W.bal)} (${pct(g)} since start, ${W.wins}W/${W.losses}L)`; }
 
@@ -394,7 +396,7 @@ for (const k of KEYS) {
   const o = odds(k, a), ws = walletSize(state.opens[k], o);
   if (!ws.skip) state.opens[k].w = { lev: ws.lev, notional: ws.notional, margin: ws.margin, risk: ws.risk };
   state.opens[k].prob = o.p;
-  const oddsTxt = `\n📈 Success chance: ${Math.round(o.p * 100)}% reach TP1 before the stop (${o.w} of ${o.n} past ${o.where} signals like this${o.n ? `, average ${o.eR >= 0 ? '+' : ''}${o.eR.toFixed(2)}R per trade` : ''})`;
+  const oddsTxt = `\n📈 Success chance: ${Math.round(o.p * 100)}% reach TP1 before the stop (${o.w} of ${o.n} past ${o.where} signals like this${o.n ? `, average ${o.eR >= 0 ? '+' : ''}${o.eR.toFixed(2)}R per trade` : ''})\nTP2 chance ${Math.round(o.p2 * 100)}%${Number.isFinite(o.t1) ? `\n⏱ TP1 in about ${dur(o.t1 * TFMS[TF])} (around ${localStamp(Date.now() + o.t1 * TFMS[TF]).slice(11)} Sri Lanka time)` : ''}${Number.isFinite(o.t2) ? ` · TP2 in about ${dur(o.t2 * TFMS[TF])}` : ''}`;
   const walTxt = ws.skip ? `\n💼 $${WALLET_START} wallet: skipped (${ws.skip}).` : `\n💼 $${WALLET_START} wallet: ${ws.lev}x, margin ${usd(ws.margin)}, size ${usd(ws.notional)}, loses ${usd(ws.risk)} (${ws.riskPct.toFixed(1)}%) if stopped\n${walletLine()}`;
   const bnTxt = await bnOpen(k, state.opens[k]); Object.assign(pl, { entry: state.opens[k].entry, sl: state.opens[k].sl, tp1: state.opens[k].tp1, tp2: state.opens[k].tp2 });
   const tok = as.tok ? as.tok[pl.side > 0 ? 0 : 1] : null, m = x => (x / pl.entry - 1) * 100;
