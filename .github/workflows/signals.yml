@@ -45,12 +45,18 @@ jobs:
         run: |
           git config user.name "signal-bot"
           git config user.email "signal-bot@users.noreply.github.com"
+          # order-flow recorder: listens to Gate's live BTC trades and order book the whole run (data only, no trading)
+          export FLOW_FILE="$RUNNER_TEMP/flow-btc.json"
+          if git fetch -q --depth=1 origin bot-state 2>/dev/null; then git show FETCH_HEAD:flow-btc.json > "$FLOW_FILE" 2>/dev/null || echo '[]' > "$FLOW_FILE"; else echo '[]' > "$FLOW_FILE"; fi
+          cp bot/flow-recorder.mjs "$RUNNER_TEMP/flow-recorder.mjs"
+          nohup node "$RUNNER_TEMP/flow-recorder.mjs" > "$RUNNER_TEMP/flow.log" 2>&1 &
           end=$((SECONDS + 5*3600 + 30*60))
           n=0
           while :; do
             n=$((n+1)); start=$SECONDS
             echo "::group::Cycle $n at $(TZ=Asia/Colombo date '+%Y-%m-%d %H:%M') Sri Lanka time"
             bash bot/cycle.sh || echo "Cycle $n had an error"
+            echo "Order flow rows saved: $(node -e "try{console.log(JSON.parse(require('fs').readFileSync(process.env.FLOW_FILE)).length)}catch(e){console.log(0)}")"
             echo "::endgroup::"
             if [ $((SECONDS + 900)) -ge $end ]; then break; fi
             wait=$((900 - (SECONDS - start))); [ $wait -lt 30 ] && wait=30
