@@ -38,16 +38,46 @@
    "label": "Strong buy",
    "score": 4,
    "tp1Hit": false
+  },
+  "SOL": {
+   "side": 1,
+   "entry": 59.94,
+   "sl": 58.98127837475873,
+   "tp1": 60.898721625241265,
+   "tp2": 61.85744325048253,
+   "asset": "SOL",
+   "tf": "1h",
+   "opened": 1797678431983,
+   "label": "Strong buy",
+   "score": 4,
+   "tp1Hit": false
+  },
+  "ADA": {
+   "side": 1,
+   "entry": 0.13531,
+   "sl": 0.13339424811839234,
+   "tp1": 0.13722575188160768,
+   "tp2": 0.13914150376321532,
+   "asset": "ADA",
+   "tf": "1h",
+   "opened": 1797678432011,
+   "label": "Strong buy",
+   "score": 4,
+   "tp1Hit": false
   }
  },
  "hist": [],
  "lastClose": {},
  "lastCheck": {
-  "BTC": 1797669560460,
-  "XAU": 1797669560460,
-  "BZ": 1797669560460
+  "BTC": 1797678432016,
+  "XAU": 1797678432016,
+  "BZ": 1797678432016,
+  "ETH": 1797678432016,
+  "SOL": 1797678432016,
+  "LINK": 1797678432016,
+  "ADA": 1797678432016
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-19 14:09 (local)",
+ "updated": "2026-12-19 16:37 (local)",
  "tgWelcomed": true
 }
