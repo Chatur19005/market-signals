@@ -1059,6 +1059,21 @@ function watchTrades(){
       if(isFinite(A15[j-1])&&rg>3*A15[j-1]&&t.side*(c.c-c.o)<0&&now-(t.al.spike||0)>36e5&&c.t>t.opened){t.al.spike=now;add(`⚡ ${ASSETS[k].label}: sudden ${pct((c.c/c.o-1)*100)} move against the trade (${(rg/A15[j-1]).toFixed(1)}× a normal 15m candle). Check the news; consider closing or tightening the stop.`,false)}}
   }
 }
+/* live countdown to TP: past median time, scaled by how much of the way is still left from the current price */
+const ETAS={};
+const cd=ms=>{if(ms<=0)return 'now';const s=Math.floor(ms/1e3),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,P=n=>String(n).padStart(2,'0');return h?`${h}h ${P(m)}m ${P(x)}s`:`${m}m ${P(x)}s`};
+function liveEta(id,t,o,p){
+  const hit1=t.tp1Hit,tp=hit1?t.tp2:t.tp1,med=hit1?o.t2:o.t1,name=hit1?'TP2':'TP1';
+  if(!isFinite(med))return `\u23f1 ${name}: not enough past wins to estimate the time`;
+  const full=Math.abs(tp-t.entry)||1,left=t.side*(tp-p)/full,now=Date.now();
+  if(left<=0)return `\u23f1 Price is at ${name} now \u00b7 the bot books it at its next check (within 15 min)`;
+  const rem=med*o.ms*Math.min(left,2),eta=now+rem,old=ETAS[id+name];
+  // keep the countdown steady: only move it when the new estimate differs by more than 10% or 2 minutes
+  const at=old&&Math.abs(old-eta)<Math.max(12e4,0.1*rem)?old:eta;ETAS[id+name]=at;
+  const late=now-t.opened>med*o.ms*1.5;
+  return `\u23f1 ${name} in <b data-eta="${at}">${cd(at-now)}</b> (around ${when(at)}) \u00b7 ${Math.round(Math.max(0,1-left)*100)}% of the way there${late?` \u00b7 <span class="dn">slower than usual: past ${name} wins took about ${dur(med*o.ms)}</span>`:''}${!hit1&&isFinite(o.t2)?` \u00b7 TP2 about ${dur(o.t2*o.ms*Math.min(Math.max(t.side*(t.tp2-p)/(Math.abs(t.tp2-t.entry)||1),0),2))} from now`:''}`;
+}
+setInterval(()=>{const n=Date.now();document.querySelectorAll('[data-eta]').forEach(e=>{const ms=+e.dataset.eta-n;e.textContent=ms>0?cd(ms):'due now'})},1000);
 function renderAT(){
   const el=$('active'),open=Object.keys(AT.opens).filter(id=>AT.opens[id]).sort((x,y)=>KEYS.indexOf(AT.opens[x].asset)-KEYS.indexOf(AT.opens[y].asset)||TFS.indexOf(AT.opens[y].tf)-TFS.indexOf(AT.opens[x].tf));
   const bs=$('botsync');if(bs){const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
@@ -1070,7 +1085,7 @@ function renderAT(){
       <div class="pnl ${cls(pn)}">${pct(pn)} <span style="font-size:16px;color:var(--mute)">price · ${pct(pn*5)} at 5x</span></div>
       <div class="kv"><div>Entry<b>${fp(t.entry,k)}</b></div><div>Now<b>${fp(p,k)}</b></div>
       <div>Stop-loss<b class="dn">${fp(t.sl,k)}</b>${dist(t.sl)}</div><div>TP1${t.tp1Hit?' ✓':''}<b class="up">${fp(t.tp1,k)}</b>${dist(t.tp1)}</div><div>TP2<b class="up">${fp(t.tp2,k)}</b>${dist(t.tp2)}</div></div>
-      ${(()=>{const o=t.odds||(D[k][t.tf]?odds(k,t.tf,{dir:t.side,score:t.score}):null);return o?`<div style="margin-top:8px">📈 Success chance <b>${pc(t.prob!=null?t.prob:o.p)}</b> to TP1 · <b>${pc(o.p2)}</b> to TP2 <small style="color:var(--mute)">(${o.n} past signals)</small>${t.mp!=null?` · 🤖 model <b>${pc(t.mp)}</b>`:''}<br>⏱ ${t.tp1Hit?`TP2 ≈ ${isFinite(o.t2)?dur(o.t2*o.ms)+' after entry (around '+when(t.opened+o.t2*o.ms)+')':'?'}`:etaTxt(o,t.opened)}</div>`:''})()}
+      ${(()=>{const o=t.odds||(D[k][t.tf]?odds(k,t.tf,{dir:t.side,score:t.score}):null);return o?`<div style="margin-top:8px">📈 Success chance <b>${pc(t.prob!=null?t.prob:o.p)}</b> to TP1 · <b>${pc(o.p2)}</b> to TP2 <small style="color:var(--mute)">(${o.n} past signals)</small>${t.mp!=null?` · 🤖 model <b>${pc(t.mp)}</b>`:''}<br>${liveEta(id,t,o,p)}</div>`:''})()}
       ${t.warns&&t.warns.length?`<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.4)">${t.warns.slice(-3).map(w=>`<div>${esc(w.m)} <small style="color:var(--mute)">${when(w.t)}</small></div>`).join('')}</div>`:''}
       <div style="margin-top:10px;font-size:14px;color:var(--mute)">🤖 Managed by the Telegram bot: it closes at TP or stop and messages you.</div></div>`}).join('');
   const H=AT.hist,w=H.filter(h=>h.pnl>0).length,tot=H.reduce((s,h)=>s+h.pnl,0);
