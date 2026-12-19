@@ -1,12 +1,16 @@
 name: Trading signals
 
+# The bot keeps itself running: each run checks the markets every 15 minutes for about
+# 5.5 hours, then starts the next run itself. The schedule below is only a backup in case
+# the chain ever stops (GitHub's scheduler alone is often late or skipped).
 on:
   schedule:
-    - cron: '*/15 * * * *'   # every 15 minutes (GitHub may run it a few minutes late)
-  workflow_dispatch: {}      # lets you run it by hand from the Actions tab
+    - cron: '7,37 * * * *'
+  workflow_dispatch: {}
 
 permissions:
-  contents: write            # needed to save the trade state on the bot-state branch
+  contents: write   # save trades on the bot-state branch
+  actions: write    # start the next run
 
 concurrency:
   group: signals
@@ -15,7 +19,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v5
         with:
@@ -24,17 +28,7 @@ jobs:
         with:
           node-version: '22'
 
-      # Open trades and history live on a separate branch (bot-state), so saving them
-      # does not republish the website on every run.
-      - name: Load trade state
-        run: |
-          if git fetch --depth=1 origin bot-state 2>/dev/null; then
-            git show FETCH_HEAD:state.json > bot/state.json && echo "Loaded state from bot-state branch"
-          else
-            echo "No bot-state branch yet: starting from bot/state.json on main"
-          fi
-
-      - name: Run signal bot
+      - name: Check markets every 15 minutes (about 5.5 hours)
         env:
           WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
           CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
@@ -45,27 +39,23 @@ jobs:
           SUMMARY_HOUR_LOCAL: '8'
           TZ_OFFSET_MIN: '330'
           BEST_MIN_SCORE: '4'
-        run: node bot/signal-bot.mjs
-
-      - name: Save trade state
         run: |
-          set -e
-          cp bot/state.json "$RUNNER_TEMP/state.json"
           git config user.name "signal-bot"
           git config user.email "signal-bot@users.noreply.github.com"
-          if git fetch --depth=1 origin bot-state 2>/dev/null; then
-            git worktree add "$RUNNER_TEMP/st" FETCH_HEAD
-            cd "$RUNNER_TEMP/st"
-            git checkout -B bot-state
-          else
-            git worktree add --detach "$RUNNER_TEMP/st"
-            cd "$RUNNER_TEMP/st"
-            git checkout --orphan bot-state
-            git rm -rf -q .
-          fi
-          cp "$RUNNER_TEMP/state.json" state.json
-          git add state.json
-          if git diff --cached --quiet; then echo "State unchanged"; exit 0; fi
-          git commit -q -m "bot: update state"
-          for i in 1 2 3; do git push origin bot-state && exit 0; sleep 5; done
-          exit 1
+          end=$((SECONDS + 5*3600 + 30*60))
+          n=0
+          while :; do
+            n=$((n+1)); start=$SECONDS
+            echo "::group::Cycle $n at $(TZ=Asia/Colombo date '+%Y-%m-%d %H:%M') Sri Lanka time"
+            bash bot/cycle.sh || echo "Cycle $n had an error"
+            echo "::endgroup::"
+            if [ $((SECONDS + 900)) -ge $end ]; then break; fi
+            wait=$((900 - (SECONDS - start))); [ $wait -lt 30 ] && wait=30
+            sleep $wait
+          done
+
+      - name: Start the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run signals.yml --ref main --repo "$GITHUB_REPOSITORY" || echo "Could not start the next run; the backup schedule will restart it"
