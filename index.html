@@ -258,7 +258,7 @@ canvas{width:100%;display:block;background:var(--card);border-radius:12px;touch-
   #auto .stack tr{border-bottom:1px solid var(--t-line)}
   .lad .mk span{font-size:9px}
 }
-#toast{position:fixed;right:16px;bottom:16px;max-width:360px;background:#111;color:#fff;padding:14px 16px;border-radius:12px;box-shadow:0 8px 30px #0005;font-size:15px;display:none;z-index:9;border-left:6px solid var(--acc)}
+#toast{position:fixed;right:16px;bottom:84px;max-width:360px;background:#111;color:#fff;padding:14px 16px;border-radius:12px;box-shadow:0 8px 30px #0005;font-size:15px;display:none;z-index:9;border-left:6px solid var(--acc)}
 </style>
 <section id="auto">
   <div class="at-head"><h2>Auto trades</h2><span class="at-live off" id="atlive"><i></i>Connecting</span></div>
@@ -283,6 +283,37 @@ canvas{width:100%;display:block;background:var(--card);border-radius:12px;touch-
   <div class="stats" id="stats"></div>
   <div class="scroll"><table class="stack" id="hist"><thead><tr><th>Opened</th><th>Market</th><th>Side</th><th>Entry</th><th>Exit</th><th>Result</th><th>Price %</th><th>5x %</th></tr></thead><tbody></tbody></table></div>
   <div id="toast" role="status" aria-live="polite"></div>
+<style>
+#qa-btn{position:fixed;right:16px;bottom:16px;z-index:10;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border-radius:999px;border:1px solid #2b3340;background:#12161c;color:#e8eaed;font:600 15px Inter,sans-serif;box-shadow:0 8px 30px #0006;cursor:pointer}
+#qa-btn:hover{border-color:#f0b90b}#qa-btn i{width:9px;height:9px;border-radius:50%;background:#16c784}
+#qa{position:fixed;right:16px;bottom:80px;z-index:11;width:min(400px,calc(100vw - 24px));height:min(600px,calc(100vh - 110px));display:none;flex-direction:column;background:#0b0e11;color:#e8eaed;border:1px solid #242b36;border-radius:16px;box-shadow:0 16px 50px #000a;overflow:hidden;color-scheme:dark}
+#qa.open{display:flex}#qa{padding:0}
+#qa header>div:last-child{display:flex;gap:6px;flex:none}
+#qa header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid #242b36;background:#12161c}
+#qa header b{font:700 16px "Space Grotesk",sans-serif}#qa header small{display:block;font-size:12px;color:#8b94a5}
+#qa header button{min-height:36px;padding:0 12px;background:#181d25;border:1px solid #242b36;color:#e8eaed;border-radius:8px}
+#qa-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.qm{max-width:88%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.qm.me{align-self:flex-end;background:#1f3a5c;border-bottom-right-radius:4px}
+.qm.bot{align-self:flex-start;background:#181d25;border:1px solid #242b36;border-bottom-left-radius:4px}
+.qm .up{color:#16c784}.qm .dn{color:#f0434f}
+.qm a{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:#f0b90b;text-decoration:none}
+.qm a:hover{text-decoration:underline}
+#qa-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-top:1px solid #242b36}
+#qa-chips button{flex:none;min-height:34px;padding:0 12px;border-radius:999px;background:#12161c;border:1px solid #2b3340;color:#c9ced8;font-size:13px}
+#qa-chips button:hover{border-color:#f0b90b;color:#fff}
+#qa form{display:flex;gap:8px;padding:10px 12px 12px;background:#12161c;border-top:1px solid #242b36}
+#qa input{flex:1;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #2b3340;background:#0b0e11;color:#e8eaed;font-size:16px}
+#qa form button{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#f0b90b;color:#111;font-weight:700}
+@media(max-width:600px){#qa{right:0;left:0;bottom:0;width:100%;height:85vh;border-radius:16px 16px 0 0}#qa-btn{right:12px;bottom:12px}}
+</style>
+<button id="qa-btn" aria-controls="qa" aria-expanded="false"><i></i>Ask about trades</button>
+<section id="qa" aria-label="Ask about trades" role="dialog">
+  <header><div><b>Trade assistant</b><small>Answers from the bot's live trades · not financial advice</small></div><div><button id="qa-clear" type="button">Clear</button> <button id="qa-x" type="button" aria-label="Close">✕</button></div></header>
+  <div id="qa-log" aria-live="polite"></div>
+  <div id="qa-chips"></div>
+  <form id="qa-f"><input id="qa-in" autocomplete="off" placeholder="e.g. how is BTC doing?" aria-label="Your question"><button>Ask</button></form>
+</section>
 </section>
 
 <style>
@@ -1414,6 +1445,61 @@ clr.addEventListener('click',()=>{if(!clrArm){clrArm=true;clr.textContent='Tap a
   AT.hist=[];saveAT();renderAT();clrArm=false;clr.textContent='Clear history'});
 $('ewstart').checked=EWSTART;$('ewstart').addEventListener('change',e=>{EWSTART=e.target.checked;ls.set('btc_ewstart',EWSTART);EV.ewl.span=EV.ewl.end=null;renderLong()});
 
+/* ---------- trade assistant (chat) ---------- */
+{
+const QA_RX={BTC:/\b(btc|bitcoin)\b/,ETH:/\b(eth|ethereum)\b/,SOL:/\b(sol|solana)\b/,LINK:/\b(link|chainlink)\b/,ADA:/\b(ada|cardano)\b/,XAU:/\b(gold|xau)\b/,BZ:/\b(oil|brent|bz)\b/};
+const qaLog=$('qa-log'),qaIn=$('qa-in');let QH=[];try{QH=JSON.parse(localStorage.getItem('qa_hist')||'[]')}catch(e){}
+const qaSave=()=>{try{localStorage.setItem('qa_hist',JSON.stringify(QH.slice(-40)))}catch(e){}};
+const R=v=>isFinite(v)?'1:'+v.toFixed(1):'—',sideW=t=>t.side>0?'long':'short';
+function tinfo(id){const t=AT.opens[id],k=t.asset,p=LIVE[k]||(D[k][t.tf]&&D[k][t.tf].at(-1).c)||t.entry,pn=tradePnl(t,p),lev=t.w&&t.w.lev?t.w.lev:5;
+  const r0=t.r0||Math.abs(t.entry-t.sl),rr=x=>r0>0?Math.abs(x-t.entry)/r0:NaN,o=t.odds||(D[k][t.tf]?odds(k,t.tf,{dir:t.side,score:t.score}):null);
+  return{id,t,k,p,pn,lev,rr1:t.rr1||rr(t.tp1),rr2:t.rr2||rr(t.tp2),o,p1:t.prob!=null?t.prob:o&&o.p,E:etaInfo(id,t,o,p),name:`${ASSETS[k].label} ${sideW(t)} ${t.tf}`}}
+const openIds=()=>Object.keys(AT.opens).filter(id=>AT.opens[id]).sort((x,y)=>KEYS.indexOf(AT.opens[x].asset)-KEYS.indexOf(AT.opens[y].asset)||TFS.indexOf(AT.opens[y].tf)-TFS.indexOf(AT.opens[x].tf));
+const etaLine=I=>I.E.state==='ok'?`${I.E.name} in about ${cd(I.E.at-Date.now())} (around ${when(I.E.at)}), ${Math.round(I.E.prog*100)}% of the way${I.E.late?' · slower than usual':''}`:I.E.state==='at'?`price is at ${I.E.name} now; the bot books it at its next check`:`not enough past wins to time ${I.E.name}`;
+const statusOf=I=>`${I.name}: ${pct(I.pn)} (${pct(I.pn*I.lev)} at ${I.lev}x)\nEntry ${fp(I.t.entry,I.k)} · now ${fp(I.p,I.k)}\nStop ${fp(I.t.sl,I.k)}${I.t.tp1Hit?' (moved to entry)':''} · TP1 ${fp(I.t.tp1,I.k)}${I.t.tp1Hit?' ✓':''} · TP2 ${fp(I.t.tp2,I.k)}\nR:R ${R(I.rr1)} at TP1, ${R(I.rr2)} at TP2\n${I.p1!=null?`TP1 chance ${pc(I.p1)}${I.o?` (${I.o.n} past signals)`:''}\n`:''}⏱ ${etaLine(I)}`;
+function pick(q){const ks=KEYS.filter(k=>QA_RX[k].test(q)),tf=(q.match(/\b(15m|1h|4h|1d)\b/)||[])[1];
+  return openIds().map(tinfo).filter(I=>(!ks.length||ks.includes(I.k))&&(!tf||I.t.tf===tf)).map(I=>(I.asked=ks.length>0,I))}
+function answer(raw){const q=raw.toLowerCase(),ids=openIds(),all=ids.map(tinfo),hit=pick(q),named=KEYS.filter(k=>QA_RX[k].test(q)),has=(...w)=>w.some(x=>q.includes(x));
+  if(!BOT.ok&&!ids.length)return "I can't load the bot's trades right now. Try again in a minute.";
+  if(named.length&&!hit.length)return `The bot has no open ${named.map(k=>ASSETS[k].label).join('/')} trade right now.${all.length?` Open now: ${all.map(I=>I.name).join(', ')}.`:''}`;
+  if(has('wallet','balance','money','equity','account')){const W=BOT.wallet;return W?`Practice wallet: $${(+W.bal).toFixed(2)} (started at $${W.start}, ${pct((W.bal/W.start-1)*100)}).\nWins ${W.wins} · losses ${W.losses} · ${ids.length} open trades.`:'The bot has not reported a wallet yet.'}
+  if(has('history','closed','win rate','winrate','performance','results','record')){const H=AT.hist,w=H.filter(h=>h.pnl>0).length,tot=H.reduce((s,h)=>s+h.pnl,0);
+    return H.length?`${H.length} closed trades · win rate ${Math.round(w/H.length*100)}% · total ${pct(tot)} (about ${pct(tot*5)} at 5x).\nLast: ${H.slice(0,3).map(h=>`${ASSETS[h.asset]?ASSETS[h.asset].label:h.asset} ${h.side>0?'long':'short'} ${pct(h.pnl)} (${h.reason})`).join('; ')}`:'No closed trades yet.'}
+  if(!all.length)return 'The bot has no open trades right now. When it opens one, you get a Telegram message and it shows here.';
+  const L=hit.length?hit:all;
+  if(has('closest','nearest','best','winning','most profit','top')){const s=[...all].sort((a,b)=>(b.E.prog||0)-(a.E.prog||0));return `Closest to target:\n${s.slice(0,3).map((I,i)=>`${i+1}. ${I.name}: ${Math.round((I.E.prog||0)*100)}% of the way to ${I.E.name}, ${pct(I.pn)}`).join('\n')}`}
+  if(has('worst','losing','loser','biggest loss','red')){const s=[...all].sort((a,b)=>a.pn-b.pn);return `Weakest right now:\n${s.slice(0,3).map((I,i)=>`${i+1}. ${I.name}: ${pct(I.pn)}, stop ${fp(I.t.sl,I.k)} (${pct((I.t.sl/I.p-1)*100)} away)`).join('\n')}`}
+  if(/\br:?r\b|risk.{0,4}reward|\breward\b/.test(q))return L.map(I=>`${I.name}: stop distance ${fp(I.t.r0||Math.abs(I.t.entry-I.t.sl),I.k)} = 1R · TP1 ${R(I.rr1)} · TP2 ${R(I.rr2)}`).join('\n')+'\nThe bot only opens trades with at least 1:2 at TP2. Half closes at TP1, so a full win is about 1:1.5 overall.';
+  if(has('why','reason','because','signal'))return L.map(I=>{const b=D[I.k][I.t.tf],a=b?analyze(b,I.k):null,pos=a?a.V.filter(v=>v.vote*I.t.side>0).map(v=>v.reading.toLowerCase()):[],neg=a?a.V.filter(v=>v.vote*I.t.side<0).map(v=>v.reading.toLowerCase()):[];
+    return `${I.name} opened ${when(I.t.opened)} on a "${I.t.label}" signal (score ${I.t.score>0?'+':''}${I.t.score}).${a?`\nNow on the ${I.t.tf} chart: ${a.label} (${a.score>0?'+':''}${a.score}).${pos.length?`\nFor the trade: ${pos.join(', ')}.`:''}${neg.length?`\nAgainst it: ${neg.join(', ')}.`:''}`:''}`}).join('\n\n');
+  if(has('when','how long','time','eta','minutes','hours'))return L.map(I=>`${I.name}: ${etaLine(I)}`).join('\n')+'\nTimes are estimates from past signals, not promises.';
+  if(has('chance','probab','odds','likely','win'))return L.map(I=>`${I.name}: TP1 ${I.p1!=null?pc(I.p1):'—'} · TP2 ${I.o?pc(I.o.p2):'—'}${I.o?` (from ${I.o.n} past signals)`:''}`).join('\n');
+  if(/\b(stop|sl|loss)\b/.test(q))return L.map(I=>`${I.name}: stop ${fp(I.t.sl,I.k)}${I.t.tp1Hit?' (at entry, no loss possible)':''}, ${pct((I.t.sl/I.p-1)*100)} from now${I.t.w?`; the wallet loses about $${(+I.t.w.risk).toFixed(2)} if hit`:''}`).join('\n');
+  if(/\b(target|targets|tp|tp1|tp2|take.?profit|profit)\b/.test(q))return L.map(I=>`${I.name}: TP1 ${fp(I.t.tp1,I.k)}${I.t.tp1Hit?' ✓ hit':` (${pct((I.t.tp1/I.p-1)*100)} away)`} · TP2 ${fp(I.t.tp2,I.k)} (${pct((I.t.tp2/I.p-1)*100)} away)`).join('\n');
+  if(has('leverage','size','margin','position'))return L.map(I=>I.t.w?`${I.name}: ${I.t.w.lev}x, margin $${(+I.t.w.margin).toFixed(2)}, size $${(+I.t.w.notional).toFixed(2)}, risk $${(+I.t.w.risk).toFixed(2)}`:`${I.name}: not sized by the wallet (shown at 5x)`).join('\n');
+  if(has('should i','buy','sell','enter','close it','exit','hold'))return `I can't tell you what to do with real money, but here is where things stand:\n\n${L.slice(0,3).map(statusOf).join('\n\n')}\n\nFor a deeper look, ask Claude below.`;
+  if(hit.length&&hit[0].asked)return hit.map(statusOf).join('\n\n');
+  if(has('open','trades','all','list','summary','status','overview','how'))return `${all.length} open trades:\n${all.map(I=>`• ${I.name}: ${pct(I.pn)} · ${Math.round((I.E.prog||0)*100)}% to ${I.E.name}`).join('\n')}`;
+  return `I can answer about open trades, targets and stops, R:R, success chance, time to TP, the wallet and closed-trade results. Try "how is BTC doing?" or "which trade is closest to TP?".\nFor anything else, ask Claude below.`}
+function snapshot(){const all=openIds().map(tinfo),W=BOT.wallet,H=AT.hist,w=H.filter(h=>h.pnl>0).length;
+  return `Wallet: ${W?`$${(+W.bal).toFixed(2)} (start $${W.start}, ${W.wins} wins, ${W.losses} losses)`:'n/a'}\nOpen trades:\n${all.map(I=>`- ${I.name}, opened ${when(I.t.opened)}, signal ${I.t.label} (${I.t.score}), entry ${I.t.entry}, now ${I.p}, P/L ${pct(I.pn)}, stop ${I.t.sl}${I.t.tp1Hit?' (moved to entry after TP1)':''}, TP1 ${I.t.tp1} (R:R ${R(I.rr1)}), TP2 ${I.t.tp2} (R:R ${R(I.rr2)}), TP1 chance ${I.p1!=null?pc(I.p1):'n/a'}, ${I.t.w?`${I.t.w.lev}x leverage`:'5x'}, ETA: ${etaLine(I)}`).join('\n')||'none'}\nClosed: ${H.length} trades, win rate ${H.length?Math.round(w/H.length*100)+'%':'n/a'}, total ${pct(H.reduce((s,h)=>s+h.pnl,0))}`}
+function claudeLink(q){const pr=`I run a trading-signal bot that places PAPER trades (practice, not real money) on crypto, gold and Brent oil, with stop-loss, TP1 (half closes, stop moves to entry) and TP2. Here is its live data as of ${when(Date.now())} (Sri Lanka time):\n\n${snapshot()}\n\nMy question: ${q}`;
+  return 'https://claude.ai/new?q='+encodeURIComponent(pr.slice(0,7000))}
+function bubble(m){const d=document.createElement('div');d.className='qm '+(m.me?'me':'bot');d.textContent=m.text;
+  if(!m.me&&m.q){const a=document.createElement('a');a.href=claudeLink(m.q);a.target='_blank';a.rel='noopener';a.textContent='Ask Claude about this ↗';d.append(document.createElement('br'),a)}
+  qaLog.append(d);qaLog.scrollTop=qaLog.scrollHeight}
+function draw(){qaLog.innerHTML='';if(!QH.length)bubble({text:"Hi! Ask me about the bot's open trades: how a trade is doing, its R:R, success chance, time to target, the wallet or past results."});QH.forEach(bubble)}
+function ask(q){q=q.trim();if(!q)return;const m1={me:1,text:q},m2={text:answer(q),q};QH.push(m1,m2);qaSave();bubble(m1);bubble(m2)}
+const CH=['How are my trades?','Which is closest to TP?','When will BTC hit TP1?','R:R on all trades','Wallet balance','Why is SOL long?','Past results'];
+$('qa-chips').innerHTML=CH.map(c=>`<button type="button">${esc(c)}</button>`).join('');
+$('qa-chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+$('qa-f').addEventListener('submit',e=>{e.preventDefault();ask(qaIn.value);qaIn.value=''});
+const tog=o=>{$('qa').classList.toggle('open',o);$('qa-btn').setAttribute('aria-expanded',o);if(o){draw();qaIn.focus()}};
+$('qa-btn').addEventListener('click',()=>tog(!$('qa').classList.contains('open')));
+$('qa-x').addEventListener('click',()=>tog(false));
+$('qa-clear').addEventListener('click',()=>{QH=[];qaSave();draw()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('qa').classList.contains('open'))tog(false)});
+}
 renderAT();syncBot();setInterval(syncBot,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncBot()});setAsset(A);loadAll().then(loadFund);streamBTC();loadTVAsset();loadTVCal();pollPrices();
 setInterval(loadAll,45000);
 setInterval(pollPrices,10000);
