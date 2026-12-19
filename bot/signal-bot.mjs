@@ -431,10 +431,14 @@ const WORDS = {
   crypto: { up: ['surge', 'surges', 'soar', 'rally', 'rallies', 'jumps', 'record high', 'all-time high', 'approval', 'approved', 'approves', 'inflows', 'bullish', 'adoption', 'rate cut', 'breakout', 'buys'],
             down: ['hack', 'hacked', 'exploit', 'ban', 'bans', 'crash', 'crashes', 'plunge', 'plunges', 'tumble', 'slump', 'sell-off', 'selloff', 'lawsuit', 'sues', 'delist', 'outage', 'liquidation', 'liquidations', 'outflows', 'bearish', 'dump', 'rate hike', 'fraud', 'collapse'] },
   XAU: { up: ['safe haven', 'safe-haven', 'rate cut', 'tensions', 'war', 'record high', 'surge', 'rally', 'jumps', 'weaker dollar', 'dollar falls', 'central bank buying'],
-         down: ['rate hike', 'strong dollar', 'dollar rises', 'dollar jumps', 'plunge', 'tumble', 'slump', 'sell-off', 'yields rise', 'ceasefire', 'falls', 'drops'] },
+         down: ['rate hike', 'strong dollar', 'dollar rises', 'dollar jumps', 'crash', 'plunge', 'tumble', 'slump', 'sell-off', 'yields rise', 'ceasefire', 'falls', 'drops'] },
   BZ: { up: ['opec cut', 'output cut', 'supply disruption', 'attack', 'sanctions', 'tensions', 'war', 'inventory draw', 'surge', 'rally', 'jumps', 'outage'],
         down: ['opec increase', 'output hike', 'raise output', 'demand weak', 'weak demand', 'ceasefire', 'inventory build', 'stockpile build', 'plunge', 'tumble', 'slump', 'glut', 'falls', 'drops'] },
 };
+// a headline must name the market, and price-list / explainer pieces are ignored
+const NAMEW = { BTC: /\b(bitcoin|btc)\b/i, ETH: /\b(ethereum|ether|eth)\b/i, SOL: /\b(solana|sol)\b/i, LINK: /\b(chainlink|link token)\b/i, ADA: /\b(cardano|ada)\b/i, XAU: /\bgold\b/i, BZ: /\b(oil|brent|crude|opec)\b/i };
+const JUNK = /per tola|per gram|price today|rates? today|today in|price list|full list|lessons|explained|what is|how to|prediction|forecast for|\?\s*-/i;
+const STRONG = ['hack', 'hacked', 'exploit', 'ban', 'bans', 'crash', 'crashes', 'plunge', 'plunges', 'surge', 'surges', 'soar', 'approval', 'approved', 'approves', 'sanctions', 'attack', 'war', 'opec cut', 'collapse', 'sues', 'lawsuit', 'rate hike', 'rate cut', 'ceasefire', 'record high', 'all-time high'];
 const decodeX = t => t.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 async function headlines(k) {
   const url = `https://news.google.com/rss/search?q=${encodeURIComponent(NEWSQ[k] + ' when:2h')}&hl=en-US&gl=US&ceid=US:en`;
@@ -445,8 +449,10 @@ async function headlines(k) {
       return { title: g('title'), src: g('source'), t: Date.parse(g('pubDate')) || 0 }; }).filter(h => h.title && Date.now() - h.t < 90 * 6e4);
   } catch (e) { return []; } finally { clearTimeout(to); }
 }
-const newsTone = (k, title) => { const w = WORDS[ASSETS[k].kind === 'spot' ? 'crypto' : k], s = ' ' + title.toLowerCase() + ' ';
-  const has = l => l.filter(x => new RegExp(`[^a-z]${x.replace(/[-]/g, '\\-')}[^a-z]`).test(s)).length; return has(w.up) - has(w.down); };
+const newsTone = (k, title) => { const head = title.replace(/\s+-\s+[^-]+$/, ''); if (!NAMEW[k].test(head) || JUNK.test(head)) return 0;
+  const w = WORDS[ASSETS[k].kind === 'spot' ? 'crypto' : k], s = ' ' + head.toLowerCase() + ' ';
+  const sc = l => l.filter(x => new RegExp(`[^a-z]${x.replace(/[-]/g, '\\-')}[^a-z]`).test(s)).reduce((n, x) => n + (STRONG.includes(x) ? 2 : 1), 0);
+  const v = sc(w.up) - sc(w.down); return Math.abs(v) >= 2 ? v : 0; };   // needs one strong word or two normal ones
 async function econEvents() {
   try { const j = await getJSON('https://nfs.faireconomy.media/ff_calendar_thisweek.json', {}, 12000);
     return j.filter(e => e.impact === 'High' && e.country === 'USD').map(e => ({ title: e.title, t: Date.parse(e.date) })).filter(e => Number.isFinite(e.t));
