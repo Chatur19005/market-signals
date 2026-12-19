@@ -1,4 +1,4 @@
-name: WhatsApp signals
+name: Trading signals
 
 on:
   schedule:
@@ -25,6 +25,8 @@ jobs:
         env:
           WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
           CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BOT_TIMEFRAME: '1h'
           BOT_LONG_ONLY: 'false'
           SUMMARY_HOUR_LOCAL: '8'
