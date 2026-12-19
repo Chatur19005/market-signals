@@ -56,20 +56,7 @@
    "tp1Hit": false,
    "al": {}
   },
-  "ADA": {
-   "side": 1,
-   "entry": 0.13531,
-   "sl": 0.13339424811839234,
-   "tp1": 0.13722575188160768,
-   "tp2": 0.13914150376321532,
-   "asset": "ADA",
-   "tf": "1h",
-   "opened": 1797678432011,
-   "label": "Strong buy",
-   "score": 4,
-   "tp1Hit": false,
-   "al": {}
-  },
+  "ADA": null,
   "LINK": {
    "side": 1,
    "entry": 7.973,
@@ -129,20 +116,41 @@
    "al": {}
   }
  },
- "hist": [],
- "lastClose": {},
+ "hist": [
+  {
+   "side": 1,
+   "entry": 0.13531,
+   "sl": 0.13339424811839234,
+   "tp1": 0.13722575188160768,
+   "tp2": 0.13914150376321532,
+   "asset": "ADA",
+   "tf": "1h",
+   "opened": 1797678432011,
+   "label": "Strong buy",
+   "score": 4,
+   "tp1Hit": false,
+   "al": {},
+   "exit": 0.13339424811839234,
+   "reason": "Stop-loss hit",
+   "pnl": -1.4158243157251227,
+   "closed": 1797692833010
+  }
+ ],
+ "lastClose": {
+  "ADA": 1797692833010
+ },
  "lastCheck": {
-  "BTC": 1797691935437,
-  "XAU": 1797691935437,
-  "BZ": 1797691935437,
-  "ETH": 1797691935437,
-  "SOL": 1797691935437,
-  "LINK": 1797691935437,
-  "ADA": 1797691935437,
-  "BTC@15m": 1797691935437
+  "BTC": 1797692835357,
+  "XAU": 1797692835357,
+  "BZ": 1797692835357,
+  "ETH": 1797692835357,
+  "SOL": 1797692835357,
+  "LINK": 1797692835357,
+  "ADA": 1797692835357,
+  "BTC@15m": 1797692835357
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-19 20:22 (local)",
+ "updated": "2026-12-19 20:37 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -165,7 +173,8 @@
   "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1797688332647,
   "n:Drift Protocol Loses $540,000 in USDC After Legacy Solana Vault Exploit - Hokanews": 1797688333022,
   "n:Will Bitcoin Crash In 2027? - BusinessToday Malaysia": 1797691033763,
-  "n:Six Lawsuit-Linked Bitcoin Wallets Move 6,378 BTC Worth Over $300M - www.tokenpost.com": 1797691933283
+  "n:Six Lawsuit-Linked Bitcoin Wallets Move 6,378 BTC Worth Over $300M - www.tokenpost.com": 1797691933283,
+  "n:Six Bitcoin wallets tied to a New York lawsuit ... - Pluang": 1797692834771
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -234,5 +243,84 @@
    "n": 168
   }
  },
- "live": []
+ "live": [],
+ "filt": {
+  "BTC": {
+   "set": [],
+   "date": "2026-12-19",
+   "win": 0.7021276595744681,
+   "winBase": 0.7021276595744681,
+   "avg": 0.5684419058526218,
+   "avgBase": 0.5684419058526218,
+   "n": 141
+  },
+  "ETH": {
+   "set": [
+    "agree",
+    "rsi"
+   ],
+   "date": "2026-12-19",
+   "win": 0.5614035087719298,
+   "winBase": 0.49264705882352944,
+   "avg": 0.13635200167505301,
+   "avgBase": -0.034570969556088425,
+   "n": 57
+  },
+  "SOL": {
+   "set": [],
+   "date": "2026-12-19",
+   "win": 0.562962962962963,
+   "winBase": 0.562962962962963,
+   "avg": 0.21475392340542826,
+   "avgBase": 0.21475392340542826,
+   "n": 135
+  },
+  "LINK": {
+   "set": [],
+   "date": "2026-12-19",
+   "win": 0.5555555555555556,
+   "winBase": 0.5555555555555556,
+   "avg": 0.26532934471166375,
+   "avgBase": 0.26532934471166375,
+   "n": 135
+  },
+  "ADA": {
+   "set": [],
+   "date": "2026-12-19",
+   "win": 0.5661764705882353,
+   "winBase": 0.5661764705882353,
+   "avg": 0.02597564367258617,
+   "avgBase": 0.02597564367258617,
+   "n": 136
+  },
+  "XAU": {
+   "set": [],
+   "date": "2026-12-19",
+   "win": 0.4230769230769231,
+   "winBase": 0.4230769230769231,
+   "avg": -0.17757339362821897,
+   "avgBase": -0.17757339362821897,
+   "n": 130
+  },
+  "BZ": {
+   "set": [],
+   "date": "2026-12-19",
+   "win": 0.5087719298245614,
+   "winBase": 0.5087719298245614,
+   "avg": -0.10293572748388942,
+   "avgBase": -0.10293572748388942,
+   "n": 114
+  },
+  "BTC@15m": {
+   "set": [
+    "weak"
+   ],
+   "date": "2026-12-19",
+   "win": 0.7840909090909091,
+   "winBase": 0.717391304347826,
+   "avg": 0.8577291927380369,
+   "avgBase": 0.6970667053389052,
+   "n": 88
+  }
+ }
 }
