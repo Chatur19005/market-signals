@@ -106,7 +106,9 @@ async function tgChat() {
   if (TG_CHAT_ENV) return TG_CHAT_ENV;
   if (state.tgChat) return state.tgChat;
   try {
-    const j = await getJSON(`https://api.telegram.org/bot${TG_TOKEN}/getUpdates`);
+    if (!state.tgBotChecked) { try { const me = await getJSON(`https://api.telegram.org/bot${TG_TOKEN}/getMe`); console.log('Telegram bot from token: @' + (me.result && me.result.username)); } catch (e) { console.log('Telegram getMe failed (token wrong?):', String(e.message).replace(TG_TOKEN, '***')); } }
+    const j = await getJSON(`https://api.telegram.org/bot${TG_TOKEN}/getUpdates?allowed_updates=${encodeURIComponent('["message","my_chat_member"]')}`);
+    console.log(`Telegram updates waiting: ${(j.result || []).length}`);
     const u = (j.result || []).reverse().find(x => (x.message || x.my_chat_member) && (x.message || x.my_chat_member).chat);
     if (u) { state.tgChat = String((u.message || u.my_chat_member).chat.id); state.tgNew = true; return state.tgChat; }
   } catch (e) { console.log('Telegram getUpdates error:', e.message.replace(TG_TOKEN, '***')); }
