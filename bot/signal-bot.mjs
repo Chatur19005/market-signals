@@ -1,12 +1,14 @@
-// WhatsApp signal bot for BTC, gold (XAU) and Brent oil (BZ).
+// Signal bot for BTC, gold (XAU) and Brent oil (BZ).
 // Runs on GitHub Actions every 15 minutes. Uses the same 6-indicator scoring as the web app,
-// keeps paper trades in bot/state.json and sends WhatsApp messages through CallMeBot.
+// keeps paper trades in bot/state.json and sends alerts to Telegram (and WhatsApp via CallMeBot if set up).
 // Paper trades only: this script never places real orders.
 import { readFile, writeFile } from 'node:fs/promises';
 
 const STATE_FILE = new URL('./state.json', import.meta.url);
 const PHONE = (process.env.WHATSAPP_PHONE || '').trim();
 const APIKEY = (process.env.CALLMEBOT_APIKEY || '').trim();
+const TG_TOKEN = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+const TG_CHAT_ENV = (process.env.TELEGRAM_CHAT_ID || '').trim();
 const TF = process.env.BOT_TIMEFRAME || '1h';
 const LONG_ONLY = process.env.BOT_LONG_ONLY === 'true';
 const SUMMARY_HOUR = Number(process.env.SUMMARY_HOUR_LOCAL ?? 8);      // local hour for the daily summary
@@ -99,7 +101,41 @@ function plan(a, p = a.p) { const k = a.atr;
   return null; }
 const tradePnl = (t, exit) => { const r = x => t.side * (x / t.entry - 1) * 100; return t.tp1Hit ? 0.5 * r(t.tp1) + 0.5 * r(exit) : r(exit); };
 
-/* ---------- WhatsApp ---------- */
+/* ---------- Telegram ---------- */
+async function tgChat() {
+  if (TG_CHAT_ENV) return TG_CHAT_ENV;
+  if (state.tgChat) return state.tgChat;
+  try {
+    const j = await getJSON(`https://api.telegram.org/bot${TG_TOKEN}/getUpdates`);
+    const u = (j.result || []).reverse().find(x => (x.message || x.my_chat_member) && (x.message || x.my_chat_member).chat);
+    if (u) { state.tgChat = String((u.message || u.my_chat_member).chat.id); state.tgNew = true; return state.tgChat; }
+  } catch (e) { console.log('Telegram getUpdates error:', e.message.replace(TG_TOKEN, '***')); }
+  console.log('Telegram: no chat yet. Open your bot in Telegram and press Start, then run again.');
+  return null;
+}
+async function telegram(text) {
+  if (!TG_TOKEN) return false;
+  if (DRY) { console.log(`--- Telegram (dry run) ---\n${text}\n`); return true; }
+  const chat = await tgChat(); if (!chat) return false;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }) });
+      const j = await r.json().catch(() => ({}));
+      if (j.ok) { console.log('Telegram sent'); return true; }
+      console.log('Telegram replied:', r.status, (j.description || '').slice(0, 200));
+      if (r.status === 400 || r.status === 403) return false;
+    } catch (e) { console.log('Telegram error:', String(e.message).replace(TG_TOKEN, '***')); }
+    await sleep(3000);
+  }
+  return false;
+}
+async function notify(text) {
+  const t = await telegram(text);
+  if (PHONE && APIKEY) await whatsapp(text);
+  if (!t && !(PHONE && APIKEY)) console.log(`--- Not sent (no Telegram chat or WhatsApp key yet) ---\n${text}\n`);
+}
+
+/* ---------- WhatsApp (optional, CallMeBot) ---------- */
 async function whatsapp(text) {
   if (DRY || !PHONE || !APIKEY) { console.log(`--- WhatsApp${DRY ? ' (dry run)' : ' (not sent: phone or key missing)'} ---\n${text}\n`); return; }
   const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(PHONE)}&apikey=${encodeURIComponent(APIKEY)}&text=${encodeURIComponent(text)}`;
@@ -193,7 +229,9 @@ if (ln.getUTCHours() === SUMMARY_HOUR && state.lastSummary !== today) {
 
 for (const k of KEYS) state.lastCheck[k] = Date.now();
 state.updated = localStamp(Date.now()) + ' (local)';
-for (const m of msgs) { await whatsapp(m + '\n\nPaper trade signal, not financial advice.'); await sleep(4000); }
+if (TG_TOKEN && !state.tgWelcomed) { await tgChat(); if (state.tgChat) { msgs.unshift(`✅ Market signals connected.\nYou'll get BTC, gold and Brent oil alerts here: new trades, TP1/TP2/stop hits, best-setup changes and a daily summary at ${SUMMARY_HOUR}:00.\nOpen trades right now: ${KEYS.filter(k => state.opens[k]).map(k => `${ASSETS[k].label} ${state.opens[k].side > 0 ? 'long' : 'short'} from ${fp(state.opens[k].entry, k)}`).join('; ') || 'none'}`); state.tgWelcomed = true; } }
+delete state.tgNew;
+for (const m of msgs) { await notify(m + '\n\nPaper trade signal, not financial advice.'); await sleep(1500); }
 if (!msgs.length) console.log('No new messages this run.');
 await writeFile(STATE_FILE, JSON.stringify(state, null, 1) + '\n');
 console.log('Open trades:', KEYS.map(k => `${k}:${state.opens[k] ? (state.opens[k].side > 0 ? 'long' : 'short') : '-'}`).join(' '));
