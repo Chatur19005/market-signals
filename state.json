@@ -140,17 +140,17 @@
   "ADA": 1797692833010
  },
  "lastCheck": {
-  "BTC": 1797697703074,
-  "XAU": 1797697703074,
-  "BZ": 1797697703074,
-  "ETH": 1797697703074,
-  "SOL": 1797697703074,
-  "LINK": 1797697703074,
-  "ADA": 1797697703074,
-  "BTC@15m": 1797697703074
+  "BTC": 1797698603141,
+  "XAU": 1797698603141,
+  "BZ": 1797698603141,
+  "ETH": 1797698603141,
+  "SOL": 1797698603141,
+  "LINK": 1797698603141,
+  "ADA": 1797698603141,
+  "BTC@15m": 1797698603141
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-19 21:58 (local)",
+ "updated": "2026-12-19 22:13 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -175,7 +175,8 @@
   "n:Will Bitcoin Crash In 2027? - BusinessToday Malaysia": 1797691033763,
   "n:Six Lawsuit-Linked Bitcoin Wallets Move 6,378 BTC Worth Over $300M - www.tokenpost.com": 1797691933283,
   "n:Six Bitcoin wallets tied to a New York lawsuit ... - Pluang": 1797692834771,
-  "n:Peter Schiff Warns of $25K Bitcoin Crash by Year-End - ZyCrypto": 1797693733266
+  "n:Peter Schiff Warns of $25K Bitcoin Crash by Year-End - ZyCrypto": 1797693733266,
+  "n:Aave Eyes $53M ETH Rescue for Kelp Exploit - Briefs Finance": 1797698602041
  },
  "lane:BTC@15m": true,
  "tune": {
