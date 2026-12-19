@@ -26,6 +26,7 @@ else
 fi
 cp "$RUNNER_TEMP/state.json" state.json
 git add state.json
+if [ -s "${FLOW_FILE:-/nonexistent}" ]; then cp "$FLOW_FILE" flow-btc.json && git add flow-btc.json; fi
 if git diff --cached --quiet; then
   echo "State unchanged"
 else
