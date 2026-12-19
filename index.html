@@ -1164,7 +1164,7 @@ function ladder(t,p,k){
     <div class="fill ${up?'up':'dn'}" style="left:${Math.min(e,n)}%;width:${Math.abs(n-e)}%"></div>
     <div class="mk sl" style="left:0"><span>SL</span></div><div class="mk" style="left:${e}%"><span>ENTRY</span></div>
     <div class="mk t1" style="left:${f(t.tp1)}%"><span>TP1${t.tp1Hit?' \u2713':''}</span></div><div class="mk t2" style="left:100%"><span>TP2</span></div>
-    <div class="now" style="left:${n}%"><span>${fp(p,k)}</span></div></div>`;
+    <div class="now" style="left:${n}%"><span style="${n<12?'left:-4px;transform:none':n>88?'left:auto;right:-4px;transform:none':''}">${fp(p,k)}</span></div></div>`;
 }
 function tradeCard(id){
   const t=AT.opens[id],k=t.asset,p=LIVE[k]||(D[k][t.tf]&&D[k][t.tf].at(-1).c)||t.entry,pn=tradePnl(t,p),lev=t.w&&t.w.lev?t.w.lev:5,L=t.side>0;
