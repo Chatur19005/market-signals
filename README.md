@@ -1,11 +1,24 @@
 # Market signals: BTC, gold and Brent oil
 
-- `index.html` is the live web app (signals, scanner, forecasts, Elliott Waves, auto paper trades).
-- `bot/signal-bot.mjs` is the WhatsApp bot that runs on GitHub Actions every 15 minutes, even when your computer is off.
+- `index.html` is the live web app: https://chatur19005.github.io/market-signals/
+- `bot/signal-bot.mjs` is the alert bot that runs on GitHub Actions every 15 minutes, even when your computer is off.
 - `.github/workflows/signals.yml` is the schedule that runs the bot.
-- `bot/state.json` is where the bot keeps its open trades and history.
+- Open trades and history are saved on the `bot-state` branch, so the website is not republished on every run.
 
-Everything is free. All trades are **paper trades**: nothing is ever bought or sold for you.
+Alerts go to Telegram (bot @chatur_market_signals_bot). WhatsApp via CallMeBot is optional.
+All trades are **paper trades**: nothing is ever bought or sold for you.
+
+## Secrets used (Settings → Secrets and variables → Actions)
+
+| Name | What it is |
+|---|---|
+| `TELEGRAM_BOT_TOKEN` | the token from @BotFather |
+| `TELEGRAM_CHAT_ID` | your Telegram user ID (where alerts are sent) |
+| `WHATSAPP_PHONE`, `CALLMEBOT_APIKEY` | optional, only if CallMeBot WhatsApp is set up |
+
+---
+
+The steps below are the original WhatsApp setup, kept for reference.
 
 ## 1. Get your free WhatsApp key (CallMeBot), about 2 minutes
 
