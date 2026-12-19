@@ -1,4 +1,4 @@
-// Signal bot for BTC, gold (XAU) and Brent oil (BZ).
+// Signal bot for BTC, SOL, LINK, ADA, gold (XAU) and Brent oil (BZ).
 // Runs on GitHub Actions every 15 minutes. Uses the same 6-indicator scoring as the web app,
 // keeps paper trades in bot/state.json and sends alerts to Telegram (and WhatsApp via CallMeBot if set up).
 // Paper trades only: this script never places real orders.
@@ -20,6 +20,9 @@ const TFS = ['15m', '1h', '4h', '1d'];
 const TFMS = { '15m': 9e5, '1h': 36e5, '4h': 144e5, '1d': 864e5 };
 const ASSETS = {
   BTC: { label: 'BTC', d: 1, kind: 'spot', pair: 'BTC_USDT', bin: 'BTCUSDT', cb: 'BTC-USD', hl: 'BTC', tok: ['BTC5L', 'BTC5S'] },
+  SOL: { label: 'SOL', d: 2, kind: 'spot', pair: 'SOL_USDT', bin: 'SOLUSDT', cb: 'SOL-USD', hl: 'SOL', tok: ['SOL5L', 'SOL5S'] },
+  LINK: { label: 'LINK', d: 3, kind: 'spot', pair: 'LINK_USDT', bin: 'LINKUSDT', cb: 'LINK-USD', hl: 'LINK', tok: ['LINK5L', 'LINK5S'] },
+  ADA: { label: 'ADA', d: 4, kind: 'spot', pair: 'ADA_USDT', bin: 'ADAUSDT', cb: 'ADA-USD', hl: 'ADA', tok: ['ADA5L', 'ADA5S'] },
   XAU: { label: 'Gold', d: 2, kind: 'fut', contract: 'XAU_USDT', hl: 'xyz:GOLD', tok: ['XAU5L', 'XAU5S'] },
   BZ:  { label: 'Brent oil', d: 2, kind: 'fut', contract: 'BZ_USDT', hl: 'xyz:BRENTOIL', tok: null },
 };
@@ -232,7 +235,7 @@ if (ln.getUTCHours() === SUMMARY_HOUR && state.lastSummary !== today) {
 
 for (const k of KEYS) state.lastCheck[k] = Date.now();
 state.updated = localStamp(Date.now()) + ' (local)';
-if (TG_TOKEN && !state.tgWelcomed) { const chat = await tgChat(); if (chat) { msgs.unshift(`✅ Market signals connected.\nYou'll get BTC, gold and Brent oil alerts here: new trades, TP1/TP2/stop hits, best-setup changes and a daily summary at ${SUMMARY_HOUR}:00.\nOpen trades right now: ${KEYS.filter(k => state.opens[k]).map(k => `${ASSETS[k].label} ${state.opens[k].side > 0 ? 'long' : 'short'} from ${fp(state.opens[k].entry, k)}`).join('; ') || 'none'}`); state.tgWelcomed = true; } }
+if (TG_TOKEN && !state.tgWelcomed) { const chat = await tgChat(); if (chat) { msgs.unshift(`✅ Market signals connected.\nYou'll get BTC, SOL, LINK, ADA, gold and Brent oil alerts here: new trades, TP1/TP2/stop hits, best-setup changes and a daily summary at ${SUMMARY_HOUR}:00.\nOpen trades right now: ${KEYS.filter(k => state.opens[k]).map(k => `${ASSETS[k].label} ${state.opens[k].side > 0 ? 'long' : 'short'} from ${fp(state.opens[k].entry, k)}`).join('; ') || 'none'}`); state.tgWelcomed = true; } }
 delete state.tgNew;
 for (const m of msgs) { await notify(m + '\n\nPaper trade signal, not financial advice.'); await sleep(1500); }
 if (!msgs.length) console.log('No new messages this run.');
