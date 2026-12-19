@@ -1,4 +1,4 @@
-# Market signals: BTC, SOL, LINK, ADA, gold and Brent oil
+# Market signals: BTC, ETH, SOL, LINK, ADA, gold and Brent oil
 
 - `index.html` is the live web app (signals, scanner, auto trades, spot buy/sell zones, forecasts, Elliott Waves): https://chatur19005.github.io/market-signals/
 - `bot/signal-bot.mjs` is the alert bot that runs on GitHub Actions every 15 minutes, even when your computer is off.

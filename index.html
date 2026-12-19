@@ -32,6 +32,7 @@ th{color:var(--mute);font-weight:500}
 .box small{display:block;color:var(--mute);font-size:13px}
 .legend,.note{font-size:13px;color:var(--mute);margin-top:6px}
 canvas{width:100%;display:block;background:var(--card);border-radius:12px;touch-action:pan-y;cursor:crosshair;user-select:none}
+#tvc canvas{background:transparent!important;border-radius:0!important;cursor:crosshair}
 .zb{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.zb button{font-size:14px;padding:0 12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
@@ -111,10 +112,34 @@ canvas{width:100%;display:block;background:var(--card);border-radius:12px;touch-
       <div class="err" id="err"></div>
     </div>
     <div>
-      <div class="zb" id="zmain"></div>
+      <style>
+      .sctool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+      .sctool select,.sctool button{min-height:36px;font-size:13px;padding:0 10px;border-radius:8px}
+      .sctool .ind[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 22%,var(--card));border-color:var(--acc);font-weight:600}
+      .sctool .sep{width:1px;height:24px;background:var(--line);margin:0 2px}
+      #scdraw[aria-pressed=true]{background:#f59e0b;color:#111;border-color:#f59e0b}
+      .scbox{position:relative;background:var(--card);border-radius:12px;border:1px solid var(--line);overflow:hidden}
+      .sclegend{position:absolute;left:10px;top:8px;z-index:3;pointer-events:none;font-size:12px;line-height:1.5;max-width:calc(100% - 90px)}
+      .sclegend b{font-weight:600}.sclegend span{margin-right:8px;white-space:nowrap}
+      #scwrap:fullscreen{background:var(--bg);padding:12px}#scwrap:fullscreen #tvc{height:calc(100vh - 70px)!important}
+      </style>
+      <div id="scwrap">
+        <div class="sctool" role="toolbar" aria-label="Chart tools">
+          <select id="sctype" aria-label="Chart type"><option value="candles">Candles</option><option value="ha">Heikin Ashi</option><option value="line">Line</option><option value="area">Area</option></select>
+          <span class="sep"></span>
+          <button class="ind" data-ind="e20">EMA 20</button><button class="ind" data-ind="e50">EMA 50</button><button class="ind" data-ind="e200">EMA 200</button><button class="ind" data-ind="bb">Bollinger</button><button class="ind" data-ind="vol">Volume</button><button class="ind" data-ind="rsi">RSI</button><button class="ind" data-ind="macd">MACD</button><button class="ind" data-ind="fc">Forecast</button><button class="ind" data-ind="plan">Trade plan</button>
+          <span class="sep"></span>
+          <button id="scdraw" aria-pressed="false" title="Click the chart to place a horizontal line">✎ Draw line</button><button id="scclear">Clear lines</button><button id="scfit">Fit</button><button id="scfull">⛶ Full screen</button>
+        </div>
+        <div class="scbox"><div class="sclegend" id="sclegend"></div><div id="tvc" style="height:560px"></div></div>
+        <div class="legend">Scroll or pinch to zoom · drag to move · drag the price or time axis to stretch · <span style="color:var(--fut)">purple = projected future candles and range</span> · ✎ Draw line, then click the chart to mark a level. Charts by TradingView Lightweight Charts.</div>
+      </div>
+      <div id="fallbackwrap" hidden>
+        <div class="zb" id="zmain"></div>
       <canvas id="chart" style="height:400px" aria-label="Candle chart with indicators and projected future candles"></canvas>
       <div class="legend">Scroll or use the buttons to zoom · drag to move · hover (or tap) a candle for its price · double-click to reset<br><span style="color:var(--acc)">━ EMA 20</span> · <span style="color:#3b82f6">━ EMA 50</span> · <span style="color:#8a8a94">━ EMA 200</span> · shaded = Bollinger bands · dashed = trade plan · <span style="color:var(--fut)">purple = projected future candles and range</span></div>
-    </div>
+          </div>
+</div>
   </div>
 </section>
 
@@ -286,12 +311,15 @@ canvas{width:100%;display:block;background:var(--card);border-radius:12px;touch-
 </section>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.3.0/dist/lightweight-charts.standalone.production.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/lightweight-charts@5.3.0/dist/lightweight-charts.standalone.production.js';s.onload=function(){window.__lcReady&&window.__lcReady()};document.head.appendChild(s)"></script>
 <script>
 {
 const TFS=['15m','1h','4h','1d'],TFMS={'15m':9e5,'1h':36e5,'4h':144e5,'1d':864e5},WEEK=6048e5,MONTH=2629746e3;
 const ASSETS={
   BTC:{label:'BTC',name:'Bitcoin · BTC/USDT',kind:'spot',crypto:true,pair:'BTC_USDT',bin:'BTCUSDT',d:1,tok:['BTC5L','BTC5S'],tv:'GATEIO:BTCUSDT',unit:'BTC',color:'#f7931a',dark:false,longLabel:'weekly',longMs:WEEK,longUnit:'weeks',
        th:{lStart:[0.6,0.8,1,1.3,1.7,2.2,3,4],l:[0.3,0.45,0.6,0.8],d:[0.08,0.12,0.18,0.25]}},
+  ETH:{label:'ETH',name:'Ethereum · ETH/USDT',kind:'spot',crypto:true,pair:'ETH_USDT',bin:'ETHUSDT',d:2,tok:['ETH5L','ETH5S'],tv:'GATEIO:ETHUSDT',unit:'ETH',color:'#627eea',dark:true,longLabel:'weekly',longMs:WEEK,longUnit:'weeks',
+       th:{lStart:[0.6,0.8,1,1.3,1.7,2.2,3,4,6],l:[0.35,0.5,0.7,0.9],d:[0.1,0.15,0.22,0.3]}},
   SOL:{label:'SOL',name:'Solana · SOL/USDT',kind:'spot',crypto:true,pair:'SOL_USDT',bin:'SOLUSDT',d:2,tok:['SOL5L','SOL5S'],tv:'GATEIO:SOLUSDT',unit:'SOL',color:'#14c79a',dark:false,longLabel:'weekly',longMs:WEEK,longUnit:'weeks',
        th:{lStart:[0.8,1,1.3,1.7,2.2,3,4,6],l:[0.4,0.6,0.8,1],d:[0.12,0.18,0.25,0.35]}},
   LINK:{label:'LINK',name:'Chainlink · LINK/USDT',kind:'spot',crypto:true,pair:'LINK_USDT',bin:'LINKUSDT',d:3,tok:['LINK5L','LINK5S'],tv:'GATEIO:LINKUSDT',unit:'LINK',color:'#2a5ada',dark:true,longLabel:'weekly',longMs:WEEK,longUnit:'weeks',
@@ -597,6 +625,117 @@ function draw(){
 new ResizeObserver(draw).observe(cv);
 zoomable(cv,MV,mainDom,draw,6,66);
 zoomBtns('zmain',MV,mainDom,draw,()=>MC?MC.fc.F*3:60);
+
+
+/* ---------- superchart (TradingView Lightweight Charts) ---------- */
+const SCI=Object.assign({e20:true,e50:true,e200:true,bb:true,vol:true,rsi:true,macd:false,fc:true,plan:true},ls.get('sc_ind',{}));
+let SCT=ls.get('sc_type','candles');
+const SC={chart:null,pls:[],key:'',panesKey:''};
+const TZS=-new Date().getTimezoneOffset()*60;
+const T=t=>Math.floor(t/1000)+TZS;
+function scInit(){
+  const LC=window.LightweightCharts;if(SC.chart)return true;if(!LC||!LC.createChart)return false;
+  try{
+    const ink=inkColor(),grid='rgba(128,128,140,.13)';
+    const chart=LC.createChart($('tvc'),{autoSize:true,layout:{background:{type:'solid',color:'transparent'},textColor:ink,fontFamily:'Inter, system-ui, sans-serif',fontSize:12,panes:{separatorColor:'rgba(128,128,140,.35)',separatorHoverColor:'rgba(128,128,140,.2)',enableResize:true}},
+      grid:{vertLines:{color:grid},horzLines:{color:grid}},crosshair:{mode:LC.CrosshairMode.Normal},rightPriceScale:{borderVisible:false,scaleMargins:{top:0.1,bottom:0.1}},
+      timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:6}});
+    SC.LC=LC;SC.chart=chart;
+    const nl={lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false};
+    SC.bbU=chart.addSeries(LC.LineSeries,{color:'rgba(247,147,26,.45)',lineWidth:1,...nl});
+    SC.bbL=chart.addSeries(LC.LineSeries,{color:'rgba(247,147,26,.45)',lineWidth:1,...nl});
+    SC.coneHi=chart.addSeries(LC.LineSeries,{color:'rgba(139,92,246,.75)',lineWidth:1,lineStyle:LC.LineStyle.Dashed,...nl});
+    SC.coneLo=chart.addSeries(LC.LineSeries,{color:'rgba(139,92,246,.75)',lineWidth:1,lineStyle:LC.LineStyle.Dashed,...nl});
+    SC.coneMid=chart.addSeries(LC.LineSeries,{color:'rgba(139,92,246,.95)',lineWidth:2,lineStyle:LC.LineStyle.Dotted,...nl});
+    SC.ghost=chart.addSeries(LC.CandlestickSeries,{upColor:'rgba(34,197,94,.42)',downColor:'rgba(239,68,68,.42)',wickUpColor:'rgba(34,197,94,.55)',wickDownColor:'rgba(239,68,68,.55)',borderVisible:false,...nl});
+    SC.vol=chart.addSeries(LC.HistogramSeries,{priceFormat:{type:'volume'},priceScaleId:'vol',...nl});
+    chart.priceScale('vol').applyOptions({scaleMargins:{top:0.82,bottom:0}});
+    SC.e20=chart.addSeries(LC.LineSeries,{color:'#f7931a',lineWidth:2,...nl,title:''});
+    SC.e50=chart.addSeries(LC.LineSeries,{color:'#3b82f6',lineWidth:2,...nl});
+    SC.e200=chart.addSeries(LC.LineSeries,{color:'#8a8a94',lineWidth:2,...nl});
+    chart.subscribeCrosshairMove(scLegend);
+    chart.subscribeClick(p=>{if(!SC.draw||!p.point||!SC.main)return;const pr=SC.main.coordinateToPrice(p.point.y);if(pr==null)return;
+      const key='sc_lines_'+A,L=ls.get(key,[]);L.push(+pr);ls.set(key,L.slice(-20));SC.draw=false;$('scdraw').setAttribute('aria-pressed','false');render()});
+    $('scwrap').hidden=false;$('fallbackwrap').hidden=true;
+    return true;
+  }catch(e){console.log('chart init failed',e);SC.chart=null;return false}
+}
+function scMakeMain(){
+  const LC=SC.LC,chart=SC.chart;
+  if(SC.main){try{chart.removeSeries(SC.main)}catch(e){}SC.markers=null}
+  const o={priceLineVisible:true,lastValueVisible:true};
+  SC.main=SCT==='line'?chart.addSeries(LC.LineSeries,{color:ASSETS[A].color,lineWidth:2,...o})
+    :SCT==='area'?chart.addSeries(LC.AreaSeries,{lineColor:ASSETS[A].color,topColor:ASSETS[A].color+'55',bottomColor:ASSETS[A].color+'05',lineWidth:2,...o})
+    :chart.addSeries(LC.CandlestickSeries,{upColor:'#15a34a',downColor:'#dc2626',wickUpColor:'#15a34a',wickDownColor:'#dc2626',borderVisible:false,...o});
+  SC.mainType=SCT;SC.pls=[];
+  try{SC.markers=LC.createSeriesMarkers(SC.main,[])}catch(e){SC.markers=null}
+}
+function heikin(b){const out=[];b.forEach((x,i)=>{const c=(x.o+x.h+x.l+x.c)/4,o=i?(out[i-1].o+out[i-1].c)/2:(x.o+x.c)/2;out.push({t:x.t,o,h:Math.max(x.h,o,c),l:Math.min(x.l,o,c),c})});return out}
+function scPanes(a){
+  const LC=SC.LC,chart=SC.chart,key=(SCI.rsi?'r':'')+(SCI.macd?'m':'');
+  if(key!==SC.panesKey){
+    ['rsi','macdH','macdL','macdS'].forEach(n=>{if(SC[n]){try{chart.removeSeries(SC[n])}catch(e){}SC[n]=null}});
+    try{for(let i=chart.panes().length-1;i>0;i--)chart.removePane(i)}catch(e){}
+    let idx=1;const nl={lastValueVisible:true,priceLineVisible:false};
+    if(SCI.rsi){SC.rsi=chart.addSeries(LC.LineSeries,{color:'#a855f7',lineWidth:1.5,priceFormat:{type:'price',precision:1,minMove:0.1},...nl},idx);
+      [70,30].forEach(v=>SC.rsi.createPriceLine({price:v,color:'rgba(128,128,140,.6)',lineWidth:1,lineStyle:LC.LineStyle.Dashed,axisLabelVisible:false,title:String(v)}));idx++}
+    if(SCI.macd){SC.macdH=chart.addSeries(LC.HistogramSeries,{priceFormat:{type:'price',precision:Math.max(2,ASSETS[A].d),minMove:1/10**Math.max(2,ASSETS[A].d)},lastValueVisible:false,priceLineVisible:false},idx);
+      SC.macdL=chart.addSeries(LC.LineSeries,{color:'#3b82f6',lineWidth:1.5,lastValueVisible:false,priceLineVisible:false},idx);
+      SC.macdS=chart.addSeries(LC.LineSeries,{color:'#f59e0b',lineWidth:1.5,lastValueVisible:false,priceLineVisible:false},idx)}
+    try{const ps=chart.panes();ps.forEach((p,i)=>p.setStretchFactor(i===0?(ps.length>2?2.6:3.2):1))}catch(e){}
+    SC.panesKey=key;
+  }
+  const c=a.bars.map(b=>b.c);
+  if(SC.rsi){const R=rsi(c);SC.rsi.setData(a.bars.map((b,i)=>isFinite(R[i])?{time:T(b.t),value:R[i]}:{time:T(b.t)}))}
+  if(SC.macdH){const e12=ema(c,12),e26=ema(c,26),m=c.map((_,i)=>e12[i]-e26[i]),sg=ema(m,9);
+    SC.macdH.setData(a.bars.map((b,i)=>isFinite(m[i])&&isFinite(sg[i])?{time:T(b.t),value:m[i]-sg[i],color:m[i]-sg[i]>=0?'rgba(21,163,74,.6)':'rgba(220,38,38,.6)'}:{time:T(b.t)}));
+    SC.macdL.setData(a.bars.map((b,i)=>isFinite(m[i])?{time:T(b.t),value:m[i]}:{time:T(b.t)}));SC.macdS.setData(a.bars.map((b,i)=>isFinite(sg[i])?{time:T(b.t),value:sg[i]}:{time:T(b.t)}))}
+}
+function scUpdate(a,fc){
+  if(!SC.chart)return;const LC=SC.LC,d=ASSETS[A].d,pf={type:'price',precision:d,minMove:1/10**d},bars=a.bars;
+  if(!SC.main||SC.mainType!==SCT)scMakeMain();
+  [SC.main,SC.ghost,SC.coneHi,SC.coneLo,SC.coneMid,SC.e20,SC.e50,SC.e200,SC.bbU,SC.bbL].forEach(x=>x.applyOptions({priceFormat:pf}));
+  if(SCT==='line'||SCT==='area'){SC.main.applyOptions(SCT==='line'?{color:ASSETS[A].color}:{lineColor:ASSETS[A].color,topColor:ASSETS[A].color+'55',bottomColor:ASSETS[A].color+'05'});SC.main.setData(bars.map(b=>({time:T(b.t),value:b.c})))}
+  else SC.main.setData((SCT==='ha'?heikin(bars):bars).map(b=>({time:T(b.t),open:b.o,high:b.h,low:b.l,close:b.c})));
+  SC.vol.applyOptions({visible:!!SCI.vol});SC.vol.setData(bars.map(b=>({time:T(b.t),value:b.v,color:b.c>=b.o?'rgba(21,163,74,.32)':'rgba(220,38,38,.32)'})));
+  const ln=(s,arr,on)=>{s.applyOptions({visible:!!on});s.setData(bars.map((b,i)=>isFinite(arr[i])?{time:T(b.t),value:arr[i]}:{time:T(b.t)}))};
+  ln(SC.e20,a.e20,SCI.e20);ln(SC.e50,a.e50,SCI.e50);ln(SC.e200,a.e200,SCI.e200);ln(SC.bbU,a.B.up,SCI.bb);ln(SC.bbL,a.B.lo,SCI.bb);
+  const tl=T(bars[bars.length-1].t),ts=TFMS[tf]/1000;
+  SC.ghost.applyOptions({visible:!!SCI.fc});[SC.coneHi,SC.coneLo,SC.coneMid].forEach(x=>x.applyOptions({visible:!!SCI.fc}));
+  SC.ghost.setData(fc.ghost.map(g=>({time:tl+g.x*ts,open:g.o,high:g.h,low:g.l,close:g.c})));
+  SC.coneHi.setData([{time:tl,value:a.p},...fc.path.map(q=>({time:tl+q.t*ts,value:q.hi}))]);
+  SC.coneLo.setData([{time:tl,value:a.p},...fc.path.map(q=>({time:tl+q.t*ts,value:q.lo}))]);
+  SC.coneMid.setData([{time:tl,value:a.p},...fc.path.map(q=>({time:tl+q.t*ts,value:q.m}))]);
+  SC.pls.forEach(p=>{try{SC.main.removePriceLine(p)}catch(e){}});SC.pls=[];
+  const op=AT.opens[A]&&AT.opens[A].tf===tf?AT.opens[A]:null,pl=op||plan(a,LIVE[A]||a.p),DS=LC.LineStyle.Dashed;
+  if(SCI.plan&&pl)[[op?'Open trade':'Entry',pl.entry,'#8a8a94'],['SL',pl.sl,'#dc2626'],['TP1',pl.tp1,'#15a34a'],['TP2',pl.tp2,'#15a34a']].forEach(([t,v,col])=>SC.pls.push(SC.main.createPriceLine({price:v,color:col,lineWidth:1,lineStyle:DS,axisLabelVisible:true,title:t})));
+  ls.get('sc_lines_'+A,[]).forEach(v=>SC.pls.push(SC.main.createPriceLine({price:v,color:'#f59e0b',lineWidth:2,lineStyle:LC.LineStyle.Solid,axisLabelVisible:true,title:'Line'})));
+  if(SC.markers){const mk=[];if(op){const ot=T(op.opened),bi=bars.map(b=>T(b.t)).filter(t=>t<=ot).pop();if(bi)mk.push({time:bi,position:op.side>0?'belowBar':'aboveBar',color:op.side>0?'#15a34a':'#dc2626',shape:op.side>0?'arrowUp':'arrowDown',text:op.side>0?'Long':'Short'})}
+    try{SC.markers.setMarkers(mk)}catch(e){}}
+  scPanes(a);
+  const key=A+'|'+tf;
+  if(key!==SC.key){SC.key=key;const n=bars.length;try{SC.chart.timeScale().setVisibleLogicalRange({from:Math.max(0,n-140),to:n+(SCI.fc?fc.F+2:6)})}catch(e){SC.chart.timeScale().fitContent()}}
+  SC.last={a,fc,tl,ts};scLegend({});
+}
+function scLegend(p){
+  const el=$('sclegend');if(!el||!SC.last)return;const {a,fc,tl,ts}=SC.last,d=ASSETS[A].d,bars=a.bars,f=v=>fmt(v,d);
+  let i=bars.length-1,t=p&&p.time;
+  if(t!=null){if(t>tl){const g=fc.ghost.find(x=>tl+x.x*ts===t),q=fc.path.find(x=>tl+x.t*ts===t);
+      el.innerHTML=`<span><b>${ASSETS[A].label} · ${tf}</b></span><span style="color:var(--fut)"><b>Projected</b></span>${g?`<span>O ${f(g.o)} H ${f(g.h)} L ${f(g.l)} C ${f(g.c)}</span>`:''}${q?`<span>Range ${f(q.lo)} – ${f(q.hi)}</span>`:''}`;return}
+    const j=bars.findIndex(b=>T(b.t)===t);if(j>=0)i=j}
+  const b=bars[i],ch=(b.c/b.o-1)*100,R=rsi(bars.map(x=>x.c))[i];
+  el.innerHTML=`<span><b>${ASSETS[A].label} · ${tf}</b></span><span>O <b>${f(b.o)}</b></span><span>H <b>${f(b.h)}</b></span><span>L <b>${f(b.l)}</b></span><span>C <b>${f(b.c)}</b></span><span class="${cls(ch)}">${pct(ch)}</span><br>`+
+    (SCI.e20&&isFinite(a.e20[i])?`<span style="color:#f7931a">EMA20 ${f(a.e20[i])}</span>`:'')+(SCI.e50&&isFinite(a.e50[i])?`<span style="color:#3b82f6">EMA50 ${f(a.e50[i])}</span>`:'')+(SCI.e200&&isFinite(a.e200[i])?`<span style="color:#8a8a94">EMA200 ${f(a.e200[i])}</span>`:'')+(SCI.rsi&&isFinite(R)?`<span style="color:#a855f7">RSI ${R.toFixed(1)}</span>`:'')+(SCI.vol?`<span>Vol ${fmt(b.v,0)}</span>`:'');
+}
+function scSync(){document.querySelectorAll('.sctool .ind').forEach(b=>b.setAttribute('aria-pressed',!!SCI[b.dataset.ind]));$('sctype').value=SCT}
+scSync();
+document.querySelector('.sctool').addEventListener('click',e=>{const b=e.target.closest('.ind');if(!b)return;const k=b.dataset.ind;SCI[k]=!SCI[k];ls.set('sc_ind',SCI);scSync();render()});
+$('sctype').addEventListener('change',e=>{SCT=e.target.value;ls.set('sc_type',SCT);render()});
+$('scdraw').addEventListener('click',()=>{SC.draw=!SC.draw;$('scdraw').setAttribute('aria-pressed',String(!!SC.draw))});
+$('scclear').addEventListener('click',()=>{ls.set('sc_lines_'+A,[]);render()});
+$('scfit').addEventListener('click',()=>{if(SC.chart)SC.chart.timeScale().fitContent()});
+$('scfull').addEventListener('click',()=>{const w=$('scwrap');try{document.fullscreenElement?document.exitFullscreen():w.requestFullscreen()}catch(e){}});
+window.__lcReady=()=>{if(scInit())render()};
 
 /* ---------- Elliott charts ---------- */
 const EWS={};
@@ -936,7 +1075,8 @@ function render(){
     $('plannote').textContent='The indicators disagree, so there is no clear edge. Wait for a break of one of these levels with strong volume, or check the scanner for another market.';
     $('plan').innerHTML=box('Buy if it breaks above',fp(a.res),'Resistance, last 60 candles','up')+box('Sell / avoid if it breaks below',fp(a.sup),'Support, last 60 candles','dn')+box('Typical move (ATR)',fp(a.atr),'Per candle on '+tf);
   }
-  sizeCalc(a,pl);renderShort(a);renderScan();autoTradeAll();renderAT();draw();
+  sizeCalc(a,pl);renderShort(a);renderScan();autoTradeAll();renderAT();
+  if(scInit())scUpdate(a,MC.fc);else{$('fallbackwrap').hidden=false;$('scwrap').hidden=true;draw()}
 }
 function renderShort(a){
   const fc=MC.fc,ch=(fc.end.m/a.p-1)*100,dr=Math.abs(ch)<a.atr/a.p*100?0:ch>0?1:-1;
