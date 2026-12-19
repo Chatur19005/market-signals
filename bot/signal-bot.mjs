@@ -265,30 +265,67 @@ async function bnClose(k, t) {
 // Replays the same rules on past candles: every bar with a Buy/Sell signal opens a test trade
 // (stop 1.5 ATR, TP1 1.5 ATR for half, TP2 3 ATR, stop to entry after TP1, max 48 bars).
 // Result in R (1R = the stop distance): stop first -1, TP1 then entry stop +0.5, TP2 +1.5.
-function backtest(bars, maxBars = 48) {
-  const out = [];
-  for (let i = 210; i < bars.length - 2; i++) {
-    const a = analyze(bars.slice(0, i + 1)); if (a.dir === 0 || !Number.isFinite(a.atr)) continue;
-    const pl = plan(a), s = pl.side; let tp1 = false, R = null, sl = pl.sl, t1 = 0, t2 = 0;
-    for (let j = i + 1; j < Math.min(bars.length, i + 1 + maxBars); j++) {
-      const b = bars[j];
-      if (s > 0 ? b.l <= sl : b.h >= sl) { R = tp1 ? 0.5 : -1; break; }
-      if (!tp1 && (s > 0 ? b.h >= pl.tp1 : b.l <= pl.tp1)) { tp1 = true; sl = pl.entry; t1 = j - i; }
-      if (s > 0 ? b.h >= pl.tp2 : b.l <= pl.tp2) { R = 1.5; t2 = j - i; break; }
-    }
-    if (R === null) { if (i + 1 + maxBars > bars.length) continue;   // still running at the end of the data
-      const last = bars[Math.min(bars.length - 1, i + maxBars)].c, r = s * (last - pl.entry) / Math.abs(pl.entry - pl.sl); R = tp1 ? 0.5 + 0.5 * r : r; }
-    out.push({ dir: s, sc: Math.min(5, Math.abs(a.score)), R, win: tp1 || R > 0, t1, t2 });
-  }
-  return out;
-}
+/* ===== shared: fast replay of past signals + trained model (same code in app and bot) ===== */
+function bbA(c,n=20,m=2){const up=Array(c.length).fill(NaN),lo=up.slice(),mid=up.slice();let s=0,q=0;
+  for(let i=0;i<c.length;i++){s+=c[i];q+=c[i]*c[i];if(i>=n){s-=c[i-n];q-=c[i-n]*c[i-n]}
+    if(i>=n-1){const mu=s/n,sd=Math.sqrt(Math.max(0,q/n-mu*mu));mid[i]=mu;up[i]=mu+m*sd;lo[i]=mu-m*sd}}return{up,lo,mid}}
+function adxA(b,n=14){const L=b.length,o=Array(L).fill(NaN);let tr=0,pd=0,md=0,ad=0,cnt=0;
+  for(let i=1;i<L;i++){const up=b[i].h-b[i-1].h,dn=b[i-1].l-b[i].l,P=up>dn&&up>0?up:0,M=dn>up&&dn>0?dn:0,T=Math.max(b[i].h-b[i].l,Math.abs(b[i].h-b[i-1].c),Math.abs(b[i].l-b[i-1].c));
+    if(i<=n){tr+=T;pd+=P;md+=M;continue}tr=tr-tr/n+T;pd=pd-pd/n+P;md=md-md/n+M;
+    const pdi=tr?100*pd/tr:0,mdi=tr?100*md/tr:0,dx=pdi+mdi?100*Math.abs(pdi-mdi)/(pdi+mdi):0;
+    if(cnt<n){ad+=dx;cnt++;if(cnt===n){ad/=n;o[i]=ad}}else{ad=(ad*(n-1)+dx)/n;o[i]=ad}}return o}
+const clip3=x=>Math.max(-3,Math.min(3,isFinite(x)?x:0));
+// Indicator arrays once; score and features at any index are then exact (all indicators look only backwards).
+function indic(bars){const c=bars.map(b=>b.c),v=bars.map(b=>b.v),e12=ema(c,12),e26=ema(c,26),macd=c.map((_,i)=>e12[i]-e26[i]),sig=ema(macd,9);
+  return{c,v,e20:ema(c,20),e50:ema(c,50),e200:ema(c,200),hist:macd.map((m,i)=>m-sig[i]),R:rsi(c),At:atr(bars),B:bbA(c),X:adxA(bars)}}
+function scoreAt(I,bars,i){const{c,v,e20,e50,e200,hist,R,At,B}=I,p=c[i];if(!isFinite(At[i])||!isFinite(B.lo[i]))return null;
+  let sc=(isFinite(e200[i])?p>e200[i]:p>e50[i])?1:-1;sc+=e20[i]>e50[i]?1:-1;const r=R[i];sc+=r<30?2:r>70?-2:r>=50?1:-1;
+  let mv=hist[i]>0?1:-1;for(let j=i-2;j<=i;j++){if(hist[j-1]<=0&&hist[j]>0)mv=2;if(hist[j-1]>=0&&hist[j]<0)mv=-2}sc+=mv;
+  sc+=p<B.lo[i]?1:p>B.up[i]?-1:0;const va=sma(v,20,i-1),vr=va>0?v[i]/va:1;if(vr>1.5)sc+=bars[i].c>=bars[i].o?1:-1;return{sc,vr}}
+// What the model looks at, all turned to the trade's direction (positive = in favour of the trade).
+const FEAT_NAMES=['Signal strength','RSI','Distance from EMA200','EMA20 vs EMA50','MACD push','Bollinger position','Volume push','Volatility','EMA200 slope','Trend strength (ADX)','24-candle momentum','Distance from 60-candle high/low'];
+function featAt(I,bars,i,dir,sc,vr){const{c,e20,e50,e200,hist,R,At,B,X}=I,p=c[i],a=At[i]||1,w=Math.max(1,(B.up[i]-B.lo[i])/2);
+  let hi=-Infinity,lo=Infinity;for(let j=Math.max(0,i-60);j<i;j++){hi=Math.max(hi,bars[j].h);lo=Math.min(lo,bars[j].l)}
+  const room=dir>0?(hi-p)/a:(p-lo)/a, e2=isFinite(e200[i])?e200[i]:e50[i], e2o=isFinite(e200[i-50])?e200[i-50]:e2;
+  return[Math.abs(sc)/8,dir*(R[i]-50)/25,clip3(dir*(p-e2)/(a*10)),clip3(dir*(e20[i]-e50[i])/(a*2)),clip3(dir*hist[i]/a*3),clip3(dir*(p-B.mid[i])/w),
+    clip3(Math.min(vr,4)/2*dir*(bars[i].c>=bars[i].o?1:-1)),clip3(a/p*100),clip3(dir*(e2-e2o)/(a*5)),clip3((X[i]||20)/25),clip3(dir*(c[i]-c[Math.max(0,i-24)])/(a*5)),clip3(room/5)]}
+// Replay: every past Buy/Sell signal becomes a test trade (stop 1.5 ATR, TP1 1.5 ATR for half, TP2 3 ATR, stop to entry after TP1, 48 candles max).
+function replay(bars,MAXB=48){const I=indic(bars),out=[];
+  for(let i=210;i<bars.length-1;i++){const s=scoreAt(I,bars,i);if(!s)continue;const dir=s.sc>=2?1:s.sc<=-2?-1:0;if(!dir)continue;
+    const p=I.c[i],k=I.At[i],tp1=p+dir*1.5*k,tp2=p+dir*3*k;let sl=p-dir*1.5*k,t1=0,t2=0,res=null;
+    for(let j=i+1;j<Math.min(bars.length,i+1+MAXB);j++){const b=bars[j];
+      if(dir>0?b.l<=sl:b.h>=sl){res=t1?0.5:-1;break}
+      if(!t1&&(dir>0?b.h>=tp1:b.l<=tp1)){t1=j-i;sl=p}
+      if(dir>0?b.h>=tp2:b.l<=tp2){t2=j-i;res=1.5;break}}
+    if(res===null){if(i+MAXB>=bars.length)continue;const rr=dir*(I.c[i+MAXB]-p)/(1.5*k);res=t1?0.5+0.5*rr:rr}
+    out.push({t:bars[i].t,dir,sc:Math.min(5,Math.abs(s.sc)),R:res,t1,t2,f:featAt(I,bars,i,dir,s.sc,s.vr)})}
+  return out}
+function featNow(bars,dir){const I=indic(bars),i=bars.length-1,s=scoreAt(I,bars,i);return s?featAt(I,bars,i,dir,s.sc,s.vr):null}
+// Logistic regression, trained on the oldest 80% of past signals and checked on the newest 20%, then refit on all.
+const sigm=z=>1/(1+Math.exp(-z));
+function fitLR(X,y,iters=400,lr=0.3,l2=0.003){const d=X[0].length,mu=Array(d).fill(0),sd=Array(d).fill(0),n=X.length;
+  X.forEach(r=>r.forEach((x,j)=>mu[j]+=x/n));X.forEach(r=>r.forEach((x,j)=>sd[j]+=(x-mu[j])**2/n));for(let j=0;j<d;j++)sd[j]=Math.sqrt(sd[j])||1;
+  const Z=X.map(r=>r.map((x,j)=>(x-mu[j])/sd[j]));let w=Array(d).fill(0),b=0;
+  for(let it=0;it<iters;it++){const g=Array(d).fill(0);let gb=0;
+    for(let i=0;i<n;i++){const e=sigm(b+Z[i].reduce((s,z,j)=>s+z*w[j],0))-y[i];gb+=e;for(let j=0;j<d;j++)g[j]+=e*Z[i][j]}
+    b-=lr*gb/n;for(let j=0;j<d;j++)w[j]-=lr*(g[j]/n+l2*w[j])}
+  return{w,b,mu,sd,p:f=>sigm(b+f.reduce((s,x,j)=>s+(x-mu[j])/sd[j]*w[j],0))}}
+function trainModel(list){if(list.length<200)return null;const L=[...list].sort((a,b)=>a.t-b.t),cut=Math.floor(L.length*0.8),tr=L.slice(0,cut),te=L.slice(cut);
+  const m1=fitLR(tr.map(x=>x.f),tr.map(x=>x.t1?1:0)),base=tr.filter(x=>x.t1).length/tr.length;
+  let acc=0,accB=0,br=0,brB=0;for(const x of te){const y=x.t1?1:0,p=m1.p(x.f);acc+=(p>=0.5)===!!y;accB+=(base>=0.5)===!!y;br+=(p-y)**2;brB+=(base-y)**2}
+  const n=te.length,m=fitLR(L.map(x=>x.f),L.map(x=>x.t1?1:0));
+  const top=m.w.map((w,j)=>({n:FEAT_NAMES[j],w})).sort((a,b)=>Math.abs(b.w)-Math.abs(a.w)).slice(0,3);
+  // pick-the-best check: how did the newest 20% do when only trades the model rated >= 55% were taken?
+  const sel=te.filter(x=>m1.p(x.f)>=0.55),selWin=sel.length?sel.filter(x=>x.t1).length/sel.length:NaN,allWin=te.filter(x=>x.t1).length/n;
+  return{model:m,n:L.length,test:n,acc:acc/n,accBase:accB/n,brier:br/n,brierBase:brB/n,useful:br<brB*0.985,top,selN:sel.length,selWin,allWin,trained:Date.now()}}
+
 const tests = {};
 function odds(k, a) {
   const sc = Math.min(5, Math.abs(a.score));
   const pick = arr => arr.filter(t => t.dir === a.dir && t.sc === sc);
   let set = pick(tests[k] || []), where = `${ASSETS[k].label} ${TF}`;
   if (set.length < 15) { set = pick(KEYS.flatMap(x => tests[x] || [])); where = `all markets ${TF}`; }
-  const n = set.length, w = set.filter(t => t.win).length;
+  const n = set.length, w = set.filter(t => t.t1).length;
   const p = (w + 1) / (n + 2);                                     // smoothed so tiny samples stay near 50%
   const eR = n ? set.reduce((x, t) => x + t.R, 0) / n : 0, eR2 = n ? set.reduce((x, t) => x + t.R * t.R, 0) / n : 1;
   const med = a => { if (!a.length) return NaN; const q = [...a].sort((x, y) => x - y); return q[Math.floor(q.length / 2)]; };
@@ -326,7 +363,10 @@ for (const k of KEYS) {
   }
 }
 console.log('Sources:', JSON.stringify(srcs));
-for (const k of KEYS) if (data[k][TF]) { tests[k] = backtest(data[k][TF]); }
+for (const k of KEYS) if (data[k][TF]) { tests[k] = replay(data[k][TF]); }
+const MODEL = trainModel(KEYS.flatMap(k => tests[k] || []));
+if (MODEL) console.log(`Model: ${MODEL.n} past signals, newest ${MODEL.test} test: right ${(MODEL.acc * 100).toFixed(0)}% vs ${(MODEL.accBase * 100).toFixed(0)}% guessing, Brier ${MODEL.brier.toFixed(3)} vs ${MODEL.brierBase.toFixed(3)}${MODEL.useful ? ' (used)' : ' (not better than history, not used)'}`);
+const modelP = (k, dir) => { if (!MODEL || !data[k][TF]) return null; const f = featNow(data[k][TF], dir); return f ? MODEL.model.p(f) : null; };
 if (!state.walletHello) { msgs.push(`💼 $${WALLET_START} practice wallet started (paper money)\nEach new trade now shows its success chance from past signals. Size and leverage follow that chance: half-Kelly risk, at most ${MAX_RISK}% of the wallet lost per trade, up to ${MAX_LEV}x, liquidation kept beyond twice the stop. Setups that lost money in the past are skipped by the wallet.`); state.walletHello = true; }
 console.log('Past signals tested:', KEYS.map(k => `${k}=${(tests[k] || []).length}`).join(' '));
 const lastPx = k => { const b = data[k]['15m'] || data[k][TF]; return b ? b.at(-1).c : NaN; };
@@ -365,7 +405,7 @@ for (const k of KEYS) {
     const hitSL = t.side > 0 ? b.l <= t.sl : b.h >= t.sl;
     const hitTP1 = t.side > 0 ? b.h >= t.tp1 : b.l <= t.tp1;
     const hitTP2 = t.side > 0 ? b.h >= t.tp2 : b.l <= t.tp2;
-    if (hitSL) { close(k, t.tp1Hit ? 'Stop at entry after TP1' : 'Stop-loss hit', t.sl); closed = true; break; }   // assume the stop came first if both touched
+    if (hitSL) { close(k, t.tp1Hit ? 'Stop at entry after TP1' : t.be ? 'Stop at entry (moved early, no loss)' : 'Stop-loss hit', t.sl); closed = true; break; }   // assume the stop came first if both touched
     if (!t.tp1Hit && hitTP1) { t.tp1Hit = true; t.sl = t.entry; msgs.push(`🎯 ${ASSETS[k].label} TP1 hit at ${fp(t.tp1, k)}. Half taken, stop moved to entry ${fp(t.entry, k)}.`); if (t.bn) { const tt = t; bnLater.push([msgs.length - 1, () => bnStopToEntry(k, tt)]); } }
     if (hitTP2) { close(k, 'TP2 hit', t.tp2); closed = true; break; }
   }
@@ -384,6 +424,72 @@ function close(k, reason, exit) {
 }
 for (const [i, job] of bnLater.splice(0)) { const txt = await job(); if (txt) msgs[i] += '\n' + txt; }
 
+// 1b) watch open trades: move stop to entry, market turning, sudden moves, news, big economic events
+const NEWSQ = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana crypto', LINK: 'chainlink crypto', ADA: 'cardano crypto', XAU: 'gold price', BZ: 'oil price brent' };
+// words that usually push the price UP (+) or DOWN (-) for each kind of market
+const WORDS = {
+  crypto: { up: ['surge', 'surges', 'soar', 'rally', 'rallies', 'jumps', 'record high', 'all-time high', 'approval', 'approved', 'approves', 'inflows', 'bullish', 'adoption', 'rate cut', 'breakout', 'buys'],
+            down: ['hack', 'hacked', 'exploit', 'ban', 'bans', 'crash', 'crashes', 'plunge', 'plunges', 'tumble', 'slump', 'sell-off', 'selloff', 'lawsuit', 'sues', 'delist', 'outage', 'liquidation', 'liquidations', 'outflows', 'bearish', 'dump', 'rate hike', 'fraud', 'collapse'] },
+  XAU: { up: ['safe haven', 'safe-haven', 'rate cut', 'tensions', 'war', 'record high', 'surge', 'rally', 'jumps', 'weaker dollar', 'dollar falls', 'central bank buying'],
+         down: ['rate hike', 'strong dollar', 'dollar rises', 'dollar jumps', 'plunge', 'tumble', 'slump', 'sell-off', 'yields rise', 'ceasefire', 'falls', 'drops'] },
+  BZ: { up: ['opec cut', 'output cut', 'supply disruption', 'attack', 'sanctions', 'tensions', 'war', 'inventory draw', 'surge', 'rally', 'jumps', 'outage'],
+        down: ['opec increase', 'output hike', 'raise output', 'demand weak', 'weak demand', 'ceasefire', 'inventory build', 'stockpile build', 'plunge', 'tumble', 'slump', 'glut', 'falls', 'drops'] },
+};
+const decodeX = t => t.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+async function headlines(k) {
+  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(NEWSQ[k] + ' when:2h')}&hl=en-US&gl=US&ceid=US:en`;
+  const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 12000);
+  try { const r = await fetch(url, { signal: ac.signal, headers: { 'User-Agent': 'Mozilla/5.0 signal-bot' } }); if (!r.ok) return [];
+    const x = await r.text();
+    return [...x.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(m => { const g = n => decodeX((m[1].match(new RegExp(`<${n}[^>]*>([\\s\\S]*?)</${n}>`)) || [])[1] || '');
+      return { title: g('title'), src: g('source'), t: Date.parse(g('pubDate')) || 0 }; }).filter(h => h.title && Date.now() - h.t < 90 * 6e4);
+  } catch (e) { return []; } finally { clearTimeout(to); }
+}
+const newsTone = (k, title) => { const w = WORDS[ASSETS[k].kind === 'spot' ? 'crypto' : k], s = ' ' + title.toLowerCase() + ' ';
+  const has = l => l.filter(x => new RegExp(`[^a-z]${x.replace(/[-]/g, '\\-')}[^a-z]`).test(s)).length; return has(w.up) - has(w.down); };
+async function econEvents() {
+  try { const j = await getJSON('https://nfs.faireconomy.media/ff_calendar_thisweek.json', {}, 12000);
+    return j.filter(e => e.impact === 'High' && e.country === 'USD').map(e => ({ title: e.title, t: Date.parse(e.date) })).filter(e => Number.isFinite(e.t));
+  } catch (e) { console.log('Economic calendar error:', e.message); return []; }
+}
+state.seen ??= {}; for (const h in state.seen) if (Date.now() - state.seen[h] > 2 * 864e5) delete state.seen[h];
+const openKeys = KEYS.filter(k => state.opens[k]);
+const progR = (k, t, px) => { const r0 = t.r0 || Math.abs(t.tp1 - t.entry) || 1; return t.side * (px - t.entry) / r0; };
+const sideTxt = (k, t) => `${ASSETS[k].label} ${t.side > 0 ? 'long' : 'short'}`;
+for (const k of openKeys) {
+  const t = state.opens[k], px = lastPx(k); if (!Number.isFinite(px)) continue;
+  t.al ??= {}; const now = Date.now(), pr = progR(k, t, px), pr1 = (pr >= 0 ? '+' : '') + pr.toFixed(1) + 'R';
+  const a15 = data[k]['15m'] ? analyze(data[k]['15m']) : null, a1 = data[k]['1h'] ? analyze(data[k]['1h']) : null;
+  // move stop to entry: well on the way to TP1, or in profit while short-term momentum fades
+  if (!t.tp1Hit && !t.be && (pr >= 0.7 || (pr >= 0.4 && a15 && a15.dir === -t.side))) {
+    t.be = true; t.sl = t.entry;
+    msgs.push(`🛡 Move stop to entry: ${sideTxt(k, t)} is ${pr1} (price ${fp(px, k)}${pr >= 0.7 ? `, ${Math.round(pr / 1 * 100)}% of the way to TP1` : ', but 15m momentum has turned'}).\nSet the stop to the entry ${fp(t.entry, k)} now, so this trade can no longer lose. (Bot's trade: done.)`);
+    if (t.bn) { const tt = t; bnLater.push([msgs.length - 1, () => bnStopToEntry(k, tt)]); }
+  }
+  // market turning: short-term strongly against and the trade's own timeframe no longer agrees
+  if (a15 && a1 && a15.score * t.side <= -4 && a1.dir !== t.side && now - (t.al.turn || 0) > 4 * 36e5) {
+    t.al.turn = now;
+    msgs.push(`⚠️ Market turning against your ${sideTxt(k, t)}: 15m ${a15.label} (${a15.score > 0 ? '+' : ''}${a15.score}), 1h is now ${a1.label}.\nTrade is ${pr1} at ${fp(px, k)}. Consider closing now${pr > 0 ? ' to keep the profit' : ''}, or move the stop to entry${pr <= 0 ? ' once price comes back' : ''}.`);
+  }
+  // sudden move against the trade on the last finished 15m candle
+  const b15 = data[k]['15m']; if (b15 && b15.length > 20) { const A15 = atr(b15), j = b15.length - 2, c = b15[j], rg = c.h - c.l;
+    if (Number.isFinite(A15[j - 1]) && rg > 3 * A15[j - 1] && t.side * (c.c - c.o) < 0 && now - (t.al.spike || 0) > 36e5) {
+      t.al.spike = now;
+      msgs.push(`⚡ Sudden move against your ${sideTxt(k, t)}: one 15m candle moved ${pct((c.c / c.o - 1) * 100)} (${(rg / A15[j - 1]).toFixed(1)}× a normal candle). Often news-driven.\nTrade is ${pr1} at ${fp(px, k)}. Check the news; consider closing or tightening the stop.`); } }
+  // news headlines against the trade (last 90 minutes)
+  const hs = await headlines(k); let sent = 0;
+  for (const h of hs.sort((x, y) => y.t - x.t)) { const tone = newsTone(k, h.title), key = 'n:' + h.title.slice(0, 120);
+    if (state.seen[key] || tone * t.side >= 0 || sent >= 2) continue; state.seen[key] = now; sent++;
+    msgs.push(`📰 News against your ${sideTxt(k, t)}:\n"${h.title}" (${h.src ? h.src + ', ' : ''}${Math.round((now - h.t) / 6e4)} min ago)\nTrade is ${pr1} at ${fp(px, k)}. Consider closing or moving the stop to entry.`); }
+}
+if (openKeys.length) {
+  const ev = (await econEvents()).filter(e => e.t > Date.now() && e.t - Date.now() <= 35 * 6e4);
+  for (const e of ev) { const key = 'e:' + e.title + e.t; if (state.seen[key]) continue; state.seen[key] = Date.now();
+    const list = openKeys.filter(k => state.opens[k]).map(k => { const t = state.opens[k]; return `${sideTxt(k, t)} (${(p => (p >= 0 ? '+' : '') + p.toFixed(1) + 'R')(progR(k, t, lastPx(k)))})`; });
+    msgs.push(`🗓 High-impact US news in ${Math.round((e.t - Date.now()) / 6e4)} min: ${e.title} (${localStamp(e.t).slice(11)} Sri Lanka time). Prices can jump both ways.\nOpen: ${list.join(', ')}.\nConsider moving stops to entry for trades in profit, or closing small losers before it.`); }
+}
+for (const [i, job] of bnLater.splice(0)) { const txt = await job(); if (txt) msgs[i] += '\n' + txt; }
+
 // 2) open new trades on the bot timeframe
 for (const k of KEYS) {
   if (state.opens[k]) continue; const bars = data[k][TF]; if (!bars) continue;
@@ -393,10 +499,13 @@ for (const k of KEYS) {
   const hi = TFS[TFS.indexOf(TF) + 1]; if (hi && data[k][hi] && analyze(data[k][hi]).dir === -a.dir) continue;
   const pl = plan(a); const as = ASSETS[k];
   state.opens[k] = { ...pl, asset: k, tf: TF, opened: Date.now(), label: a.label, score: a.score, tp1Hit: false, bnTried: true };
-  const o = odds(k, a), ws = walletSize(state.opens[k], o);
+  const o = odds(k, a), mp = modelP(k, a.dir);
+  const oW = MODEL && MODEL.useful && mp != null ? { ...o, p: (o.p + mp) / 2 } : o;   // wallet uses history + model together when the model proved itself
+  const ws = walletSize(state.opens[k], oW);
+  state.opens[k].mp = mp; state.opens[k].r0 = Math.abs(state.opens[k].entry - state.opens[k].sl);
   if (!ws.skip) state.opens[k].w = { lev: ws.lev, notional: ws.notional, margin: ws.margin, risk: ws.risk };
   state.opens[k].prob = o.p;
-  const oddsTxt = `\n📈 Success chance: ${Math.round(o.p * 100)}% reach TP1 before the stop (${o.w} of ${o.n} past ${o.where} signals like this${o.n ? `, average ${o.eR >= 0 ? '+' : ''}${o.eR.toFixed(2)}R per trade` : ''})\nTP2 chance ${Math.round(o.p2 * 100)}%${Number.isFinite(o.t1) ? `\n⏱ TP1 in about ${dur(o.t1 * TFMS[TF])} (around ${localStamp(Date.now() + o.t1 * TFMS[TF]).slice(11)} Sri Lanka time)` : ''}${Number.isFinite(o.t2) ? ` · TP2 in about ${dur(o.t2 * TFMS[TF])}` : ''}`;
+  const oddsTxt = `\n📈 Success chance: ${Math.round(o.p * 100)}% reach TP1 before the stop (${o.w} of ${o.n} past ${o.where} signals like this${o.n ? `, average ${o.eR >= 0 ? '+' : ''}${o.eR.toFixed(2)}R per trade` : ''})\nTP2 chance ${Math.round(o.p2 * 100)}%${mp != null ? `\n🤖 Model chance ${Math.round(mp * 100)}%${MODEL.useful ? '' : ' (model not yet better than history, shown for info)'}` : ''}${Number.isFinite(o.t1) ? `\n⏱ TP1 in about ${dur(o.t1 * TFMS[TF])} (around ${localStamp(Date.now() + o.t1 * TFMS[TF]).slice(11)} Sri Lanka time)` : ''}${Number.isFinite(o.t2) ? ` · TP2 in about ${dur(o.t2 * TFMS[TF])}` : ''}`;
   const walTxt = ws.skip ? `\n💼 $${WALLET_START} wallet: skipped (${ws.skip}).` : `\n💼 $${WALLET_START} wallet: ${ws.lev}x, margin ${usd(ws.margin)}, size ${usd(ws.notional)}, loses ${usd(ws.risk)} (${ws.riskPct.toFixed(1)}%) if stopped\n${walletLine()}`;
   const bnTxt = await bnOpen(k, state.opens[k]); Object.assign(pl, { entry: state.opens[k].entry, sl: state.opens[k].sl, tp1: state.opens[k].tp1, tp2: state.opens[k].tp2 });
   const tok = as.tok ? as.tok[pl.side > 0 ? 0 : 1] : null, m = x => (x / pl.entry - 1) * 100;
@@ -429,7 +538,7 @@ if (ln.getUTCHours() === SUMMARY_HOUR && state.lastSummary !== today) {
   const day = state.hist.filter(h => h.closed > Date.now() - 864e5), tot = day.reduce((s, h) => s + h.pnl, 0);
   const open = KEYS.filter(k => state.opens[k]).map(k => { const t = state.opens[k], p = data[k]['1h'] ? data[k]['1h'].at(-1).c : t.entry; return `${ASSETS[k].label} ${t.side > 0 ? 'long' : 'short'} from ${fp(t.entry, k)}: ${pct(tradePnl(t, p))}`; });
   const all = state.hist, w = all.filter(h => h.pnl > 0).length;
-  msgs.push(`📊 Daily summary ${today}\n\n${lines.join('\n\n')}\n\n${best ? `Best setup: ${ASSETS[best.k].label} ${best.tf} ${best.a.label} (${best.a.score > 0 ? '+' : ''}${best.a.score})` : 'No clear setup'}\nOpen trades: ${open.length ? open.join('; ') : 'none'}\nLast 24h: ${day.length} closed, ${pct(tot)}\nAll time: ${all.length} trades, win rate ${all.length ? Math.round(w / all.length * 100) : 0}%\n💼 ${walletLine()}, peak ${usd(state.wallet.peak)}`);
+  msgs.push(`📊 Daily summary ${today}\n\n${lines.join('\n\n')}\n\n${best ? `Best setup: ${ASSETS[best.k].label} ${best.tf} ${best.a.label} (${best.a.score > 0 ? '+' : ''}${best.a.score})` : 'No clear setup'}\nOpen trades: ${open.length ? open.join('; ') : 'none'}\nLast 24h: ${day.length} closed, ${pct(tot)}\nAll time: ${all.length} trades, win rate ${all.length ? Math.round(w / all.length * 100) : 0}%\n💼 ${walletLine()}, peak ${usd(state.wallet.peak)}${MODEL ? `\n🤖 Model: trained on ${MODEL.n} past signals. On the newest ${MODEL.test} it was right ${Math.round(MODEL.acc * 100)}% (guessing ${Math.round(MODEL.accBase * 100)}%)${MODEL.selN >= 20 ? `; trades it rated 55%+ won ${Math.round(MODEL.selWin * 100)}% vs ${Math.round(MODEL.allWin * 100)}% for all` : ''}. Watches most: ${MODEL.top.map(x => x.n).join(', ')}.` : ''}`);
   state.lastSummary = today;
 }
 
