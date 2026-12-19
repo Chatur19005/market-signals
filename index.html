@@ -471,27 +471,61 @@ function plan(a,p=a.p){const k=a.atr;
 // Replays the scoring rules on every past candle (all indicators are causal, so one pass is exact):
 // a Buy/Sell signal opens a test trade with the same stop/targets; TP1 hit counts as a success.
 const BT={};
-function backtest(bars){
-  const c=bars.map(b=>b.c),v=bars.map(b=>b.v),e20=ema(c,20),e50=ema(c,50),e200=ema(c,200),e12=ema(c,12),e26=ema(c,26);
-  const macd=c.map((_,i)=>e12[i]-e26[i]),sig=ema(macd,9),hist=macd.map((m,i)=>m-sig[i]),R=rsi(c),At=atr(bars),B=bb(c),out=[],MAXB=48;
-  for(let i=210;i<bars.length-1;i++){
-    const p=c[i];if(!isFinite(At[i])||!isFinite(B.lo[i]))continue;
-    let sc=(isFinite(e200[i])?p>e200[i]:p>e50[i])?1:-1;sc+=e20[i]>e50[i]?1:-1;
-    const r=R[i];sc+=r<30?2:r>70?-2:r>=50?1:-1;
-    let mv=hist[i]>0?1:-1;for(let j=i-2;j<=i;j++){if(hist[j-1]<=0&&hist[j]>0)mv=2;if(hist[j-1]>=0&&hist[j]<0)mv=-2}sc+=mv;
-    sc+=p<B.lo[i]?1:p>B.up[i]?-1:0;
-    const va=sma(v,20,i-1);if(va>0&&v[i]/va>1.5)sc+=bars[i].c>=bars[i].o?1:-1;
-    const dir=sc>=2?1:sc<=-2?-1:0;if(!dir)continue;
-    const k=At[i],sl0=p-dir*1.5*k,tp1=p+dir*1.5*k,tp2=p+dir*3*k;let sl=sl0,t1=0,t2=0,res=null;
+/* ===== shared: fast replay of past signals + trained model (same code in app and bot) ===== */
+function bbA(c,n=20,m=2){const up=Array(c.length).fill(NaN),lo=up.slice(),mid=up.slice();let s=0,q=0;
+  for(let i=0;i<c.length;i++){s+=c[i];q+=c[i]*c[i];if(i>=n){s-=c[i-n];q-=c[i-n]*c[i-n]}
+    if(i>=n-1){const mu=s/n,sd=Math.sqrt(Math.max(0,q/n-mu*mu));mid[i]=mu;up[i]=mu+m*sd;lo[i]=mu-m*sd}}return{up,lo,mid}}
+function adxA(b,n=14){const L=b.length,o=Array(L).fill(NaN);let tr=0,pd=0,md=0,ad=0,cnt=0;
+  for(let i=1;i<L;i++){const up=b[i].h-b[i-1].h,dn=b[i-1].l-b[i].l,P=up>dn&&up>0?up:0,M=dn>up&&dn>0?dn:0,T=Math.max(b[i].h-b[i].l,Math.abs(b[i].h-b[i-1].c),Math.abs(b[i].l-b[i-1].c));
+    if(i<=n){tr+=T;pd+=P;md+=M;continue}tr=tr-tr/n+T;pd=pd-pd/n+P;md=md-md/n+M;
+    const pdi=tr?100*pd/tr:0,mdi=tr?100*md/tr:0,dx=pdi+mdi?100*Math.abs(pdi-mdi)/(pdi+mdi):0;
+    if(cnt<n){ad+=dx;cnt++;if(cnt===n){ad/=n;o[i]=ad}}else{ad=(ad*(n-1)+dx)/n;o[i]=ad}}return o}
+const clip3=x=>Math.max(-3,Math.min(3,isFinite(x)?x:0));
+// Indicator arrays once; score and features at any index are then exact (all indicators look only backwards).
+function indic(bars){const c=bars.map(b=>b.c),v=bars.map(b=>b.v),e12=ema(c,12),e26=ema(c,26),macd=c.map((_,i)=>e12[i]-e26[i]),sig=ema(macd,9);
+  return{c,v,e20:ema(c,20),e50:ema(c,50),e200:ema(c,200),hist:macd.map((m,i)=>m-sig[i]),R:rsi(c),At:atr(bars),B:bbA(c),X:adxA(bars)}}
+function scoreAt(I,bars,i){const{c,v,e20,e50,e200,hist,R,At,B}=I,p=c[i];if(!isFinite(At[i])||!isFinite(B.lo[i]))return null;
+  let sc=(isFinite(e200[i])?p>e200[i]:p>e50[i])?1:-1;sc+=e20[i]>e50[i]?1:-1;const r=R[i];sc+=r<30?2:r>70?-2:r>=50?1:-1;
+  let mv=hist[i]>0?1:-1;for(let j=i-2;j<=i;j++){if(hist[j-1]<=0&&hist[j]>0)mv=2;if(hist[j-1]>=0&&hist[j]<0)mv=-2}sc+=mv;
+  sc+=p<B.lo[i]?1:p>B.up[i]?-1:0;const va=sma(v,20,i-1),vr=va>0?v[i]/va:1;if(vr>1.5)sc+=bars[i].c>=bars[i].o?1:-1;return{sc,vr}}
+// What the model looks at, all turned to the trade's direction (positive = in favour of the trade).
+const FEAT_NAMES=['Signal strength','RSI','Distance from EMA200','EMA20 vs EMA50','MACD push','Bollinger position','Volume push','Volatility','EMA200 slope','Trend strength (ADX)','24-candle momentum','Distance from 60-candle high/low'];
+function featAt(I,bars,i,dir,sc,vr){const{c,e20,e50,e200,hist,R,At,B,X}=I,p=c[i],a=At[i]||1,w=Math.max(1,(B.up[i]-B.lo[i])/2);
+  let hi=-Infinity,lo=Infinity;for(let j=Math.max(0,i-60);j<i;j++){hi=Math.max(hi,bars[j].h);lo=Math.min(lo,bars[j].l)}
+  const room=dir>0?(hi-p)/a:(p-lo)/a, e2=isFinite(e200[i])?e200[i]:e50[i], e2o=isFinite(e200[i-50])?e200[i-50]:e2;
+  return[Math.abs(sc)/8,dir*(R[i]-50)/25,clip3(dir*(p-e2)/(a*10)),clip3(dir*(e20[i]-e50[i])/(a*2)),clip3(dir*hist[i]/a*3),clip3(dir*(p-B.mid[i])/w),
+    clip3(Math.min(vr,4)/2*dir*(bars[i].c>=bars[i].o?1:-1)),clip3(a/p*100),clip3(dir*(e2-e2o)/(a*5)),clip3((X[i]||20)/25),clip3(dir*(c[i]-c[Math.max(0,i-24)])/(a*5)),clip3(room/5)]}
+// Replay: every past Buy/Sell signal becomes a test trade (stop 1.5 ATR, TP1 1.5 ATR for half, TP2 3 ATR, stop to entry after TP1, 48 candles max).
+function replay(bars,MAXB=48){const I=indic(bars),out=[];
+  for(let i=210;i<bars.length-1;i++){const s=scoreAt(I,bars,i);if(!s)continue;const dir=s.sc>=2?1:s.sc<=-2?-1:0;if(!dir)continue;
+    const p=I.c[i],k=I.At[i],tp1=p+dir*1.5*k,tp2=p+dir*3*k;let sl=p-dir*1.5*k,t1=0,t2=0,res=null;
     for(let j=i+1;j<Math.min(bars.length,i+1+MAXB);j++){const b=bars[j];
       if(dir>0?b.l<=sl:b.h>=sl){res=t1?0.5:-1;break}
       if(!t1&&(dir>0?b.h>=tp1:b.l<=tp1)){t1=j-i;sl=p}
       if(dir>0?b.h>=tp2:b.l<=tp2){t2=j-i;res=1.5;break}}
-    if(res===null){if(i+MAXB>=bars.length)continue;const last=c[i+MAXB],rr=dir*(last-p)/(1.5*k);res=t1?0.5+0.5*rr:rr}
-    out.push({dir,sc:Math.min(5,Math.abs(sc)),R:res,t1,t2});
-  }
-  return out;
-}
+    if(res===null){if(i+MAXB>=bars.length)continue;const rr=dir*(I.c[i+MAXB]-p)/(1.5*k);res=t1?0.5+0.5*rr:rr}
+    out.push({t:bars[i].t,dir,sc:Math.min(5,Math.abs(s.sc)),R:res,t1,t2,f:featAt(I,bars,i,dir,s.sc,s.vr)})}
+  return out}
+function featNow(bars,dir){const I=indic(bars),i=bars.length-1,s=scoreAt(I,bars,i);return s?featAt(I,bars,i,dir,s.sc,s.vr):null}
+// Logistic regression, trained on the oldest 80% of past signals and checked on the newest 20%, then refit on all.
+const sigm=z=>1/(1+Math.exp(-z));
+function fitLR(X,y,iters=400,lr=0.3,l2=0.003){const d=X[0].length,mu=Array(d).fill(0),sd=Array(d).fill(0),n=X.length;
+  X.forEach(r=>r.forEach((x,j)=>mu[j]+=x/n));X.forEach(r=>r.forEach((x,j)=>sd[j]+=(x-mu[j])**2/n));for(let j=0;j<d;j++)sd[j]=Math.sqrt(sd[j])||1;
+  const Z=X.map(r=>r.map((x,j)=>(x-mu[j])/sd[j]));let w=Array(d).fill(0),b=0;
+  for(let it=0;it<iters;it++){const g=Array(d).fill(0);let gb=0;
+    for(let i=0;i<n;i++){const e=sigm(b+Z[i].reduce((s,z,j)=>s+z*w[j],0))-y[i];gb+=e;for(let j=0;j<d;j++)g[j]+=e*Z[i][j]}
+    b-=lr*gb/n;for(let j=0;j<d;j++)w[j]-=lr*(g[j]/n+l2*w[j])}
+  return{w,b,mu,sd,p:f=>sigm(b+f.reduce((s,x,j)=>s+(x-mu[j])/sd[j]*w[j],0))}}
+function trainModel(list){if(list.length<200)return null;const L=[...list].sort((a,b)=>a.t-b.t),cut=Math.floor(L.length*0.8),tr=L.slice(0,cut),te=L.slice(cut);
+  const m1=fitLR(tr.map(x=>x.f),tr.map(x=>x.t1?1:0)),base=tr.filter(x=>x.t1).length/tr.length;
+  let acc=0,accB=0,br=0,brB=0;for(const x of te){const y=x.t1?1:0,p=m1.p(x.f);acc+=(p>=0.5)===!!y;accB+=(base>=0.5)===!!y;br+=(p-y)**2;brB+=(base-y)**2}
+  const n=te.length,m=fitLR(L.map(x=>x.f),L.map(x=>x.t1?1:0));
+  const top=m.w.map((w,j)=>({n:FEAT_NAMES[j],w})).sort((a,b)=>Math.abs(b.w)-Math.abs(a.w)).slice(0,3);
+  // pick-the-best check: how did the newest 20% do when only trades the model rated >= 55% were taken?
+  const sel=te.filter(x=>m1.p(x.f)>=0.55),selWin=sel.length?sel.filter(x=>x.t1).length/sel.length:NaN,allWin=te.filter(x=>x.t1).length/n;
+  return{model:m,n:L.length,test:n,acc:acc/n,accBase:accB/n,brier:br/n,brierBase:brB/n,useful:br<brB*0.985,top,selN:sel.length,selWin,allWin,trained:Date.now()}}
+
+function backtest(bars){return replay(bars)}
 function btFor(k,t){const b=D[k]&&D[k][t];if(!b||b.length<260)return null;const key=b.length+'|'+b[b.length-1].t;
   if(!BT[k+t]||BT[k+t].key!==key)BT[k+t]={key,list:backtest(b)};return BT[k+t].list}
 const med=a=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
@@ -504,6 +538,12 @@ function odds(k,t,a){
   return{p:(w+1)/(n+2),p2:(w2+1)/(n+2),n,w,eR,t1:med(set.filter(x=>x.t1).map(x=>x.t1)),t2:med(set.filter(x=>x.t2).map(x=>x.t2)),where,ms:TFMS[t]};
 }
 const pc=x=>Math.round(x*100)+'%';
+const MODELS={};
+function modelFor(t){const lists=KEYS.map(k=>btFor(k,t)).filter(Boolean);if(!lists.length)return null;
+  const key=KEYS.map(k=>BT[k+t]?BT[k+t].key:'').join(',');if(MODELS[t]&&MODELS[t].key===key)return MODELS[t].m;
+  const m=trainModel(lists.flat());MODELS[t]={key,m};return m}
+function modelP(k,t,dir){const M=modelFor(t),b=D[k]&&D[k][t];if(!M||!b||!dir)return null;const f=featNow(b,dir);return f?M.model.p(f):null}
+const modelNote=M=>M?`Trained on ${M.n} past signals of all markets · on the newest ${M.test} it was right ${pc(M.acc)} (guessing ${pc(M.accBase)})${M.selN>=20?` · trades it rated 55%+ won ${pc(M.selWin)} vs ${pc(M.allWin)} for all`:''} · watches most: ${M.top.map(x=>x.n.toLowerCase()).join(', ')}${M.useful?'':' · not yet better than plain history'}`:'';
 const etaTxt=(o,from)=>o?`TP1 ≈ ${isFinite(o.t1)?dur(o.t1*o.ms):'?'}${isFinite(o.t2)?` · TP2 ≈ ${dur(o.t2*o.ms)}`:''}${from&&isFinite(o.t1)?` (TP1 around ${when(from+o.t1*o.ms)})`:''}`:'';
 
 /* ---------- swings, forecasts ---------- */
@@ -959,7 +999,7 @@ function closeTrade(k,reason,exit){
 }
 function checkExits(k,p){
   const t=AT.opens[k];if(!t)return;const s=t.side;
-  if(s*(p-t.sl)<=0){closeTrade(k,t.tp1Hit?'Stop at entry after TP1':'Stop-loss',t.sl);return}
+  if(s*(p-t.sl)<=0){closeTrade(k,t.tp1Hit?'Stop at entry after TP1':t.be?'Stop at entry (moved early, no loss)':'Stop-loss',t.sl);return}
   if(s*(p-t.tp2)>=0){closeTrade(k,'TP2 hit',t.tp2);return}
   if(!t.tp1Hit&&s*(p-t.tp1)>=0){t.tp1Hit=true;t.sl=t.entry;saveAT();alertMsg(`${ASSETS[k].label}: TP1 hit at ${fp(t.tp1,k)}. Half taken, stop moved to entry ${fp(t.entry,k)}.`,true)}
 }
@@ -976,8 +1016,20 @@ function autoTradeAll(){
     if(AT.conf){const hi=TFS[TFS.indexOf(AT.tf)+1];if(hi&&D[k][hi]&&analyze(D[k][hi],k).dir===-a.dir)continue}
     const pl=plan(a,p);
     const o=odds(k,AT.tf,a);
-    AT.opens[k]={...pl,asset:k,tf:AT.tf,opened:Date.now(),label:a.label,score:a.score,tp1Hit:false,odds:o};saveAT();
-    alertMsg(`New ${ASSETS[k].label} ${pl.side>0?'LONG':'SHORT'} on ${AT.tf}: entry ${fp(p,k)}, SL ${fp(pl.sl,k)}, TP1 ${fp(pl.tp1,k)}, TP2 ${fp(pl.tp2,k)}.${o?` Success chance ${pc(o.p)}, ${etaTxt(o)}.`:''}`,pl.side>0);
+    const mp=modelP(k,AT.tf,a.dir);AT.opens[k]={...pl,asset:k,tf:AT.tf,opened:Date.now(),label:a.label,score:a.score,tp1Hit:false,odds:o,mp,r0:Math.abs(pl.entry-pl.sl)};saveAT();
+    alertMsg(`New ${ASSETS[k].label} ${pl.side>0?'LONG':'SHORT'} on ${AT.tf}: entry ${fp(p,k)}, SL ${fp(pl.sl,k)}, TP1 ${fp(pl.tp1,k)}, TP2 ${fp(pl.tp2,k)}.${o?` Success chance ${pc(o.p)}${mp!=null?`, model ${pc(mp)}`:''}, ${etaTxt(o)}.`:''}`,pl.side>0);
+  }
+}
+// Watches open trades: moves the stop to entry when it is safe to, and warns when the market turns or jumps against the trade.
+function watchTrades(){
+  for(const k of KEYS){const t=AT.opens[k];if(!t)continue;const p=LIVE[k]||(D[k][t.tf]&&D[k][t.tf].at(-1).c);if(!p)continue;
+    const r0=t.r0||Math.abs(t.tp1-t.entry)||1,pr=t.side*(p-t.entry)/r0,now=Date.now(),b15=D[k]['15m'],a15=b15?analyze(b15,k):null,ao=D[k][t.tf]?analyze(D[k][t.tf],k):null;
+    t.warns=t.warns||[];t.al=t.al||{};const add=(m,up)=>{t.warns.push({m,t:now});t.warns=t.warns.slice(-6);saveAT();alertMsg(m,up)};
+    const R=x=>(x>=0?'+':'')+x.toFixed(1)+'R';
+    if(!t.tp1Hit&&!t.be&&(pr>=0.7||(pr>=0.4&&a15&&a15.dir===-t.side))){t.be=true;t.sl=t.entry;add(`🛡 ${ASSETS[k].label}: move stop to entry ${fp(t.entry,k)} (trade ${R(pr)}${pr>=0.7?', most of the way to TP1':', 15m momentum turned'}). Done for this trade: it can no longer lose.`,true)}
+    if(a15&&ao&&a15.score*t.side<=-4&&ao.dir!==t.side&&now-(t.al.turn||0)>4*36e5){t.al.turn=now;add(`⚠️ ${ASSETS[k].label}: market turning against the ${t.side>0?'long':'short'} (15m ${a15.label}, ${t.tf} ${ao.label}). Trade ${R(pr)}. Consider closing${pr>0?' to keep the profit':''} or moving the stop to entry.`,false)}
+    if(b15&&b15.length>20){const A15=atr(b15),j=b15.length-2,c=b15[j],rg=c.h-c.l;
+      if(isFinite(A15[j-1])&&rg>3*A15[j-1]&&t.side*(c.c-c.o)<0&&now-(t.al.spike||0)>36e5&&c.t>t.opened){t.al.spike=now;add(`⚡ ${ASSETS[k].label}: sudden ${pct((c.c/c.o-1)*100)} move against the trade (${(rg/A15[j-1]).toFixed(1)}× a normal 15m candle). Check the news; consider closing or tightening the stop.`,false)}}
   }
 }
 function renderAT(){
@@ -989,7 +1041,8 @@ function renderAT(){
       <div class="pnl ${cls(pn)}">${pct(pn)} <span style="font-size:16px;color:var(--mute)">price · ${pct(pn*5)} at 5x</span></div>
       <div class="kv"><div>Entry<b>${fp(t.entry,k)}</b></div><div>Now<b>${fp(p,k)}</b></div>
       <div>Stop-loss<b class="dn">${fp(t.sl,k)}</b>${dist(t.sl)}</div><div>TP1${t.tp1Hit?' ✓':''}<b class="up">${fp(t.tp1,k)}</b>${dist(t.tp1)}</div><div>TP2<b class="up">${fp(t.tp2,k)}</b>${dist(t.tp2)}</div></div>
-      ${(()=>{const o=t.odds||(D[k][t.tf]?odds(k,t.tf,{dir:t.side,score:t.score}):null);return o?`<div style="margin-top:8px">📈 Success chance <b>${pc(o.p)}</b> to TP1 · <b>${pc(o.p2)}</b> to TP2 <small style="color:var(--mute)">(${o.n} past signals)</small><br>⏱ ${t.tp1Hit?`TP2 ≈ ${isFinite(o.t2)?dur(o.t2*o.ms)+' after entry (around '+when(t.opened+o.t2*o.ms)+')':'?'}`:etaTxt(o,t.opened)}</div>`:''})()}
+      ${(()=>{const o=t.odds||(D[k][t.tf]?odds(k,t.tf,{dir:t.side,score:t.score}):null);return o?`<div style="margin-top:8px">📈 Success chance <b>${pc(o.p)}</b> to TP1 · <b>${pc(o.p2)}</b> to TP2 <small style="color:var(--mute)">(${o.n} past signals)</small>${t.mp!=null?` · 🤖 model <b>${pc(t.mp)}</b>`:''}<br>⏱ ${t.tp1Hit?`TP2 ≈ ${isFinite(o.t2)?dur(o.t2*o.ms)+' after entry (around '+when(t.opened+o.t2*o.ms)+')':'?'}`:etaTxt(o,t.opened)}</div>`:''})()}
+      ${t.warns&&t.warns.length?`<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.4)">${t.warns.slice(-3).map(w=>`<div>${esc(w.m)} <small style="color:var(--mute)">${when(w.t)}</small></div>`).join('')}</div>`:''}
       <div style="margin-top:10px"><button data-close="${k}">Close this trade now</button></div></div>`}).join('');
   const H=AT.hist,w=H.filter(h=>h.pnl>0).length,tot=H.reduce((s,h)=>s+h.pnl,0);
   const per=KEYS.map(k=>{const hk=H.filter(h=>h.asset===k);return hk.length?`${ASSETS[k].label} ${pct(hk.reduce((s,h)=>s+h.pnl,0))} (${hk.length})`:null}).filter(Boolean).join(' · ');
@@ -1104,7 +1157,7 @@ function render(){
   const pos=a.V.filter(v=>v.vote>0).map(v=>v.reading.toLowerCase()),neg=a.V.filter(v=>v.vote<0).map(v=>v.reading.toLowerCase());
   $('why').textContent=(pos.length?'For: '+pos.join(', ')+'. ':'')+(neg.length?'Against: '+neg.join(', ')+'.':'');
   $('ind').tBodies[0].innerHTML=a.V.map(v=>`<tr><td>${v.name}</td><td class="num">${v.value}</td><td>${v.reading}</td><td class="${cls(v.vote)}"><b>${v.vote>0?'+':''}${v.vote}</b></td></tr>`).join('');
-  const pl=plan(a,p),o=odds(A,tf,a);
+  const pl=plan(a,p),o=odds(A,tf,a),mp=pl?modelP(A,tf,a.dir):null;
   if(pl){
     const m=x=>(x/pl.entry-1)*100,rr=Math.abs(pl.tp2-pl.entry)/Math.abs(pl.entry-pl.sl),tok=as.tok?as.tok[pl.side>0?0:1]:null,f=x=>Math.abs(m(x))*5,tk=x=>tok?` · about ${x} on ${tok}`:'';
     $('plantitle').textContent=`Trade plan · ${as.label}: `+(pl.side>0?'Long (buy)':'Short (sell)');
@@ -1115,13 +1168,14 @@ function render(){
       box('Risk : reward','1 : '+rr.toFixed(1),'To TP2')+box('Support / resistance',fp(a.sup)+' / '+fp(a.res),'Last 60 candles')+
       (o?box('Success chance',pc(o.p),`Reach TP1 before the stop · ${o.w} of ${o.n} past ${o.where} signals like this`,o.p>=0.55?'up':o.p<0.45?'dn':'')+
         box('TP2 chance',pc(o.p2),`Average ${o.eR>=0?'+':''}${o.eR.toFixed(2)}R per past trade`,o.eR>0?'up':'dn')+
-        box('Approx. time',isFinite(o.t1)?dur(o.t1*o.ms):'—',`To TP1, median of past wins${isFinite(o.t2)?` · TP2 ≈ ${dur(o.t2*o.ms)}`:''}`):box('Success chance','—','Not enough history yet'));
+        box('Approx. time',isFinite(o.t1)?dur(o.t1*o.ms):'—',`To TP1, median of past wins${isFinite(o.t2)?` · TP2 ≈ ${dur(o.t2*o.ms)}`:''}`):box('Success chance','—','Not enough history yet'))+
+      (mp!=null?box('🤖 Model chance',pc(mp),modelNote(modelFor(tf)),mp>=0.55?'up':mp<0.45?'dn':''):'');
   }else{
     $('plantitle').textContent=`Trade plan · ${as.label}: no trade, wait`;
     $('plannote').textContent='The indicators disagree, so there is no clear edge. Wait for a break of one of these levels with strong volume, or check the scanner for another market.';
     $('plan').innerHTML=box('Buy if it breaks above',fp(a.res),'Resistance, last 60 candles','up')+box('Sell / avoid if it breaks below',fp(a.sup),'Support, last 60 candles','dn')+box('Typical move (ATR)',fp(a.atr),'Per candle on '+tf);
   }
-  sizeCalc(a,pl);renderShort(a);renderScan();autoTradeAll();renderAT();
+  sizeCalc(a,pl);renderShort(a);renderScan();autoTradeAll();watchTrades();renderAT();
   if(scInit())scUpdate(a,MC.fc);else{$('fallbackwrap').hidden=false;$('scwrap').hidden=true;draw()}
 }
 function renderShort(a){
