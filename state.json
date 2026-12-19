@@ -196,17 +196,17 @@
   "LINK": 1797701301771
  },
  "lastCheck": {
-  "BTC": 1797707636273,
-  "XAU": 1797707636273,
-  "BZ": 1797707636273,
-  "ETH": 1797707636273,
-  "SOL": 1797707636273,
-  "LINK": 1797707636273,
-  "ADA": 1797707636273,
-  "BTC@15m": 1797707636273
+  "BTC": 1797708504039,
+  "XAU": 1797708504039,
+  "BZ": 1797708504039,
+  "ETH": 1797708504039,
+  "SOL": 1797708504039,
+  "LINK": 1797708504039,
+  "ADA": 1797708504039,
+  "BTC@15m": 1797708504039
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-20 00:43 (local)",
+ "updated": "2026-12-20 00:58 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -232,7 +232,9 @@
   "n:Six Lawsuit-Linked Bitcoin Wallets Move 6,378 BTC Worth Over $300M - www.tokenpost.com": 1797691933283,
   "n:Six Bitcoin wallets tied to a New York lawsuit ... - Pluang": 1797692834771,
   "n:Peter Schiff Warns of $25K Bitcoin Crash by Year-End - ZyCrypto": 1797693733266,
-  "n:Aave Eyes $53M ETH Rescue for Kelp Exploit - Briefs Finance": 1797698602041
+  "n:Aave Eyes $53M ETH Rescue for Kelp Exploit - Briefs Finance": 1797698602041,
+  "n:McGlone Doubles Down on $10K Bitcoin Crash Call for 2027 - Bitcoin News": 1797708502958,
+  "n:Michael Saylor's Net Worth Plunges to $2.9 Billion as Analyst Urges Strategy to Sell 350K Bitcoin - Benzinga": 1797708502958
  },
  "lane:BTC@15m": true,
  "tune": {
