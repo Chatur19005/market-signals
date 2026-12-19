@@ -91,21 +91,39 @@
    },
    "prob": 0.65625,
    "al": {}
+  },
+  "ETH": {
+   "side": 1,
+   "entry": 1562.77,
+   "sl": 1536.8480999515768,
+   "tp1": 1588.6919000484231,
+   "tp2": 1614.613800096846,
+   "asset": "ETH",
+   "tf": "1h",
+   "opened": 1797689235582,
+   "label": "Buy",
+   "score": 2,
+   "tp1Hit": false,
+   "bnTried": true,
+   "mp": 0.4318994834088431,
+   "r0": 25.92190004842314,
+   "prob": 0.4
   }
  },
  "hist": [],
  "lastClose": {},
  "lastCheck": {
-  "BTC": 1797688334372,
-  "XAU": 1797688334372,
-  "BZ": 1797688334372,
-  "ETH": 1797688334372,
-  "SOL": 1797688334372,
-  "LINK": 1797688334372,
-  "ADA": 1797688334372
+  "BTC": 1797689235599,
+  "XAU": 1797689235599,
+  "BZ": 1797689235599,
+  "ETH": 1797689235599,
+  "SOL": 1797689235599,
+  "LINK": 1797689235599,
+  "ADA": 1797689235599,
+  "BTC@15m": 1797689235599
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-19 19:22 (local)",
+ "updated": "2026-12-19 19:37 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -127,5 +145,6 @@
   "n:The Depths of Bitcoin's Plunge: VanEck's 12-Month Outlook Is \"Cautiously Optimistic,\" With Quantum-Resistant Draft as th": 1797688332647,
   "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1797688332647,
   "n:Drift Protocol Loses $540,000 in USDC After Legacy Solana Vault Exploit - Hokanews": 1797688333022
- }
+ },
+ "lane:BTC@15m": true
 }
