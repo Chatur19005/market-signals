@@ -1,0 +1,39 @@
+name: WhatsApp signals
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'   # every 15 minutes (GitHub may run it a few minutes late)
+  workflow_dispatch: {}      # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write            # needed to save bot/state.json (open trades and history)
+
+concurrency:
+  group: signals
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run signal bot
+        env:
+          WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
+          CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
+          BOT_TIMEFRAME: '1h'
+          BOT_LONG_ONLY: 'false'
+          SUMMARY_HOUR_LOCAL: '8'
+          TZ_OFFSET_MIN: '330'
+          BEST_MIN_SCORE: '4'
+        run: node bot/signal-bot.mjs
+      - name: Save trade state
+        run: |
+          git config user.name "signal-bot"
+          git config user.email "signal-bot@users.noreply.github.com"
+          git add bot/state.json
+          git diff --cached --quiet || (git commit -m "bot: update state" && git push)
