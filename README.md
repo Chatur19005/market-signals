@@ -83,3 +83,15 @@ Edit `.github/workflows/signals.yml` on GitHub (pencil icon) and change the `env
 - GitHub pauses scheduled workflows in repositories with no activity for 60 days. The bot saves its state regularly, which normally keeps it active. If it ever stops, open Actions and enable it again.
 - Gold and Brent futures do not trade at weekends, so expect no signals for them then.
 - Signals come from indicator rules and can be wrong. Not financial advice: always use the stop-loss.
+
+## Binance Futures demo trading (optional, virtual money)
+
+The bot can copy every trade to a Binance Futures **demo** account (demo-fapi.binance.com, never the real exchange).
+
+1. On binance.com open Demo Trading (Futures), then API Management, and create an API key (trading on, withdrawals off).
+2. In this repo: Settings → Secrets and variables → Actions → add `BINANCE_DEMO_KEY` and `BINANCE_DEMO_SECRET`.
+
+How trades are sized: each trade loses `RISK_PCT` (1%) of the demo balance if its stop is hit. Isolated margin.
+Leverage is capped at 10x for BTC, ETH and gold and 5x for SOL, LINK and ADA, and lowered when the stop is wide so
+liquidation stays at least 3 times further away than the stop. The stop, TP1 (half) and TP2 are placed on Binance
+as conditional orders; after TP1 the stop moves to entry. Markets Binance does not list stay paper only.
