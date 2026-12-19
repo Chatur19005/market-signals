@@ -132,17 +132,17 @@
  "hist": [],
  "lastClose": {},
  "lastCheck": {
-  "BTC": 1797691035806,
-  "XAU": 1797691035806,
-  "BZ": 1797691035806,
-  "ETH": 1797691035806,
-  "SOL": 1797691035806,
-  "LINK": 1797691035806,
-  "ADA": 1797691035806,
-  "BTC@15m": 1797691035806
+  "BTC": 1797691935437,
+  "XAU": 1797691935437,
+  "BZ": 1797691935437,
+  "ETH": 1797691935437,
+  "SOL": 1797691935437,
+  "LINK": 1797691935437,
+  "ADA": 1797691935437,
+  "BTC@15m": 1797691935437
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-19 20:07 (local)",
+ "updated": "2026-12-19 20:22 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -164,7 +164,75 @@
   "n:The Depths of Bitcoin's Plunge: VanEck's 12-Month Outlook Is \"Cautiously Optimistic,\" With Quantum-Resistant Draft as th": 1797688332647,
   "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1797688332647,
   "n:Drift Protocol Loses $540,000 in USDC After Legacy Solana Vault Exploit - Hokanews": 1797688333022,
-  "n:Will Bitcoin Crash In 2027? - BusinessToday Malaysia": 1797691033763
+  "n:Will Bitcoin Crash In 2027? - BusinessToday Malaysia": 1797691033763,
+  "n:Six Lawsuit-Linked Bitcoin Wallets Move 6,378 BTC Worth Over $300M - www.tokenpost.com": 1797691933283
  },
- "lane:BTC@15m": true
+ "lane:BTC@15m": true,
+ "tune": {
+  "BTC": {
+   "sl": 1.5,
+   "tp": 1.5,
+   "date": "2026-12-19",
+   "va": 0.30232171634623467,
+   "vaDef": 0.30232171634623467,
+   "n": 176
+  },
+  "ETH": {
+   "sl": 1.5,
+   "tp": 1.5,
+   "date": "2026-12-19",
+   "va": -0.11189085676753754,
+   "vaDef": -0.11189085676753754,
+   "n": 175
+  },
+  "SOL": {
+   "sl": 1.5,
+   "tp": 1.5,
+   "date": "2026-12-19",
+   "va": -0.10806334006496934,
+   "vaDef": -0.10806334006496934,
+   "n": 177
+  },
+  "LINK": {
+   "sl": 1.5,
+   "tp": 1.5,
+   "date": "2026-12-19",
+   "va": 0.2779351244881781,
+   "vaDef": 0.2779351244881781,
+   "n": 161
+  },
+  "ADA": {
+   "sl": 1.5,
+   "tp": 1.5,
+   "date": "2026-12-19",
+   "va": -0.18624204577837128,
+   "vaDef": -0.18624204577837128,
+   "n": 170
+  },
+  "XAU": {
+   "sl": 1.5,
+   "tp": 1.5,
+   "date": "2026-12-19",
+   "va": -0.2131562286127457,
+   "vaDef": -0.2131562286127457,
+   "n": 138
+  },
+  "BZ": {
+   "sl": 1.5,
+   "tp": 1.5,
+   "date": "2026-12-19",
+   "va": -0.13072627641576576,
+   "vaDef": -0.13072627641576576,
+   "n": 162
+  },
+  "BTC@15m": {
+   "sl": 2,
+   "tp": 3,
+   "date": "2026-12-19",
+   "va": 0.7947390456378749,
+   "vaDef": 0.42387808144991074,
+   "n": 168
+  }
+ },
+ "live": []
 }
