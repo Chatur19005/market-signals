@@ -1,0 +1,15 @@
+{
+  "BINANCE_DEMO_KEY": "paste your Binance DEMO API key here",
+  "BINANCE_DEMO_SECRET": "paste your Binance DEMO secret key here",
+  "TELEGRAM_BOT_TOKEN": "paste your Telegram bot token here (optional)",
+  "TELEGRAM_CHAT_ID": "",
+  "SYMBOLS": ["BTCUSDT"],
+  "TIMEFRAME": "1m",
+  "CONFIRM_TIMEFRAME": "15m",
+  "RISK_PCT": 0.5,
+  "MAX_LEVERAGE": 10,
+  "MAX_FEE_SHARE": 0.5,
+  "MIN_CHANCE": 0.5,
+  "DAILY_LOSS_LIMIT_PCT": 10,
+  "SKIP_STRONG": true
+}
