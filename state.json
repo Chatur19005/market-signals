@@ -64,20 +64,50 @@
    "label": "Strong buy",
    "score": 4,
    "tp1Hit": false
+  },
+  "LINK": {
+   "side": 1,
+   "entry": 7.973,
+   "sl": 7.852618513890633,
+   "tp1": 8.093381486109367,
+   "tp2": 8.213762972218733,
+   "asset": "LINK",
+   "tf": "1h",
+   "opened": 1797682034538,
+   "label": "Buy",
+   "score": 2,
+   "tp1Hit": false,
+   "bnTried": true,
+   "w": {
+    "lev": 10,
+    "notional": 310.5851708683732,
+    "margin": 31.05851708683732,
+    "risk": 5
+   },
+   "prob": 0.65625
   }
  },
  "hist": [],
  "lastClose": {},
  "lastCheck": {
-  "BTC": 1797681132773,
-  "XAU": 1797681132773,
-  "BZ": 1797681132773,
-  "ETH": 1797681132773,
-  "SOL": 1797681132773,
-  "LINK": 1797681132773,
-  "ADA": 1797681132773
+  "BTC": 1797682034555,
+  "XAU": 1797682034555,
+  "BZ": 1797682034555,
+  "ETH": 1797682034555,
+  "SOL": 1797682034555,
+  "LINK": 1797682034555,
+  "ADA": 1797682034555
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-19 17:22 (local)",
- "tgWelcomed": true
+ "updated": "2026-12-19 17:37 (local)",
+ "tgWelcomed": true,
+ "wallet": {
+  "start": 100,
+  "bal": 100,
+  "wins": 0,
+  "losses": 0,
+  "peak": 100,
+  "since": 1797682026210
+ },
+ "walletHello": true
 }
