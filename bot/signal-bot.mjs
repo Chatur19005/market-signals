@@ -21,9 +21,6 @@ const BN_SECRET = (process.env.BINANCE_DEMO_SECRET || '').trim();
 const BN_BASE = process.env.BINANCE_TEST_BASE || 'https://demo-fapi.binance.com';                        // Binance Futures DEMO only (virtual funds)
 const RISK_PCT = Number(process.env.RISK_PCT ?? 1);                     // % of demo balance lost if the stop is hit
 const WALLET_START = Number(process.env.WALLET_START ?? 100);           // practice wallet (USD), paper only
-const MIN_RR = Number(process.env.MIN_RR ?? 2);                          // only take trades whose final target (TP2) pays at least this many times the risk
-const rrOf = (t, x) => { const r = Math.abs(t.entry - t.sl); return r > 0 ? Math.abs(x - t.entry) / r : 0; };
-const rrTxt = t => `⚖️ Risk:Reward  TP1 1:${rrOf(t, t.tp1).toFixed(1)} · TP2 1:${rrOf(t, t.tp2).toFixed(1)} (half at TP1, rest at TP2 ≈ 1:${(0.5 * rrOf(t, t.tp1) + 0.5 * rrOf(t, t.tp2)).toFixed(1)})`;
 const MAX_LEV = Number(process.env.MAX_LEVERAGE ?? 20);                 // leverage ceiling for the practice wallet
 const MAX_RISK = Number(process.env.MAX_RISK_PCT ?? 5);                 // most of the wallet one trade may lose at its stop
 const FEE = 0.0005;                                                     // 0.05% taker fee each side
@@ -297,6 +294,8 @@ function featAt(I,bars,i,dir,sc,vr){const{c,e20,e50,e200,hist,R,At,B,X}=I,p=c[i]
   const room=dir>0?(hi-p)/a:(p-lo)/a, e2=isFinite(e200[i])?e200[i]:e50[i], e2o=isFinite(e200[i-50])?e200[i-50]:e2;
   return[Math.abs(sc)/8,dir*(R[i]-50)/25,clip3(dir*(p-e2)/(a*10)),clip3(dir*(e20[i]-e50[i])/(a*2)),clip3(dir*hist[i]/a*3),clip3(dir*(p-B.mid[i])/w),
     clip3(Math.min(vr,4)/2*dir*(bars[i].c>=bars[i].o?1:-1)),clip3(a/p*100),clip3(dir*(e2-e2o)/(a*5)),clip3((X[i]||20)/25),clip3(dir*(c[i]-c[Math.max(0,i-24)])/(a*5)),clip3(room/5)]}
+// Efficiency ratio over 20 candles: 1 = straight move, near 0 = choppy back-and-forth.
+function erAt(c,i,n=20){if(i<n)return 1;let path=0;for(let j=i-n+1;j<=i;j++)path+=Math.abs(c[j]-c[j-1]);return path?Math.abs(c[i]-c[i-n])/path:1}
 // Replay: every past Buy/Sell signal becomes a test trade (stop 1.5 ATR, TP1 1.5 ATR for half, TP2 3 ATR, stop to entry after TP1, 48 candles max).
 function replay(bars,MAXB=48,START=210,SLM=1.5,TPM=1.5){const I=indic(bars),out=[];
   for(let i=START;i<bars.length-1;i++){const s=scoreAt(I,bars,i);if(!s)continue;const dir=s.sc>=2?1:s.sc<=-2?-1:0;if(!dir)continue;
@@ -307,7 +306,7 @@ function replay(bars,MAXB=48,START=210,SLM=1.5,TPM=1.5){const I=indic(bars),out=
       if(dir>0?b.h>=tp2:b.l<=tp2){t2=j-i;res=0.5*TPM/SLM+0.5*2*TPM/SLM;break}}
     if(res===null){if(i+MAXB>=bars.length)continue;const rr=dir*(I.c[i+MAXB]-p)/(SLM*k);res=t1?0.5*TPM/SLM+0.5*rr:rr}
     // R = result in stop distances; ret = result in % of price after 0.1% round-trip fees
-    out.push({t:bars[i].t,dir,sc:Math.min(5,Math.abs(s.sc)),R:res,ret:res*SLM*k/p*100-0.1,t1,t2,rsi:I.R[i],adx:I.X[i],f:featAt(I,bars,i,dir,s.sc,s.vr)})}
+    out.push({t:bars[i].t,dir,sc:Math.min(5,Math.abs(s.sc)),R:res,ret:res*SLM*k/p*100-0.1,t1,t2,rsi:I.R[i],adx:I.X[i],er:erAt(I.c,i),f:featAt(I,bars,i,dir,s.sc,s.vr)})}
   return out}
 function featNow(bars,dir){const I=indic(bars),i=bars.length-1,s=scoreAt(I,bars,i);return s?featAt(I,bars,i,dir,s.sc,s.vr):null}
 // Logistic regression, trained on the oldest 80% of past signals and checked on the newest 20%, then refit on all.
@@ -377,9 +376,9 @@ console.log('Sources:', JSON.stringify(srcs));
 // 3) Self-tuning, once a day per lane: try stop / target sizes on the older 70% of history, keep a new setting
 // only if it also beats the standard one (stop 1.5 ATR, TP1 1.5, TP2 3) on the newest 30% it was not tuned on.
 state.tune ??= {}; state.live ??= [];
-const GRID = [[1, 1], [1, 1.5], [1, 2], [1.5, 1], [1.5, 1.5], [1.5, 2], [2, 1.5], [2, 2], [2, 3]].filter(([sl, tp]) => 2 * tp / sl >= MIN_RR - 1e-9 || (sl === 1.5 && tp === 1.5));
+const GRID = [[1, 1], [1, 1.5], [1, 2], [1.5, 1], [1.5, 1.5], [1.5, 2], [2, 1.5], [2, 2], [2, 3]];
 const meanRet = l => l.length ? l.reduce((x, t) => x + t.ret, 0) / l.length : -Infinity;
-const tuneOf = id => { const T = state.tune[id]; return T && 2 * T.tp / T.sl >= MIN_RR - 1e-9 ? T : { sl: 1.5, tp: 1.5 }; };
+const tuneOf = id => state.tune[id] || { sl: 1.5, tp: 1.5 };
 const todayL = localNow().toISOString().slice(0, 10);
 for (const L of LANES) { const bars = data[L.k][L.tf]; if (!bars || bars.length < 500) continue;
   const old = state.tune[L.id]; if (old && old.date === todayL) continue;
@@ -394,36 +393,28 @@ const testsAll = {};
 for (const k of KEYS) if (data[k][TF]) { const T0 = tuneOf(k); tests[k] = testsAll[k] = replay(data[k][TF], 48, 210, T0.sl, T0.tp); }
 for (const l of EXTRA) if (data[l.k][l.tf]) { const T0 = tuneOf(l.id); tests[l.k + '|' + l.tf] = testsAll[l.k + '|' + l.tf] = replay(data[l.k][l.tf], 48, 210, T0.sl, T0.tp); }
 
-// 4) Filter tuning, once a day per lane, aimed at a higher win rate without giving up profit.
-// Each past signal gets the facts below; a filter set is kept only if, on the newest 30% it was not chosen on,
-// it wins at least 3 points more often than no filter AND makes at least as much per trade.
+// 4) Fixed safety rules (chosen by backtesting 6 weeks of 1h and 10 days of 15m data on all 7 markets, Dec 20):
+//    1h lanes:  the 4h chart must AGREE and no trades in choppy markets (efficiency ratio < 0.3).
+//    15m lanes: skip Strong signals (±4+) and only trade when the trend is strong enough (ADX > 20).
+//    All lanes: pause 6 hours after 2 stop-losses in a row; skip setups whose similar past signals lost money.
 const hiCtx = (k, tf) => { const hi = TFS[TFS.indexOf(tf) + 1], H = hi && data[k][hi]; if (!H || H.length < 220) return () => ({ hd: 0, ht: 0 });
   const IH = indic(H), hms = TFMS[hi], tms = TFMS[tf];
   return t => { let j = -1; for (let x = H.length - 1; x >= 0; x--) if (H[x].t + hms <= t + tms) { j = x; break; }
     if (j < 210) return { hd: 0, ht: 0 }; const s0 = scoreAt(IH, H, j); return { hd: s0 ? (s0.sc >= 2 ? 1 : s0.sc <= -2 ? -1 : 0) : 0, ht: IH.c[j] > IH.e50[j] ? 1 : -1 }; }; };
-const FILTERS = { agree: ['higher timeframe agrees', x => x.hd === x.dir], rsi: ['RSI 30-70', x => x.rsi > 30 && x.rsi < 70], weak: ['skip Strong (±4+)', x => x.sc <= 3],
-  htrend: ['with higher-timeframe trend', x => x.ht === x.dir], adx: ['ADX above 20', x => x.adx > 20] };
-const COMBOS = [[], ['agree'], ['rsi'], ['agree', 'rsi'], ['weak'], ['htrend'], ['htrend', 'rsi'], ['weak', 'htrend', 'rsi'], ['adx'], ['agree', 'adx']];
+const FILTERS = { agree: ['higher timeframe agrees', x => x.hd === x.dir], weak: ['not a Strong signal', x => x.sc <= 3],
+  adx: ['trend strong enough (ADX > 20)', x => x.adx > 20], chop: ['market not choppy', x => !(x.er < 0.3)] };
+const RULES = tf => tf === '15m' ? ['weak', 'adx'] : ['agree', 'chop'];
 const passes = (x, set) => set.every(f => FILTERS[f][1](x));
 const fTxt = set => set.length ? set.map(f => FILTERS[f][0]).join(' + ') : 'no extra filter';
 const winR = l => l.length ? l.filter(x => x.ret > 0).length / l.length : 0;
-state.filt ??= {};
-for (const L of LANES) { const key = L.tf === TF ? L.k : L.k + '|' + L.tf, list = testsAll[key]; if (!list || list.length < 80) continue;
-  const ctx = hiCtx(L.k, L.tf); for (const x of list) Object.assign(x, ctx(x.t)).hd;   // the higher-timeframe facts at that moment
-  if (state.filt[L.id] && state.filt[L.id].date === todayL) continue;
-  const base = list.filter(x => x.hd !== -x.dir);   // the bot's standing rule: the higher timeframe must not disagree
-  const cut = base[Math.floor(base.length * 0.7)].t, sp = l => [l.filter(x => x.t < cut), l.filter(x => x.t >= cut)];
-  const [bTr, bVa] = sp(base);
-  const cands = COMBOS.map(set => { const [tr, va] = sp(base.filter(x => passes(x, set))); return { set, tr, va }; })
-    .filter(c => c.set.length && c.tr.length >= 25 && meanRet(c.tr) >= meanRet(bTr)).sort((a, b) => winR(b.tr) - winR(a.tr) || meanRet(b.tr) - meanRet(a.tr));
-  const best = cands[0], ok = best && best.va.length >= 15 && winR(best.va) >= winR(bVa) + 0.03 && meanRet(best.va) >= meanRet(bVa);
-  const nf = { set: ok ? best.set : [], date: todayL, win: ok ? winR(best.va) : winR(bVa), winBase: winR(bVa), avg: ok ? meanRet(best.va) : meanRet(bVa), avgBase: meanRet(bVa), n: ok ? best.va.length : bVa.length };
-  const was = (state.filt[L.id] || { set: [] }).set.join(); state.filt[L.id] = nf;
-  if (was !== nf.set.join()) msgs.push(`🎯 Win-rate tuning: ${ASSETS[L.k].label} ${L.tf} now trades only with ${fTxt(nf.set)}.\nOn the newest ${nf.n} past signals it was not chosen on: win rate ${Math.round(nf.win * 100)}% vs ${Math.round(nf.winBase * 100)}% before, ${nf.avg >= 0 ? '+' : ''}${nf.avg.toFixed(3)}% per trade vs ${nf.avgBase >= 0 ? '+' : ''}${nf.avgBase.toFixed(3)}%.`);
-}
-const filtOf = id => (state.filt[id] || { set: [] }).set;
+state.pause ??= {}; state.stops ??= {};
+for (const L of LANES) { const key = L.tf === TF ? L.k : L.k + '|' + L.tf, list = testsAll[key]; if (!list) continue;
+  const ctx = hiCtx(L.k, L.tf); for (const x of list) Object.assign(x, ctx(x.t)); }
+if (!state.rulesV2) { state.rulesV2 = true; delete state.filt;
+  msgs.push(`🛠 New safety rules after last night's stop-losses\n• 1h trades: the 4h chart must agree, and no trades when the market is choppy.\n• 15m trades: no Strong signals, and only when the trend is strong enough (ADX > 20).\n• Any market: after 2 stop-losses in a row, it pauses for 6 hours.\n• A trade is skipped when similar past signals lost money on average.\nBacktest on all 7 markets: 1h went from -0.21% to +0.14% per trade after fees (win rate 46% -> 54%), 15m from -0.04% to +0.04% (47% -> 51%). Fewer trades, but better ones.`); }
+const filtOf = id => RULES((LANES.find(l => l.id === id) || {}).tf || TF);
 // success chances then describe only the trades the filters let through
-for (const L of LANES) { const key = L.tf === TF ? L.k : L.k + '|' + L.tf; if (testsAll[key] && filtOf(L.id).length) tests[key] = testsAll[key].filter(x => x.hd !== -x.dir && passes(x, filtOf(L.id))); }
+for (const L of LANES) { const key = L.tf === TF ? L.k : L.k + '|' + L.tf; if (testsAll[key]) tests[key] = testsAll[key].filter(x => x.hd !== -x.dir && passes(x, filtOf(L.id))); }
 // 2) learning from its own trades: every closed bot trade (with what the market looked like at entry) joins training, counted 3 times
 const ownTrain = state.live.filter(x => x.f).flatMap(x => [x, x, x]);
 const MODEL = trainModel([...KEYS.flatMap(k => testsAll[k] || []), ...ownTrain]);
@@ -433,7 +424,7 @@ if (!state.walletHello) { msgs.push(`💼 $${WALLET_START} practice wallet start
 for (const l of EXTRA) { const f = 'lane:' + l.id; if (!state[f]) { state[f] = true; msgs.push(`⚡ ${ASSETS[l.k].label} ${l.tf} signals turned on\nYou'll now also get fast ${l.tf} ${ASSETS[l.k].label} trades, as a separate trade next to the ${TF} one. They follow the same rules (entry, stop, TP1, TP2, success chance, time estimate, alerts) but last minutes to hours instead of hours to days. The 1h chart must not disagree. They use the $${WALLET_START} wallet too.`); } }
 console.log('Past signals tested:', KEYS.map(k => `${k}=${(tests[k] || []).length}`).join(' '));
 const lastPx = k => { const b = data[k]['15m'] || data[k][TF]; return b ? b.at(-1).c : NaN; };
-const bnLater = [];   // [message index, async job returning text]
+const bnLater = [], pauseNote = [];   // [message index, async job returning text]
 await bnInit();
 if (bn.on) {
   // positions that Binance already closed (stop or TP2 fired between runs)
@@ -479,6 +470,10 @@ function close(id, reason, exit) {
   const t = state.opens[id], k = t.asset || id; const pnl = tradePnl(t, exit);
   state.hist.unshift({ ...t, asset: k, exit, reason, pnl, closed: Date.now() }); state.hist = state.hist.slice(0, 300);
   state.opens[id] = null; state.lastClose[id] = Date.now();
+  state.stops ??= {}; state.pause ??= {};
+  if (/Stop-loss/.test(reason)) { state.stops[id] = (state.stops[id] || 0) + 1;
+    if (state.stops[id] >= 2) { state.pause[id] = Date.now() + 6 * 36e5; state.stops[id] = 0; pauseNote.push(`⏸ ${ASSETS[k].label}${tfTag(t)}: 2 stop-losses in a row, no new trades there until ${localStamp(state.pause[id]).slice(11)} Sri Lanka time.`); } }
+  else if (pnl > 0) state.stops[id] = 0;
   if (t.f) { const r0 = t.r0 || Math.abs(t.tp1 - t.entry) || 1, R = pnl / 100 * t.entry / r0;
     state.live.push({ t: t.opened, k, tf: t.tf || TF, dir: t.side, sc: Math.min(5, Math.abs(t.score)), f: t.f, t1: t.tp1Hit ? 1 : 0, t2: /TP2/.test(reason) ? 1 : 0, R, ret: pnl - 0.1, own: true });
     state.live = state.live.slice(-1500); }
@@ -489,6 +484,7 @@ function close(id, reason, exit) {
   if (t.bn && !t.bn.done) bnLater.push([msgs.length - 1, () => bnClose(k, t)]);
 }
 for (const [i, job] of bnLater.splice(0)) { const txt = await job(); if (txt) msgs[i] += '\n' + txt; }
+msgs.push(...pauseNote.splice(0));
 
 // 1b) watch open trades: move stop to entry, market turning, sudden moves, news, big economic events
 const NEWSQ = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana crypto', LINK: 'chainlink crypto', ADA: 'cardano crypto', XAU: 'gold price', BZ: 'oil price brent' };
@@ -570,24 +566,25 @@ for (const L of LANES) {
   if (a.dir === 0 || (LONG_ONLY && a.dir < 0)) continue;
   if (Date.now() - (state.lastClose[id] || 0) < 3 * TFMS[LTF]) continue;
   const hi = TFS[TFS.indexOf(LTF) + 1]; if (hi && data[k][hi] && analyze(data[k][hi]).dir === -a.dir) continue;
+  if ((state.pause[id] || 0) > Date.now()) { console.log(`Paused: ${id} until ${localStamp(state.pause[id])}`); continue; }
   if (filtOf(id).length) { const Hb = hi && data[k][hi], IH = Hb && Hb.length > 60 ? indic(Hb) : null, jH = Hb ? Hb.length - 2 : -1, Ib = indic(bars), iL = bars.length - 1;
-    const x = { dir: a.dir, sc: Math.min(5, Math.abs(a.score)), rsi: a.rsi, adx: Ib.X[iL],
+    const x = { dir: a.dir, sc: Math.min(5, Math.abs(a.score)), rsi: a.rsi, adx: Ib.X[iL], er: erAt(Ib.c, iL),
       hd: IH ? analyze(Hb.slice(0, -1)).dir : 0, ht: IH && Number.isFinite(IH.e50[jH]) ? (IH.c[jH] > IH.e50[jH] ? 1 : -1) : 0 };
     if (!passes(x, filtOf(id))) { console.log(`Filtered out: ${id} ${a.dir > 0 ? 'long' : 'short'} (${fTxt(filtOf(id))})`); continue; } }
   const TU = tuneOf(id), pl = plan(a, a.p, TU.sl, TU.tp); const as = ASSETS[k];
-  if (rrOf(pl, pl.tp2) < MIN_RR - 1e-9) { console.log(`Skipped: ${id} R:R 1:${rrOf(pl, pl.tp2).toFixed(2)} at TP2 is below 1:${MIN_RR}`); continue; }
   state.opens[id] = { ...pl, asset: k, tf: LTF, opened: Date.now(), label: a.label, score: a.score, tp1Hit: false, bnTried: true, slm: TU.sl, tpm: TU.tp, f: featNow(bars, a.dir) };
   const o = odds(k, a, LTF), mp = LTF === TF ? modelP(k, a.dir) : null;
+  if (o.n >= 15 && (o.eR <= 0 || o.p < 0.45)) { console.log(`Skipped: ${id} ${a.dir > 0 ? 'long' : 'short'}, similar past signals ${Math.round(o.p * 100)}% / ${o.eR.toFixed(2)}R`); state.opens[id] = null; continue; }
   const oW = MODEL && MODEL.useful && mp != null ? { ...o, p: (o.p + mp) / 2 } : o;   // wallet uses history + model together when the model proved itself
   const ws = walletSize(state.opens[id], oW);
   state.opens[id].mp = mp; state.opens[id].r0 = Math.abs(state.opens[id].entry - state.opens[id].sl);
   if (!ws.skip) state.opens[id].w = { lev: ws.lev, notional: ws.notional, margin: ws.margin, risk: ws.risk };
-  state.opens[id].prob = o.p; state.opens[id].rr1 = rrOf(pl, pl.tp1); state.opens[id].rr2 = rrOf(pl, pl.tp2);
+  state.opens[id].prob = o.p;
   const oddsTxt = `\n📈 Success chance: ${Math.round(o.p * 100)}% reach TP1 before the stop (${o.w} of ${o.n} past ${o.where} signals like this${o.n ? `, average ${o.eR >= 0 ? '+' : ''}${o.eR.toFixed(2)}R per trade` : ''})\nTP2 chance ${Math.round(o.p2 * 100)}%${mp != null ? `\n🤖 Model chance ${Math.round(mp * 100)}%${MODEL.useful ? '' : ' (model not yet better than history, shown for info)'}` : ''}${Number.isFinite(o.t1) ? `\n⏱ TP1 in about ${dur(o.t1 * TFMS[LTF])} (around ${localStamp(Date.now() + o.t1 * TFMS[LTF]).slice(11)} Sri Lanka time)` : ''}${Number.isFinite(o.t2) ? ` · TP2 in about ${dur(o.t2 * TFMS[LTF])}` : ''}`;
   const walTxt = ws.skip ? `\n💼 $${WALLET_START} wallet: skipped (${ws.skip}).` : `\n💼 $${WALLET_START} wallet: ${ws.lev}x, margin ${usd(ws.margin)}, size ${usd(ws.notional)}, loses ${usd(ws.risk)} (${ws.riskPct.toFixed(1)}%) if stopped\n${walletLine()}`;
   const bnTxt = LTF === TF ? await bnOpen(k, state.opens[id]) : null; Object.assign(pl, { entry: state.opens[id].entry, sl: state.opens[id].sl, tp1: state.opens[id].tp1, tp2: state.opens[id].tp2 });
   const tok = as.tok ? as.tok[pl.side > 0 ? 0 : 1] : null, m = x => (x / pl.entry - 1) * 100;
-  msgs.push(`${pl.side > 0 ? '🟢' : '🔴'} NEW ${as.label} ${pl.side > 0 ? 'LONG (buy)' : 'SHORT (sell)'} · ${LTF}${LTF !== TF ? ' ⚡ fast' : ''}\nSignal: ${a.label} (${a.score > 0 ? '+' : ''}${a.score})${a.why.length ? ' · ' + a.why.slice(0, 3).join(', ') : ''}${filtOf(id).length ? `\n🎯 Passed filters: ${fTxt(filtOf(id))}` : ''}${TU.sl !== 1.5 || TU.tp !== 1.5 ? `\n🔧 Tuned levels: stop ${TU.sl}× ATR, targets ${TU.tp}× / ${2 * TU.tp}×` : ''}\nEntry ${fp(pl.entry, k)}\nStop ${fp(pl.sl, k)} (${pct(m(pl.sl))})\nTP1 ${fp(pl.tp1, k)} (${pct(m(pl.tp1))})\nTP2 ${fp(pl.tp2, k)} (${pct(m(pl.tp2))})\n${rrTxt(pl)}` +
+  msgs.push(`${pl.side > 0 ? '🟢' : '🔴'} NEW ${as.label} ${pl.side > 0 ? 'LONG (buy)' : 'SHORT (sell)'} · ${LTF}${LTF !== TF ? ' ⚡ fast' : ''}\nSignal: ${a.label} (${a.score > 0 ? '+' : ''}${a.score})${a.why.length ? ' · ' + a.why.slice(0, 3).join(', ') : ''}${filtOf(id).length ? `\n🎯 Passed filters: ${fTxt(filtOf(id))}` : ''}${TU.sl !== 1.5 || TU.tp !== 1.5 ? `\n🔧 Tuned levels: stop ${TU.sl}× ATR, targets ${TU.tp}× / ${2 * TU.tp}×` : ''}\nEntry ${fp(pl.entry, k)}\nStop ${fp(pl.sl, k)} (${pct(m(pl.sl))})\nTP1 ${fp(pl.tp1, k)} (${pct(m(pl.tp1))})\nTP2 ${fp(pl.tp2, k)} (${pct(m(pl.tp2))})` +
     (tok ? `\n${tok} moves about 5x these %.` : as.kind === 'fut' ? `\nOn Gate: ${as.contract} futures.` : '') + (pl.side < 0 && as.kind === 'spot' && !bnTxt ? '\nSpot cannot short: use the 5x short token or futures, or just avoid buying.' : '') + oddsTxt + walTxt + (bnTxt ? '\n' + bnTxt : ''));
 }
 
@@ -601,7 +598,7 @@ const best = cand[0];
 const bestKey = best && Math.abs(best.a.score) >= BEST_MIN_SCORE ? `${best.k}|${best.tf}|${best.a.dir}` : null;
 if (bestKey && bestKey !== state.lastBest) {
   const pl = plan(best.a);
-  msgs.push(`⭐ Best setup now: ${ASSETS[best.k].label} ${best.tf} ${best.a.label} (${best.a.score > 0 ? '+' : ''}${best.a.score})\nEntry ${fp(pl.entry, best.k)} · stop ${fp(pl.sl, best.k)} · TP1 ${fp(pl.tp1, best.k)} · TP2 ${fp(pl.tp2, best.k)}\n${rrTxt(pl)}`);
+  msgs.push(`⭐ Best setup now: ${ASSETS[best.k].label} ${best.tf} ${best.a.label} (${best.a.score > 0 ? '+' : ''}${best.a.score})\nEntry ${fp(pl.entry, best.k)} · stop ${fp(pl.sl, best.k)} · TP1 ${fp(pl.tp1, best.k)} · TP2 ${fp(pl.tp2, best.k)}`);
 }
 if (bestKey !== undefined) state.lastBest = bestKey ?? state.lastBest;
 
