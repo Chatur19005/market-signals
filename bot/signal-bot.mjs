@@ -371,7 +371,7 @@ const data = {}, srcs = {};
 for (const k of KEYS) {
   data[k] = {};
   for (const tf of TFS) {
-    try { const r = await candles(k, tf, tf === TF || EXTRA.some(l => l.k === k && l.tf === tf) ? 1000 : 300); data[k][tf] = r.bars; srcs[k] = r.src; }
+    try { const r = await candles(k, tf, tf === TF || EXTRA.some(l => l.k === k && l.tf === tf) || (k === 'XAU' && tf === '15m') ? 1000 : 300); data[k][tf] = r.bars; srcs[k] = r.src; }
     catch (e) { console.log('Data error:', e.message); }
   }
 }
@@ -602,6 +602,44 @@ for (const L of LANES) {
   const tok = as.tok ? as.tok[pl.side > 0 ? 0 : 1] : null, m = x => (x / pl.entry - 1) * 100;
   msgs.push(`${pl.side > 0 ? '🟢' : '🔴'} NEW ${as.label} ${pl.side > 0 ? 'LONG (buy)' : 'SHORT (sell)'} · ${LTF}${LTF !== TF ? ' ⚡ fast' : ''}\nSignal: ${a.label} (${a.score > 0 ? '+' : ''}${a.score})${a.why.length ? ' · ' + a.why.slice(0, 3).join(', ') : ''}${filtOf(id).length ? `\n🎯 Passed filters: ${fTxt(filtOf(id))}` : ''}${TU.sl !== 1.5 || TU.tp !== 1.5 ? `\n🔧 Tuned levels: stop ${TU.sl}× ATR, targets ${TU.tp}× / ${2 * TU.tp}×` : ''}\nEntry ${fp(pl.entry, k)}\nStop ${fp(pl.sl, k)} (${pct(m(pl.sl))})\nTP1 ${fp(pl.tp1, k)} (${pct(m(pl.tp1))})\nTP2 ${fp(pl.tp2, k)} (${pct(m(pl.tp2))})\n${rrTxt(pl)}` +
     (tok ? `\n${tok} moves about 5x these %.` : as.kind === 'fut' ? `\nOn Gate: ${as.contract} futures.` : '') + (pl.side < 0 && as.kind === 'spot' && !bnTxt ? '\nSpot cannot short: use the 5x short token or futures, or just avoid buying.' : '') + oddsTxt + walTxt + (bnTxt ? '\n' + bnTxt : ''));
+}
+
+// 2b) GOLD DAY TRADE: one setup per weekday in the London / New York sessions (07:00-17:00 UTC = 12:30-22:30 Sri Lanka).
+//    Rule: the 1h chart is above its EMA50 and the 15m EMA50 is above EMA200 (uptrend), price dips to the 15m EMA50 and
+//    closes back above EMA20 -> buy. Mirror for sells. Stop 2x ATR(15m), TP1 0.6R (half, stop to entry), TP2 1.2R.
+//    Closed at 20:00 UTC (01:30 Sri Lanka) if still open. Backtest 16 Oct-18 Dec: TP2 reached about 1 in 3, about 2 in 3 ended without a loss.
+{
+  const GD = state.gday ??= {}, B15 = data.XAU && data.XAU['15m'], B1h = data.XAU && data.XAU['1h'], now = Date.now();
+  const closed = (b, ms) => b ? b.filter(x => x.t + ms <= now) : [];
+  const C15 = closed(B15, 9e5), C1h = closed(B1h, 36e5), utcH = t => { const d = new Date(t); return d.getUTCHours() + d.getUTCMinutes() / 60; };
+  const dayOf = t => new Date(t).toISOString().slice(0, 10), lk = (x) => fp(x, 'XAU');
+  if (!GD.intro) { GD.intro = true; msgs.push(`🥇 New: daily GOLD day trade\nOne setup per weekday in the London / New York sessions (12:30-22:30 Sri Lanka time): buy a dip to the 15m EMA50 when the 1h trend is up (sell a rally when it is down).\nStop 2x ATR · TP1 at 0.6R (take half, stop to entry) · TP2 at 1:1.2 · closed by 01:30 if still open.\nBacktest 16 Oct-18 Dec: TP2 reached about 1 in 3 trades, about 2 in 3 ended without a loss, and about 1 in 4 hit the full stop. No rule hits TP2 every time.`); }
+  const t = GD.open;
+  if (t && C15.length) {
+    let done = null;
+    for (const x of C15.filter(x => x.t > t.last)) { t.last = x.t;
+      if (t.dir > 0 ? x.l <= t.sl : x.h >= t.sl) { done = [t.tp1Hit ? 'stop at entry after TP1' : 'stop-loss hit', t.sl]; break; }
+      if (!t.tp1Hit && (t.dir > 0 ? x.h >= t.tp1 : x.l <= t.tp1)) { t.tp1Hit = true; t.sl = t.entry; msgs.push(`🥇🎯 GOLD day trade TP1 hit at ${lk(t.tp1)}. Take half, move stop to entry ${lk(t.entry)}.`); }
+      if (t.dir > 0 ? x.h >= t.tp2 : x.l <= t.tp2) { done = ['TP2 hit', t.tp2]; break; }
+      if (utcH(x.t + 9e5) >= 20 || dayOf(x.t) !== t.day) { done = ['end of day close', x.c]; break; } }
+    if (done) { const [why, px] = done, r0 = Math.abs(t.entry - t.sl0), R = t.dir * (px - t.entry) / r0, tot = t.tp1Hit ? 0.3 + 0.5 * R : R;
+      GD.hist = [...(GD.hist || []), { day: t.day, dir: t.dir, R: tot, why }].slice(-60); GD.open = null;
+      const h = GD.hist, w = h.filter(x => x.R > 0).length;
+      msgs.push(`🥇${tot > 0 ? '✅' : tot < 0 ? '❌' : '➖'} GOLD day trade ${t.dir > 0 ? 'BUY' : 'SELL'} closed: ${why}\nExit ${lk(px)} · result ${tot >= 0 ? '+' : ''}${tot.toFixed(2)}R (${pct(t.dir * (px / t.entry - 1) * 100)} on the part still open)\nGold day trades so far: ${h.length}, ${w} in profit, total ${h.reduce((s, x) => s + x.R, 0).toFixed(1)}R`); }
+  }
+  const wd = new Date(now).getUTCDay(), today = dayOf(now), hNow = utcH(now);
+  if (!GD.open && GD.day !== today && wd >= 1 && wd <= 5 && hNow >= 7 && hNow < 17 && C15.length > 260 && C1h.length > 60) {
+    const I = indic(C15), i = C15.length - 1, b = C15[i], IH = indic(C1h), j = C1h.length - 1;
+    if (dayOf(b.t) === today && utcH(b.t) >= 7) {
+      const up = I.e50[i] > I.e200[i], ht = IH.c[j] > IH.e50[j] ? 1 : -1; let dir = 0;
+      if (up && ht === 1 && b.l <= I.e50[i] && b.c > I.e20[i]) dir = 1;
+      if (!up && ht === -1 && b.h >= I.e50[i] && b.c < I.e20[i]) dir = -1;
+      if (dir) { const e = b.c, sd = 2 * I.At[i];
+        const g = { day: today, dir, entry: e, sl: e - dir * sd, sl0: e - dir * sd, tp1: e + dir * 0.6 * sd, tp2: e + dir * 1.2 * sd, tp1Hit: false, last: b.t, opened: now };
+        GD.open = g; GD.day = today; const m = x => pct((x / e - 1) * 100);
+        msgs.push(`🥇 GOLD DAY TRADE: ${dir > 0 ? '🟢 BUY' : '🔴 SELL'} (XAU, 15m)\nWhy: 1h trend ${dir > 0 ? 'up' : 'down'}, price ${dir > 0 ? 'dipped' : 'rallied'} to the 15m EMA50 and turned back ${dir > 0 ? 'up' : 'down'}\nEntry ${lk(e)}\nStop ${lk(g.sl)} (${m(g.sl)})\nTP1 ${lk(g.tp1)} (${m(g.tp1)}) take half, then stop to entry\nTP2 ${lk(g.tp2)} (${m(g.tp2)}) · Risk:Reward 1:1.2\nClose by 01:30 Sri Lanka time if neither is hit.\nBacktest: TP2 about 1 in 3, no loss about 2 in 3.`); }
+    }
+  }
 }
 
 // 3) best setup across markets
