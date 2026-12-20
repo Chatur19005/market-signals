@@ -15,6 +15,9 @@ const CFG = Object.assign({
   MIN_CHANCE: 0.5,          // skip a trade if fewer than this share of similar past signals reached TP1
   DAILY_LOSS_LIMIT_PCT: 10, // stop opening trades for the day after losing this much of the balance
   SKIP_STRONG: true,        // skip "Strong" signals (score ±4 or more); on BTC these won less often recently
+  MIN_ADX: 20,              // only trade when the trend is strong enough (0 turns this off)
+  PAUSE_AFTER_STOPS: 2,     // after this many stop-losses in a row, pause that market...
+  PAUSE_HOURS: 6,           // ...for this many hours
 }, JSON.parse(await readFile(new URL('config.json', DIR), 'utf8').catch(() => '{}')));
 const BASE = process.env.SCALPER_TEST_BASE === 'https://bn.test' ? 'https://bn.test' : 'https://demo-fapi.binance.com';   // DEMO ONLY (bn.test is for offline tests)
 if (!/^https:\/\/(demo-fapi\.binance\.com|bn\.test)$/.test(BASE)) throw new Error('This program only trades on Binance demo.');
@@ -60,6 +63,8 @@ function featAt(I,bars,i,dir,sc,vr){const{c,e20,e50,e200,hist,R,At,B,X}=I,p=c[i]
   const room=dir>0?(hi-p)/a:(p-lo)/a, e2=isFinite(e200[i])?e200[i]:e50[i], e2o=isFinite(e200[i-50])?e200[i-50]:e2;
   return[Math.abs(sc)/8,dir*(R[i]-50)/25,clip3(dir*(p-e2)/(a*10)),clip3(dir*(e20[i]-e50[i])/(a*2)),clip3(dir*hist[i]/a*3),clip3(dir*(p-B.mid[i])/w),
     clip3(Math.min(vr,4)/2*dir*(bars[i].c>=bars[i].o?1:-1)),clip3(a/p*100),clip3(dir*(e2-e2o)/(a*5)),clip3((X[i]||20)/25),clip3(dir*(c[i]-c[Math.max(0,i-24)])/(a*5)),clip3(room/5)]}
+// Efficiency ratio over 20 candles: 1 = straight move, near 0 = choppy back-and-forth.
+function erAt(c,i,n=20){if(i<n)return 1;let path=0;for(let j=i-n+1;j<=i;j++)path+=Math.abs(c[j]-c[j-1]);return path?Math.abs(c[i]-c[i-n])/path:1}
 // Replay: every past Buy/Sell signal becomes a test trade (stop 1.5 ATR, TP1 1.5 ATR for half, TP2 3 ATR, stop to entry after TP1, 48 candles max).
 function replay(bars,MAXB=48,START=210,SLM=1.5,TPM=1.5){const I=indic(bars),out=[];
   for(let i=START;i<bars.length-1;i++){const s=scoreAt(I,bars,i);if(!s)continue;const dir=s.sc>=2?1:s.sc<=-2?-1:0;if(!dir)continue;
@@ -70,9 +75,8 @@ function replay(bars,MAXB=48,START=210,SLM=1.5,TPM=1.5){const I=indic(bars),out=
       if(dir>0?b.h>=tp2:b.l<=tp2){t2=j-i;res=0.5*TPM/SLM+0.5*2*TPM/SLM;break}}
     if(res===null){if(i+MAXB>=bars.length)continue;const rr=dir*(I.c[i+MAXB]-p)/(SLM*k);res=t1?0.5*TPM/SLM+0.5*rr:rr}
     // R = result in stop distances; ret = result in % of price after 0.1% round-trip fees
-    out.push({t:bars[i].t,dir,sc:Math.min(5,Math.abs(s.sc)),R:res,ret:res*SLM*k/p*100-0.1,t1,t2,rsi:I.R[i],adx:I.X[i],f:featAt(I,bars,i,dir,s.sc,s.vr)})}
+    out.push({t:bars[i].t,dir,sc:Math.min(5,Math.abs(s.sc)),R:res,ret:res*SLM*k/p*100-0.1,t1,t2,rsi:I.R[i],adx:I.X[i],er:erAt(I.c,i),f:featAt(I,bars,i,dir,s.sc,s.vr)})}
   return out}
-
 
 /* ---------- Binance demo API ---------- */
 let offset = 0;
@@ -106,7 +110,7 @@ async function tg(text) {
 }
 
 /* ---------- state ---------- */
-const state = Object.assign({ open: {}, lastClose: {}, day: '', dayStart: 0, trades: [], tune: {} }, JSON.parse(await readFile(STATE_FILE, 'utf8').catch(() => '{}')));
+const state = Object.assign({ open: {}, lastClose: {}, day: '', dayStart: 0, trades: [], tune: {}, pause: {}, stops: {} }, JSON.parse(await readFile(STATE_FILE, 'utf8').catch(() => '{}')));
 const save = () => writeFile(STATE_FILE, JSON.stringify(state, null, 1)).catch(() => {});
 const info = {};
 let equity = 0, available = 0;
@@ -184,7 +188,10 @@ async function finish(sym, why) {
   try { const tr = await api('GET', '/fapi/v1/userTrades', { symbol: sym, startTime: t.opened - 5000, limit: 100 });
     for (const x of tr) { pnl += +x.realizedPnl; fees += +x.commission; } const last = tr.at(-1); if (last) exit = +last.price; } catch (e) {}
   const net = pnl - fees; await account().catch(() => {});
-  delete state.open[sym]; state.lastClose[sym] = Date.now();
+  delete state.open[sym]; state.lastClose[sym] = Date.now(); state.pause ??= {}; state.stops ??= {};
+  if (why === 'stop-loss') { state.stops[sym] = (state.stops[sym] || 0) + 1;
+    if (state.stops[sym] >= CFG.PAUSE_AFTER_STOPS) { state.stops[sym] = 0; state.pause[sym] = Date.now() + CFG.PAUSE_HOURS * 36e5; tg(`⏸ DEMO ${sym}: ${CFG.PAUSE_AFTER_STOPS} stop-losses in a row, pausing new trades for ${CFG.PAUSE_HOURS} hours.`); } }
+  else if (net > 0) state.stops[sym] = 0;
   state.trades.push({ sym, dir: t.dir, entry: t.entry, exit, net, why, opened: t.opened, closed: Date.now(), tp1: t.tp1Hit }); state.trades = state.trades.slice(-500); save();
   const today = state.trades.filter(x => x.closed > Date.now() - 864e5), w = today.filter(x => x.net > 0).length;
   log(`CLOSE ${sym} ${why}: ${net >= 0 ? '+' : ''}${fmt(net)} USDT (fees ${fmt(fees)})`);
@@ -218,6 +225,8 @@ async function step(sym) {
   const why = r => log(`${sym} ${dir > 0 ? 'Buy' : 'Sell'} (${s.sc > 0 ? '+' : ''}${s.sc}) skipped: ${r}`);
   if (CFG.SKIP_STRONG && Math.abs(s.sc) >= 4) return why('Strong signal (these won less often on BTC)');
   if (Date.now() - (state.lastClose[sym] || 0) < 3 * TFMS[CFG.TIMEFRAME]) return why('cooling down after the last trade');
+  if ((state.pause[sym] || 0) > Date.now()) return why(`paused after ${CFG.PAUSE_AFTER_STOPS} stop-losses in a row, until ${new Date(state.pause[sym]).toLocaleTimeString()}`);
+  if (CFG.MIN_ADX && !(I.X[i] > CFG.MIN_ADX)) return why(`trend too weak (ADX ${Math.round(I.X[i])} < ${CFG.MIN_ADX})`);
   if (equity < state.dayStart * (1 - CFG.DAILY_LOSS_LIMIT_PCT / 100)) return why(`daily loss limit reached (${CFG.DAILY_LOSS_LIMIT_PCT}%)`);
   const H = (await klines(sym, CFG.CONFIRM_TIMEFRAME, 300)).filter(b => b.ct < Date.now()), IH = indic(H), sh = scoreAt(IH, H, H.length - 1);
   const hd = sh ? (sh.sc >= 2 ? 1 : sh.sc <= -2 ? -1 : 0) : 0; if (hd === -dir) return why(`${CFG.CONFIRM_TIMEFRAME} chart disagrees`);
