@@ -87,7 +87,7 @@ canvas{width:100%;display:block;background:var(--card);border-radius:12px;touch-
 </style>
 <div class="navwrap">
   <nav class="strip" id="assets" aria-label="Markets"></nav>
-  <nav class="secnav" aria-label="Sections"><a href="trade.html?tf=1m" onclick="window.open(this.href,'mk1m','popup,width=1280,height=900');return false" style="border-color:#8b5cf6;color:#8b5cf6;font-weight:600">⚡ 1-min page ↗</a><a href="trade.html?tf=1M" onclick="window.open(this.href,'mk1M','popup,width=1280,height=900');return false" style="border-color:#0f766e;color:#0f766e;font-weight:600">🗓 Monthly page ↗</a><a href="#sig-sec">Signal</a><a href="#opps">Scanner</a><a href="#auto">Auto trades</a><a href="#spot">Spot investing</a><a href="#st-sec">Forecast</a><a href="#plan-sec">Trade plan</a><a href="#ewl-sec">Elliott Wave</a><a href="#fund">News</a><a href="#markets">Markets</a></nav>
+  <nav class="secnav" aria-label="Sections"><a href="trade.html?tf=1m" onclick="window.open(this.href,'mk1m','popup,width=1280,height=900');return false" style="border-color:#8b5cf6;color:#8b5cf6;font-weight:600">⚡ 1-min page ↗</a><a href="trade.html?tf=1M" onclick="window.open(this.href,'mk1M','popup,width=1280,height=900');return false" style="border-color:#0f766e;color:#0f766e;font-weight:600">🗓 Monthly page ↗</a><a href="#ml" style="border-color:#8b5cf6;color:#a78bfa;font-weight:600">🤖 ML bot</a><a href="#sig-sec">Signal</a><a href="#opps">Scanner</a><a href="#auto">Auto trades</a><a href="#spot">Spot investing</a><a href="#st-sec">Forecast</a><a href="#plan-sec">Trade plan</a><a href="#ewl-sec">Elliott Wave</a><a href="#fund">News</a><a href="#markets">Markets</a></nav>
 </div>
 
 <style>
@@ -334,6 +334,133 @@ canvas{width:100%;display:block;background:var(--card);border-radius:12px;touch-
 .ladder .tag{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px}
 #spottab tbody tr{cursor:pointer}#spottab tbody tr:hover{background:var(--card)}
 </style>
+<style>
+#ml{--t-bg:#0b0e11;--t-p:#12161c;--t-p2:#181d25;--t-line:#242b36;--t-ink:#e8eaed;--t-mute:#8b94a5;--t-up:#16c784;--t-dn:#f0434f;--t-acc:#f0b90b;--t-ai:#8b5cf6;color-scheme:dark;background:radial-gradient(1200px 400px at 10% -10%,rgba(139,92,246,.12),transparent 60%),var(--t-bg);color:var(--t-ink);border:1px solid var(--t-line);border-radius:18px;padding:22px 20px;margin:28px 0}
+#ml .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+#ml .up{color:var(--t-up)}#ml .dn{color:var(--t-dn)}#ml .mu{color:var(--t-mute)}
+.ml-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:4px}
+.ml-head h2{margin:0;font-size:22px;display:flex;align-items:center;gap:10px}
+.ml-chip{white-space:nowrap;display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px;border:1px solid}
+.ml-chip i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.ml-chip.mlc-on{color:var(--t-up);background:rgba(22,199,132,.1);border-color:rgba(22,199,132,.35)}.ml-chip.mlc-on i{animation:pulse 1.6s infinite}
+.ml-chip.mlc-off{color:var(--t-acc);background:rgba(240,185,11,.1);border-color:rgba(240,185,11,.35)}
+.ml-chip.ai{color:#c4b5fd;background:rgba(139,92,246,.12);border-color:rgba(139,92,246,.4)}
+.ml-next{margin-left:auto;font-size:13px;color:var(--t-mute)}.ml-next b{color:var(--t-ink)}
+.ml-intro{margin:6px 0 16px;color:var(--t-mute);font-size:14px;max-width:85ch}
+.ml-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media(max-width:900px){.ml-grid{grid-template-columns:minmax(0,1fr)}}
+.ml-lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:720px){.ml-lanes{grid-template-columns:minmax(0,1fr)}}
+.ml-card{background:var(--t-p);border:1px solid var(--t-line);border-radius:14px;padding:14px 16px}
+.ml-card h3{margin:0 0 2px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ml-card h3 small{font:500 12px Inter,sans-serif;color:var(--t-mute)}
+.ml-k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--t-mute);margin:12px 0 6px}
+.ml-bar{display:grid;grid-template-columns:52px minmax(0,1fr) 62px;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.ml-track{position:relative;height:12px;background:var(--t-p2);border:1px solid var(--t-line);border-radius:999px;overflow:hidden}
+.ml-track .z{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#3a4250}
+.ml-track .th{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--t-acc);box-shadow:0 0 0 2px rgba(240,185,11,.2)}
+.ml-track .f{position:absolute;top:1px;bottom:1px;border-radius:999px;transition:all .6s}
+.ml-dec{margin-top:10px;padding:8px 10px;border-radius:10px;font-size:13px;background:var(--t-p2);border:1px solid var(--t-line)}
+.ml-dec.go{border-color:rgba(22,199,132,.45);background:rgba(22,199,132,.08)}
+.ml-spark{display:block;width:100%;height:56px;margin-top:8px}
+.ml-trade{margin-top:12px;border-radius:12px;border:1px solid var(--t-line);background:linear-gradient(180deg,rgba(255,255,255,.02),transparent);padding:12px}
+.ml-trade .ml-tt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ml-trade .side{font-weight:700;font-size:14px;padding:2px 8px;border-radius:6px}
+.ml-trade .side.L{background:rgba(22,199,132,.15);color:var(--t-up)}.ml-trade .side.S{background:rgba(240,67,79,.15);color:var(--t-dn)}
+.ml-trade .pnl{font:700 22px "JetBrains Mono",monospace}
+.ml-lad{position:relative;height:34px;margin:14px 4px 4px}
+.ml-lad .rail{position:absolute;left:0;right:0;top:14px;height:6px;border-radius:999px;background:linear-gradient(90deg,rgba(240,67,79,.5),#3a4250 40%,rgba(22,199,132,.5))}
+.ml-lad .mk{position:absolute;top:8px;width:2px;height:18px;background:#8b94a5}.ml-lad .mk span{position:absolute;top:20px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--t-mute);white-space:nowrap}
+.ml-lad .now{position:absolute;top:5px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--t-acc);border:2px solid var(--t-bg);box-shadow:0 0 0 4px rgba(240,185,11,.25);transition:left .5s}
+.ml-lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:22px;font-size:11px;color:var(--t-mute)}
+.ml-lv div{background:var(--t-p2);border:1px solid var(--t-line);border-radius:8px;padding:5px 7px}.ml-lv b{display:block;font:600 12px "JetBrains Mono",monospace;color:var(--t-ink)}
+.ml-side{display:grid;gap:12px}
+.ml-wal .bal{font:700 30px/1.15 "JetBrains Mono",monospace;margin:4px 0}
+.ml-wal .r3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.ml-wal .r3 div{background:var(--t-p2);border:1px solid var(--t-line);border-radius:8px;padding:6px 8px;font-size:11px;color:var(--t-mute)}.ml-wal .r3 b{display:block;font:700 15px "JetBrains Mono",monospace;color:var(--t-ink)}
+.ml-yrs{display:flex;align-items:flex-end;gap:6px;height:70px;margin-top:8px}
+.ml-yrs div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;font-size:10px;color:var(--t-mute);height:100%}
+.ml-yrs i{display:block;width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#22d39a,#0f7a55)}
+.ml-feed{margin-top:16px}
+.ml-feed ol{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto;border:1px solid var(--t-line);border-radius:12px;background:var(--t-p)}
+.ml-feed li{display:grid;grid-template-columns:28px 92px minmax(0,1fr);gap:8px;padding:9px 12px;border-bottom:1px solid var(--t-line);font-size:13px;align-items:start}
+.ml-feed li:last-child{border-bottom:0}
+.ml-feed li.new{animation:mlnew 2.5s ease-out}
+@keyframes mlnew{from{background:rgba(139,92,246,.25)}to{background:transparent}}
+.ml-feed .ic{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:13px;background:var(--t-p2)}
+.ml-feed time{color:var(--t-mute);font-size:12px}
+.ml-feed .ln{font-size:11px;font-weight:700;color:#c4b5fd;margin-right:6px}
+#ml table{width:100%;border-collapse:collapse;font-size:13px}#ml th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--t-mute);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--t-line)}#ml td{padding:9px 10px;border-bottom:1px solid var(--t-line)}
+#ml details summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
+@media(max-width:640px){.ml-head h2{font-size:19px;flex-basis:100%}#ml{padding:16px 12px;margin:20px -8px;border-radius:14px}.ml-feed li{grid-template-columns:24px minmax(0,1fr)}.ml-feed time{grid-column:2}.ml-feed li>div:last-child{grid-column:2}.ml-next{margin-left:0}}
+</style>
+<section id="ml" aria-labelledby="ml-h">
+  <div class="ml-head"><h2 id="ml-h">🤖 Bot 2 · Machine learning</h2><span class="ml-chip mlc-off" id="ml-live"><i></i>Connecting</span><span class="ml-chip ai">BTC · 1h + 4h</span><span class="ml-next" id="ml-next"></span></div>
+  <p class="ml-intro">A self-learning model, separate from Bot 1. Every time a BTC 1-hour or 4-hour candle closes, it retrains on every past trade since 2018 and estimates what a long and a short would make after fees. It only trades when one side is expected to make at least <b id="ml-th">+0.30R</b>. Paper trades only, alerts on Telegram.</p>
+  <div class="ml-grid">
+    <div>
+      <div class="ml-lanes" id="ml-lanes"><div class="ml-card mu">Loading Bot 2…</div></div>
+      <div class="ml-feed"><div class="ml-k">Live actions</div><ol id="ml-feed"><li><span class="ic">⏳</span><time></time><div class="mu">Waiting for Bot 2's first check…</div></li></ol></div>
+    </div>
+    <div class="ml-side">
+      <div class="ml-card ml-wal" id="ml-wal"></div>
+      <div class="ml-card" id="ml-bt"></div>
+    </div>
+  </div>
+  <details style="margin-top:14px"><summary>Bot 2 trade history</summary><div class="scroll"><table class="stack" id="ml-hist"><thead><tr><th>Opened</th><th>Timeframe</th><th>Side</th><th>Entry</th><th>Exit</th><th>Result</th><th>R</th><th>P&amp;L</th></tr></thead><tbody></tbody></table></div></details>
+</section>
+<script>
+(()=>{
+const SRC=['https://raw.githubusercontent.com/Chatur19005/market-signals/ml-state/ml.json','https://api.github.com/repos/Chatur19005/market-signals/contents/ml.json?ref=ml-state'];
+let ML=null,seen=new Set(),first=true;
+const el=id=>document.getElementById(id),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=x=>x==null||!isFinite(x)?'—':'$'+Number(x).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const U=x=>(x<0?'-':'')+'$'+Math.abs(x).toFixed(2),Rr=x=>(x>=0?'+':'')+Number(x).toFixed(2)+'R';
+const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000);return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':Math.round(s/86400)+' d ago'};
+const tm=t=>new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const price=()=>{try{if(typeof LIVE!=='undefined'&&LIVE.BTC)return LIVE.BTC}catch(e){}return ML&&ML.price?ML.price.p:null};
+async function load(){for(const u of SRC){try{const r=await fetch(u+(u.includes('raw.')?'?t='+Math.floor(Date.now()/60000):''),{cache:'no-store',headers:u.includes('api.github')?{Accept:'application/vnd.github.raw+json'}:{}});if(!r.ok)continue;const j=await r.json();if(j&&j.updated){ML=j;render();return}}catch(e){}}if(!ML){el('ml-live').className='ml-chip mlc-off';el('ml-live').innerHTML='<i></i>Starting up'}}
+function bar(lbl,v,th){const lo=-1,hi=1,pos=x=>Math.max(0,Math.min(100,(x-lo)/(hi-lo)*100)),z=pos(0),p=pos(v);const ok=v>=th;
+ return `<div class="ml-bar"><span>${lbl}</span><div class="ml-track" role="img" aria-label="${lbl} expected ${Rr(v)}"><i class="z"></i><i class="f" style="left:${Math.min(z,p)}%;width:${Math.abs(p-z)}%;background:${ok?'var(--t-up)':v>=0?'#4b6b8f':'#7a3b45'}"></i><i class="th" style="left:${pos(th)}%"></i></div><b class="mono ${ok?'up':v<0?'dn':''}">${Rr(v)}</b></div>`}
+function spark(rs,th){if(!rs||rs.length<2)return '';const pts=rs.slice(0,48).reverse().map(r=>Math.max(r.pL,r.pS)),W=300,H=56,lo=Math.min(-0.6,...pts),hi=Math.max(0.6,th+0.1,...pts),y=v=>H-4-(v-lo)/(hi-lo)*(H-8),x=i=>i/(pts.length-1)*W;
+ return `<svg class="ml-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Best expected result over the last ${pts.length} candles"><line x1="0" x2="${W}" y1="${y(th)}" y2="${y(th)}" stroke="#f0b90b" stroke-dasharray="4 4" stroke-width="1"/><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#3a4250" stroke-width="1"/><polyline fill="none" stroke="#a78bfa" stroke-width="2" points="${pts.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/>${pts.map((v,i)=>v>=th?`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="#16c784"/>`:'').join('')}</svg>`}
+function tradeBox(t,lane){const p=price()||t.entry,L=t.side>0,r0=Math.abs(t.entry-t.sl0),rr=x=>t.side*(x-t.entry)/r0,R=t.tp1Hit?0.5*rr(t.tp1)+0.5*rr(p):rr(p),fee=t.notional*0.001,usd=R*t.risk-fee;
+ const lo=Math.min(t.sl0,t.tp2,p),hi=Math.max(t.sl0,t.tp2,p),pos=x=>((x-lo)/(hi-lo||1)*100).toFixed(1),hrs=lane==='4h'?192:48,left=Math.max(0,t.opened+hrs*36e5-Date.now());
+ return `<div class="ml-trade"><div class="ml-tt"><span class="side ${L?'L':'S'}">${L?'LONG':'SHORT'} · ${E(lane)}</span><span class="pnl mono ${usd>=0?'up':'dn'}">${usd>=0?'+':''}${U(usd)}</span></div>
+ <div class="mu" style="font-size:12px;margin-top:4px">${Rr(R)} now · opened ${ago(t.opened)} · model expected ${Rr(t.exp)} · ${t.lev}x · ${t.tp1Hit?'TP1 done, stop at entry':'risk '+U(t.risk)}</div>
+ <div class="ml-lad" aria-hidden="true"><div class="rail" style="${L?'':'transform:scaleX(-1)'}"></div>${(t.tp1Hit?[['Entry = stop',t.entry],['TP1 ✓',t.tp1],['TP2',t.tp2]]:[['Stop',t.sl],['Entry',t.entry],['TP1',t.tp1],['TP2',t.tp2]]).map(([n,v])=>`<i class="mk" style="left:${pos(v)}%"><span>${n}</span></i>`).join('')}<i class="now" style="left:${pos(p)}%" title="Now ${P(p)}"></i></div>
+ <div class="ml-lv"><div>Entry<b>${P(t.entry)}</b></div><div>Stop<b>${P(t.sl)}</b></div><div>TP1<b>${P(t.tp1)}</b></div><div>TP2<b>${P(t.tp2)}</b></div></div>
+ <div class="mu" style="font-size:12px;margin-top:8px">Live price ${P(p)} · closes by itself in ${Math.floor(left/36e5)}h ${Math.floor(left%36e5/6e4)}m if no target is hit</div></div>`}
+function render(){if(!ML)return;const th=(ML.settings&&ML.settings.threshold)??0.3;el('ml-th').textContent=Rr(th);
+ const fresh=Date.now()-ML.updated<40*60e3;el('ml-live').className='ml-chip '+(fresh?'mlc-on':'mlc-off');el('ml-live').innerHTML=`<i></i>${fresh?'Live':'Paused'} · ${ago(ML.updated)}`;
+ el('ml-lanes').innerHTML=lanes(th);
+ const W=ML.wallet||{},S=ML.stats||{},pl=(W.balance||0)-(W.start||0);
+ REST(th,W,S,pl)}
+function lanes(th){return ['1h','4h'].map(lane=>{const r=ML.read&&ML.read[lane],t=ML.open&&ML.open[lane];if(!r)return `<div class="ml-card"><h3>BTC ${lane}<small>waiting for the first ${lane} candle</small></h3></div>`;
+  const best=Math.max(r.pL,r.pS),go=!t&&best>=th;
+  return `<div class="ml-card"><h3>BTC ${lane}<small>candle closed ${tm(r.t)}</small></h3>
+   <div class="ml-k">What the model expects after fees</div>${bar('Long',r.pL,th)}${bar('Short',r.pS,th)}
+   <div class="ml-dec ${t||go?'go':''}">${t?'📌 Holding an open trade':best>=th?'✅ Opened '+(r.pL>=r.pS?'LONG':'SHORT'):`⏸ Waiting: best is ${Rr(best)}, needs ${Rr(th)}`}<div class="mu" style="font-size:12px;margin-top:3px">Retrained on ${Number(r.train||0).toLocaleString()} past trades in ${r.secs}s · BTC ${P(r.close)}</div></div>
+   ${spark(ML.readings&&ML.readings[lane],th)}<div class="mu" style="font-size:11px">Best expected result per candle (purple) vs the +${th.toFixed(2)}R line (yellow). Green dots = trade signals.</div>
+   ${t?tradeBox(t,lane):''}</div>`}).join('')}
+function REST(th,W,S,pl){
+ el('ml-wal').innerHTML=`<div class="ml-k" style="margin-top:0">Bot 2 paper wallet</div><div class="bal ${pl>=0?'up':'dn'}">${U(W.balance||0)}</div><div class="mu" style="font-size:12px">${pl>=0?'+':''}${U(pl)} since start (${U(W.start||0)}) · risk ${(ML.settings&&ML.settings.riskPct)||2}% per trade</div>
+  <div class="r3"><div>Trades<b>${S.trades||0}</b></div><div>In profit<b>${S.trades?Math.round(S.wins/S.trades*100)+'%':'—'}</b></div><div>Total<b class="${(S.R||0)>=0?'up':'dn'}">${Rr(S.R||0)}</b></div></div>
+  <div class="r3"><div>Open<b>${Object.keys(ML.open||{}).length}</b></div><div>From peak<b>${S.drop?'-'+S.drop+'%':'0%'}</b></div><div>Fee<b>0.1%</b></div></div>`;
+ const B=ML.backtest;if(B){const ys=Object.entries(B.years),mx=Math.max(...ys.map(y=>Math.abs(y[1])));
+  el('ml-bt').innerHTML=`<div class="ml-k" style="margin-top:0">Walk-forward test, ${E(B.period)}</div><div style="font-size:13px">${B.trades.toLocaleString()} trades · ${B.win}% in profit · ${Rr(B.avgR)} per trade</div>
+  <div class="ml-yrs" role="img" aria-label="Result per year in R">${ys.map(([y,v])=>`<div><span class="mono" style="color:var(--t-ink)">${v>0?'+':''}${Math.round(v)}R</span><i style="height:${Math.max(4,Math.abs(v)/mx*42)}px;${v<0?'background:#f0434f':''}"></i>${y.slice(2)}</div>`).join('')}</div>
+  <div class="mu" style="font-size:11px;margin-top:8px">${E(B.note)} A replay, not a promise: live results decide.</div>`}
+ const F=(ML.feed||[]).slice(0,60),icons={check:'🧠',open:'🚀',tp1:'🎯',close:'🏁',info:'ℹ️'};
+ el('ml-feed').innerHTML=F.length?F.map(f=>{const k=f.t+f.kind+f.lane,isNew=!first&&!seen.has(k);seen.add(k);return `<li class="${isNew?'new':''}"><span class="ic">${icons[f.kind]||'•'}</span><time datetime="${new Date(f.t).toISOString()}">${tm(f.t)}</time><div>${f.lane?`<span class="ln">${E(f.lane)}</span>`:''}${E(f.text)}</div></li>`}).join(''):'<li><span class="ic">⏳</span><time></time><div class="mu">No actions yet.</div></li>';
+ if(first)first=false;
+ const Hs=ML.hist||[];el('ml-hist').tBodies[0].innerHTML=Hs.length?Hs.slice(0,50).map(h=>`<tr><td>${tm(h.opened)}</td><td>${E(h.lane)}</td><td class="${h.side>0?'up':'dn'}">${h.side>0?'Long':'Short'}</td><td class="mono">${P(h.entry)}</td><td class="mono">${P(h.exit)}</td><td>${E(h.why)}</td><td class="mono ${h.R>=0?'up':'dn'}">${Rr(h.R)}</td><td class="mono ${h.pnl>=0?'up':'dn'}">${U(h.pnl)}</td></tr>`).join(''):'<tr><td colspan="8" class="mu">No closed trades yet.</td></tr>'}
+function tick(){if(!ML)return;const nx=ML.updated+15*60e3,s=Math.max(0,Math.round((nx-Date.now())/1000));el('ml-next').innerHTML=s>0?`Next check in <b class="mono">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</b>`:'<b>Checking now…</b>';
+ if(ML.open&&Object.keys(ML.open).length&&Date.now()%5000<1000)el('ml-lanes').innerHTML=lanes((ML.settings&&ML.settings.threshold)??0.3)}
+load();setInterval(load,60e3);setInterval(tick,1000);
+})();
+</script>
+
 <section id="spot">
   <h2 id="spottitle">Spot investing: long-term buy and sell zones<small>For buying and holding the coin itself (no leverage). Zones come from the weekly chart over about three years.</small></h2>
   <div class="scroll"><table class="stack" id="spottab"><thead><tr><th>Market</th><th>Price</th><th>Zone now</th><th>Value score</th><th>Next buy zone</th><th>Next sell zone</th></tr></thead><tbody><tr><td colspan="6" style="color:var(--mute)">Loading long-term history…</td></tr></tbody></table></div>
