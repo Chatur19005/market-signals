@@ -282,6 +282,10 @@ canvas{width:100%;display:block;background:var(--card);border-radius:12px;touch-
   </div>
   <div class="stats" id="stats"></div>
   <div class="scroll"><table class="stack" id="hist"><thead><tr><th>Opened</th><th>Market</th><th>Side</th><th>Entry</th><th>Exit</th><th>Result</th><th>Price %</th><th>5x %</th></tr></thead><tbody></tbody></table></div>
+  <details id="learnbox" style="margin-top:18px;border:1px solid var(--line,#2b3340);border-radius:12px;padding:10px 14px">
+    <summary style="cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center;gap:8px">🧪 Learning trades <small style="color:var(--mute);font-weight:400">signals the safety rules skipped, paper-traded only to learn · not real, not in the wallet</small></summary>
+    <div id="learn" style="margin-top:10px;font-size:14px"></div>
+  </details>
   <div id="toast" role="status" aria-live="polite"></div>
 <style>
 #qa-btn{position:fixed;right:16px;bottom:16px;z-index:10;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border-radius:999px;border:1px solid #2b3340;background:#12161c;color:#e8eaed;font:600 15px Inter,sans-serif;box-shadow:0 8px 30px #0006;cursor:pointer}
@@ -1113,7 +1117,7 @@ function applyBot(s,fresh){
   if(fresh&&BOT.known){for(const id in o)if(!BOT.known.has(id+o[id].opened)){const t=o[id],k=t.asset;alertMsg(`New ${ASSETS[k].label} ${t.side>0?'LONG':'SHORT'} on ${t.tf}: entry ${fp(t.entry,k)}, SL ${fp(t.sl,k)}, TP1 ${fp(t.tp1,k)}, TP2 ${fp(t.tp2,k)}.`,t.side>0)}}
   BOT.known=new Set(Object.keys(o).map(id=>id+o[id].opened));
   AT.opens=o;AT.hist=(s.hist||[]).filter(h=>h&&ASSETS[h.asset]);AT.lastClose=s.lastClose||{};
-  BOT.updated=s.updated||null;BOT.wallet=s.wallet||null;
+  BOT.updated=s.updated||null;BOT.wallet=s.wallet||null;BOT.shadow=s.shadow||{};BOT.shadowHist=s.shadowHist||[];BOT.learn=s.learn||null;
 }
 try{const c=ls.get('bot_state',null);AT.opens={};AT.hist=[];if(c)applyBot(c,false)}catch(e){}
 async function syncBot(){
@@ -1235,6 +1239,20 @@ function renderAT(){
   $('stats').innerHTML=box('Closed trades',H.length,'Same on every device')+box('Win rate',H.length?Math.round(w/H.length*100)+'%':'\u2014',`${w} wins \u00b7 ${H.length-w} losses`)+
     box('Total result',pct(tot),per||'Price % added up',cls(tot))+box('At 5x',pct(tot*5),'Rough, before fees and decay',cls(tot));
   $('hist').tBodies[0].innerHTML=H.length?H.slice(0,60).map(h=>`<tr><td data-l="Opened">${when(h.opened)}</td><td data-l="Market"><b>${esc(ASSETS[h.asset]?ASSETS[h.asset].label:h.asset)}</b></td><td data-l="Side" class="${h.side>0?'up':'dn'}">${h.side>0?'Long':'Short'} \u00b7 ${esc(h.tf)}</td><td data-l="Entry" class="num">${fp(h.entry,h.asset)}</td><td data-l="Exit" class="num">${fp(h.exit,h.asset)}</td><td data-l="Result">${esc(h.reason)}</td><td data-l="Price %" class="num ${cls(h.pnl)}"><b>${pct(h.pnl)}</b></td><td data-l="5x %" class="num ${cls(h.pnl)}">${pct(h.pnl*5)}</td></tr>`).join(''):'<tr><td colspan="8" class="neu">No closed trades yet.</td></tr>';
+  try{renderLearn()}catch(e){}
+}
+
+function renderLearn(){
+  const el=$('learn');if(!el)return;const L=BOT.learn,SH=BOT.shadowHist||[],OP=Object.values(BOT.shadow||{}).filter(Boolean);
+  if(!L&&!SH.length&&!OP.length){el.innerHTML='<p style="color:var(--mute);margin:0">No learning trades yet. When a rule skips a signal, the bot paper-trades it here to check whether the rule really helps.</p>';return}
+  const R=x=>x==null?'—':(x>=0?'+':'')+x.toFixed(2)+'R';
+  const rules=L?Object.values(L.rules||{}).sort((a,b)=>b.n-a.n):[];
+  const A=L&&L.ai;
+  el.innerHTML=`<p style="color:var(--mute);margin:0 0 8px">Each rule's skipped trades are followed to the end. If a rule's skipped trades keep losing, the rule is protecting you; if they keep winning, it may be too strict. Closed learning trades also train the bot's model.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Rule that skipped it</th><th>Trades</th><th>In profit</th><th>Avg per trade</th><th>So far</th></tr></thead><tbody>${rules.length?rules.map(g=>`<tr><td>${esc(g.label)}</td><td>${g.n}</td><td>${Math.round(g.win/g.n*100)}%</td><td class="${cls(g.avg)}">${R(g.avg)}</td><td>${g.n<20?'Too few yet':g.avg>0.1?'May be blocking good trades':g.avg<-0.1?'Protecting you':'No clear difference'}</td></tr>`).join(''):'<tr><td colspan="5" style="color:var(--mute)">None closed yet</td></tr>'}</tbody></table></div>
+  <p style="margin:8px 0">Real trades for comparison: ${L&&L.real&&L.real.n?`${L.real.n} trades, ${Math.round(L.real.win/L.real.n*100)}% in profit, avg <b class="${cls(L.real.avg)}">${R(L.real.avg)}</b>`:'—'}${A&&A.on?` · 🤖 AI reviewer (test mode): right ${A.right} of ${A.n}${A.takeN?`, its "take" picks avg ${R(A.takeAvg)}`:''}${A.skipN?`, its "skip" picks avg ${R(A.skipAvg)}`:''}`:''}</p>
+  ${OP.length?`<p style="margin:8px 0 4px;color:var(--mute)">Open now: ${OP.map(s=>`${esc(ASSETS[s.asset]?ASSETS[s.asset].label:s.asset)} ${s.tf} ${s.side>0?'long':'short'} @ ${fp(s.entry,s.asset)} (${esc(s.why)})`).join(' · ')}</p>`:''}
+  ${SH.length?`<div class="scroll"><table class="stack"><thead><tr><th>Opened</th><th>Market</th><th>Side</th><th>Skipped because</th><th>Result</th><th>R after fees</th>${A&&A.on?'<th>AI said</th>':''}</tr></thead><tbody>${SH.slice(0,15).map(h=>`<tr><td>${when(h.opened)}</td><td><b>${esc(ASSETS[h.asset]?ASSETS[h.asset].label:h.asset)}</b></td><td class="${h.side>0?'up':'dn'}">${h.side>0?'Long':'Short'} · ${esc(h.tf)}</td><td>${esc(h.why||'')}</td><td>${esc(h.out)}</td><td class="${cls(h.net)}">${R(h.net)}</td>${A&&A.on?`<td>${h.ai?`${h.ai.take?'Take':'Skip'} ${h.ai.conf}%`:'—'}</td>`:''}</tr>`).join('')}</tbody></table></div>`:''}`;
 }
 
 /* ---------- scanner ---------- */
