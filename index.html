@@ -382,6 +382,18 @@ canvas{width:100%;display:block;background:var(--card);border-radius:12px;touch-
 .ml-yrs div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;font-size:10px;color:var(--t-mute);height:100%}
 .ml-yrs i{display:block;width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#22d39a,#0f7a55)}
 .ml-feed{margin-top:16px}
+.ml-why{margin-top:10px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-p2)}
+.ml-why>summary{list-style:none;cursor:pointer;padding:9px 12px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;min-height:40px}
+.ml-why>summary::-webkit-details-marker{display:none}.ml-why>summary::after{content:'▾';color:var(--t-mute)}.ml-why[open]>summary::after{content:'▴'}
+.ml-why .in{padding:0 12px 12px;font-size:13px}
+.ml-steps{counter-reset:s;margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.ml-steps li{counter-increment:s;display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start}
+.ml-steps li::before{content:counter(s);width:20px;height:20px;border-radius:50%;background:#2a2340;color:#c4b5fd;font-size:11px;font-weight:700;display:grid;place-items:center}
+.ml-drv{display:grid;grid-template-columns:minmax(0,1fr) 120px 58px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--t-line);font-size:12px}
+.ml-drv:last-child{border-bottom:0}.ml-drv small{display:block;color:var(--t-mute);font-size:11px}
+.ml-eff{position:relative;height:8px;background:var(--t-bg);border-radius:999px}.ml-eff i{position:absolute;top:0;bottom:0;border-radius:999px}.ml-eff b{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#3a4250}
+.ml-calc{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px}.ml-calc dt{color:var(--t-mute)}.ml-calc dd{margin:0;font-family:"JetBrains Mono",monospace;text-align:right}
+.ml-all{width:100%;font-size:12px}.ml-all td{padding:4px 6px!important}
 .ml-feed ol{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto;border:1px solid var(--t-line);border-radius:12px;background:var(--t-p)}
 .ml-feed li{display:grid;grid-template-columns:28px 92px minmax(0,1fr);gap:8px;padding:9px 12px;border-bottom:1px solid var(--t-line);font-size:13px;align-items:start}
 .ml-feed li:last-child{border-bottom:0}
@@ -424,6 +436,28 @@ function bar(lbl,v,th){const lo=-1,hi=1,pos=x=>Math.max(0,Math.min(100,(x-lo)/(h
  return `<div class="ml-bar"><span>${lbl}</span><div class="ml-track" role="img" aria-label="${lbl} expected ${Rr(v)}"><i class="z"></i><i class="f" style="left:${Math.min(z,p)}%;width:${Math.abs(p-z)}%;background:${ok?'var(--t-up)':v>=0?'#4b6b8f':'#7a3b45'}"></i><i class="th" style="left:${pos(th)}%"></i></div><b class="mono ${ok?'up':v<0?'dn':''}">${Rr(v)}</b></div>`}
 function spark(rs,th){if(!rs||rs.length<2)return '';const pts=rs.slice(0,48).reverse().map(r=>Math.max(r.pL,r.pS)),W=300,H=56,lo=Math.min(-0.6,...pts),hi=Math.max(0.6,th+0.1,...pts),y=v=>H-4-(v-lo)/(hi-lo)*(H-8),x=i=>i/(pts.length-1)*W;
  return `<svg class="ml-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Best expected result over the last ${pts.length} candles"><line x1="0" x2="${W}" y1="${y(th)}" y2="${y(th)}" stroke="#f0b90b" stroke-dasharray="4 4" stroke-width="1"/><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#3a4250" stroke-width="1"/><polyline fill="none" stroke="#a78bfa" stroke-width="2" points="${pts.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/>${pts.map((v,i)=>v>=th?`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="#16c784"/>`:'').join('')}</svg>`}
+const OPEN=new Set();document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.mlw){d.open?OPEN.add(d.dataset.mlw):OPEN.delete(d.dataset.mlw)}},true);
+function why(lane,r,th){const X=ML.explain&&ML.explain[lane];if(!X)return '';const c=X.calc,long=r.pL>=r.pS,side=long?'long':'short',best=long?r.pL:r.pS,base=long?X.baseL:X.baseS,key=long?'eL':'eS';
+ const top=[...X.feats].sort((a,b)=>Math.abs(b[key])-Math.abs(a[key])).slice(0,7),mx=Math.max(0.05,...top.map(f=>Math.abs(f[key])));
+ const val=f=>f.k==='dow'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][f.v]||f.v:f.k==='hour'?String(f.v).padStart(2,'0')+':00 UTC':(f.v>0&&f.unit===' ATR'?'+':'')+f.v.toFixed(f.unit==='%'||f.unit==='x'?2:Math.abs(f.v)>=10?1:2)+f.unit;
+ const pctTxt=f=>f.k==='dow'||f.k==='hour'?'':f.pct>=85?'very high':f.pct>=65?'high':f.pct<=15?'very low':f.pct<=35?'low':'normal';
+ const drv=top.map(f=>{const e=f[key],w=Math.abs(e)/mx*50;return `<div class="ml-drv"><div>${E(f.name)}<small>${val(f)}${pctTxt(f)?` · ${pctTxt(f)} (${f.pct>=50?`higher than ${Math.min(99,f.pct)}%`:`lower than ${Math.min(99,100-f.pct)}%`} of history)`:''}</small></div><div class="ml-eff" role="img" aria-label="${E(f.name)} moved the ${side} estimate ${Rr(e)}"><b></b><i style="${e>=0?`left:50%;width:${w}%;background:var(--t-up)`:`right:50%;width:${w}%;background:var(--t-dn)`}"></i></div><span class="mono ${e>=0?'up':'dn'}" style="text-align:right">${Rr(e)}</span></div>`}).join('');
+ const k=`${lane}`;
+ return `<details class="ml-why" data-mlw="${k}" ${OPEN.has(k)?'open':''}><summary>🔍 How it decided this candle</summary><div class="in">
+ <div class="ml-k">The calculation</div><ol class="ml-steps">
+  <li><div>Measured <b>32 things</b> about the ${lane} candle that closed at ${P(r.close)} (momentum, trend, volatility, volume, time…).</div></li>
+  <li><div>Retrained on <b>${Number(c.trainRows).toLocaleString()}</b> finished past trades since 2018 (${c.secs}s), then asked: what would a long and a short make after fees?</div></li>
+  <li><div>An average candle would give long <b class="mono">${Rr(X.baseL)}</b>, short <b class="mono">${Rr(X.baseS)}</b>. This candle: long <b class="mono ${r.pL>=th?'up':''}">${Rr(r.pL)}</b>, short <b class="mono ${r.pS>=th?'up':''}">${Rr(r.pS)}</b>.</div></li>
+  <li><div>Best side is <b>${side}</b> at ${Rr(best)} ${best>=th?`≥`:`&lt;`} the ${Rr(th)} needed → <b class="${best>=th?'up':''}">${best>=th?'trade':'wait'}</b>.</div></li></ol>
+ <div class="ml-k">What moved the ${side} estimate (vs an average candle, ${Rr(base)})</div>${drv}
+ <div class="mu" style="font-size:11px;margin-top:4px">Each bar: how much the estimate changes if that one measurement were at its usual value. They interact, so they don't add up exactly.</div>
+ <div class="ml-k">Trade size if it trades</div><dl class="ml-calc">
+  <dt>BTC price</dt><dd>${P(c.price)}</dd><dt>ATR (average candle range)</dt><dd>${P(c.atr)}</dd>
+  <dt>Stop = 1.5 × ATR</dt><dd>${P(c.stopDist)} (${c.stopPct.toFixed(2)}%)</dd><dt>TP1 / TP2 = 1.5 / 3 × ATR</dt><dd>${P(c.stopDist)} / ${P(c.stopDist*2)}</dd>
+  <dt>Risk = ${c.riskPct}% × ${U(c.balance)}</dt><dd>${U(c.risk)}</dd><dt>Size = risk ÷ stop %</dt><dd>${U(c.size)} (${c.lev}x)</dd>
+  <dt>Fees 0.1% of size</dt><dd>${U(c.size*0.001)} = ${c.feeR.toFixed(2)}R</dd></dl>
+ <details style="margin-top:8px"><summary class="mu" style="font-size:12px;min-height:32px">All 32 measurements</summary><table class="ml-all"><tbody>${X.feats.map(f=>`<tr><td>${E(f.name)}</td><td class="mono" style="text-align:right">${val(f)}</td><td class="mu">${pctTxt(f)}</td><td class="mono ${f.eL>=0?'up':'dn'}" title="effect on long">L ${Rr(f.eL)}</td><td class="mono ${f.eS>=0?'up':'dn'}" title="effect on short">S ${Rr(f.eS)}</td></tr>`).join('')}</tbody></table></details>
+ </div></details>`}
 function tradeBox(t,lane){const p=price()||t.entry,L=t.side>0,r0=Math.abs(t.entry-t.sl0),rr=x=>t.side*(x-t.entry)/r0,R=t.tp1Hit?0.5*rr(t.tp1)+0.5*rr(p):rr(p),fee=t.notional*0.001,usd=R*t.risk-fee;
  const lo=Math.min(t.sl0,t.tp2,p),hi=Math.max(t.sl0,t.tp2,p),pos=x=>((x-lo)/(hi-lo||1)*100).toFixed(1),hrs=lane==='4h'?192:48,left=Math.max(0,t.opened+hrs*36e5-Date.now());
  return `<div class="ml-trade"><div class="ml-tt"><span class="side ${L?'L':'S'}">${L?'LONG':'SHORT'} · ${E(lane)}</span><span class="pnl mono ${usd>=0?'up':'dn'}">${usd>=0?'+':''}${U(usd)}</span></div>
@@ -438,10 +472,11 @@ function render(){if(!ML)return;const th=(ML.settings&&ML.settings.threshold)??0
  REST(th,W,S,pl)}
 function lanes(th){return ['1h','4h'].map(lane=>{const r=ML.read&&ML.read[lane],t=ML.open&&ML.open[lane];if(!r)return `<div class="ml-card"><h3>BTC ${lane}<small>waiting for the first ${lane} candle</small></h3></div>`;
   const best=Math.max(r.pL,r.pS),go=!t&&best>=th;
-  return `<div class="ml-card"><h3>BTC ${lane}<small>candle closed ${tm(r.t)}</small></h3>
+  return `<div class="ml-card"><h3>BTC ${lane}<small>candle closed ${tm(r.t)}</small></h3><div class="mu" style="font-size:12px">Next analysis: the ${lane} candle closes in <b class="mono" data-nc="${lane==='4h'?4:1}">—</b> (checked within 15 min)</div>
    <div class="ml-k">What the model expects after fees</div>${bar('Long',r.pL,th)}${bar('Short',r.pS,th)}
    <div class="ml-dec ${t||go?'go':''}">${t?'📌 Holding an open trade':best>=th?'✅ Opened '+(r.pL>=r.pS?'LONG':'SHORT'):`⏸ Waiting: best is ${Rr(best)}, needs ${Rr(th)}`}<div class="mu" style="font-size:12px;margin-top:3px">Retrained on ${Number(r.train||0).toLocaleString()} past trades in ${r.secs}s · BTC ${P(r.close)}</div></div>
    ${spark(ML.readings&&ML.readings[lane],th)}<div class="mu" style="font-size:11px">Best expected result per candle (purple) vs the +${th.toFixed(2)}R line (yellow). Green dots = trade signals.</div>
+   ${why(lane,r,th)}
    ${t?tradeBox(t,lane):''}</div>`}).join('')}
 function REST(th,W,S,pl){
  el('ml-wal').innerHTML=`<div class="ml-k" style="margin-top:0">Bot 2 paper wallet</div><div class="bal ${pl>=0?'up':'dn'}">${U(W.balance||0)}</div><div class="mu" style="font-size:12px">${pl>=0?'+':''}${U(pl)} since start (${U(W.start||0)}) · risk ${(ML.settings&&ML.settings.riskPct)||2}% per trade</div>
@@ -455,7 +490,7 @@ function REST(th,W,S,pl){
  el('ml-feed').innerHTML=F.length?F.map(f=>{const k=f.t+f.kind+f.lane,isNew=!first&&!seen.has(k);seen.add(k);return `<li class="${isNew?'new':''}"><span class="ic">${icons[f.kind]||'•'}</span><time datetime="${new Date(f.t).toISOString()}">${tm(f.t)}</time><div>${f.lane?`<span class="ln">${E(f.lane)}</span>`:''}${E(f.text)}</div></li>`}).join(''):'<li><span class="ic">⏳</span><time></time><div class="mu">No actions yet.</div></li>';
  if(first)first=false;
  const Hs=ML.hist||[];el('ml-hist').tBodies[0].innerHTML=Hs.length?Hs.slice(0,50).map(h=>`<tr><td>${tm(h.opened)}</td><td>${E(h.lane)}</td><td class="${h.side>0?'up':'dn'}">${h.side>0?'Long':'Short'}</td><td class="mono">${P(h.entry)}</td><td class="mono">${P(h.exit)}</td><td>${E(h.why)}</td><td class="mono ${h.R>=0?'up':'dn'}">${Rr(h.R)}</td><td class="mono ${h.pnl>=0?'up':'dn'}">${U(h.pnl)}</td></tr>`).join(''):'<tr><td colspan="8" class="mu">No closed trades yet.</td></tr>'}
-function tick(){if(!ML)return;const nx=ML.updated+15*60e3,s=Math.max(0,Math.round((nx-Date.now())/1000));el('ml-next').innerHTML=s>0?`Next check in <b class="mono">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</b>`:'<b>Checking now…</b>';
+function tick(){for(const x of document.querySelectorAll('[data-nc]')){const h=+x.dataset.nc*36e5,n=Math.ceil(Date.now()/h)*h,s=Math.round((n-Date.now())/1000);x.textContent=`${Math.floor(s/3600)?Math.floor(s/3600)+'h ':''}${Math.floor(s%3600/60)}m ${String(s%60).padStart(2,'0')}s`}if(!ML)return;const nx=ML.updated+15*60e3,s=Math.max(0,Math.round((nx-Date.now())/1000));el('ml-next').innerHTML=s>0?`Next check in <b class="mono">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</b>`:'<b>Checking now…</b>';
  if(ML.open&&Object.keys(ML.open).length&&Date.now()%5000<1000)el('ml-lanes').innerHTML=lanes((ML.settings&&ML.settings.threshold)??0.3)}
 load();setInterval(load,60e3);setInterval(tick,1000);
 })();
