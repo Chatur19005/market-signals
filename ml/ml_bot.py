@@ -238,17 +238,42 @@ def build(a):
     return dict(X=Xm, yL=yL, yS=yS, xL=xL, xS=xS, t=t[idx], c=c[idx], atr=A[idx], rows=rows)
 
 
+LABELS = {'r1': 'Move in the last candle', 'r3': 'Move over 3 candles', 'r6': 'Move over 6 candles', 'r12': 'Move over 12 candles',
+          'r24': 'Move over 24 candles', 'r48': 'Move over 48 candles', 'r96': 'Move over 96 candles', 'rsi14': 'RSI (14)', 'rsi6': 'Fast RSI (6)',
+          'macdh': 'MACD momentum', 'd20': 'Distance from EMA 20', 'd50': 'Distance from EMA 50', 'd200': 'Distance from EMA 200',
+          's20': 'EMA 20 slope', 's50': 'EMA 50 slope', 'atrp': 'Volatility (ATR %)', 'atrRatio': 'Volatility vs normal', 'bbPos': 'Position in Bollinger Bands',
+          'bbW': 'Bollinger Band width', 'adx': 'Trend strength (ADX)', 'er20': 'Straightness of the move (20)', 'er50': 'Straightness of the move (50)',
+          'vr1': 'Volume vs average', 'vr5': 'Recent volume vs average', 'hiDist': 'Distance below the 2-day high', 'loDist': 'Distance above the 2-day low',
+          'hour': 'Hour of day (UTC)', 'dow': 'Day of week', 'wickU': 'Upper wick', 'wickD': 'Lower wick', 'body': 'Candle body', 'vol24_168': 'Recent vs weekly volatility'}
+UNITS = {'rsi14': '', 'rsi6': '', 'adx': '', 'atrp': '%', 'bbW': '%', 'hour': '', 'dow': '', 'bbPos': '', 'er20': '', 'er50': '', 'vr1': 'x', 'vr5': 'x', 'atrRatio': 'x', 'vol24_168': 'x'}
+
+
 def train_predict(d, leaf):
-    """Train on every past trade that has finished; predict the newest candle."""
+    """Train on every past trade that has finished; predict the newest candle and explain the prediction."""
     rows = d['rows']
     ok = (np.arange(rows) < rows - 1) & (d['xL'] < rows - 1) & (d['xS'] < rows - 1)
-    preds = []
+    Xtr, x = d['X'][ok], d['X'][-1:]
+    preds, models = [], []
     for y in (d['yL'], d['yS']):
         m = HistGradientBoostingRegressor(max_iter=150, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=leaf,
                                           l2_regularization=1.0, random_state=0)
-        m.fit(d['X'][ok], np.clip(y[ok], -1.5, 1.6))
-        preds.append(float(m.predict(d['X'][-1:])[0]))
-    return preds[0], preds[1], int(ok.sum())
+        m.fit(Xtr, np.clip(y[ok], -1.5, 1.6))
+        preds.append(float(m.predict(x)[0]))
+        models.append(m)
+    # explanation: each measurement's value, how unusual it is (percentile in history), and how much it moved the
+    # long / short prediction (prediction now minus prediction with that one measurement set to its usual value)
+    med = np.median(Xtr, axis=0)
+    probe = np.repeat(x, len(NAMES), axis=0)
+    probe[np.arange(len(NAMES)), np.arange(len(NAMES))] = med
+    effL = preds[0] - models[0].predict(probe)
+    effS = preds[1] - models[1].predict(probe)
+    feats = []
+    for i, n in enumerate(NAMES):
+        v = float(x[0, i])
+        pct = float((Xtr[:, i] < v).mean() * 100)
+        feats.append({'k': n, 'name': LABELS[n], 'v': round(v, 3), 'unit': UNITS.get(n, ' ATR'), 'pct': round(pct), 'eL': round(float(effL[i]), 3), 'eS': round(float(effS[i]), 3)})
+    base = [float(models[0].predict(med[None, :])[0]), float(models[1].predict(med[None, :])[0])]
+    return preds[0], preds[1], int(ok.sum()), {'feats': feats, 'baseL': round(base[0], 3), 'baseS': round(base[1], 3)}
 
 
 # ---------------------------------------------------------------- state, telegram
@@ -372,7 +397,7 @@ def main():
             continue
         t0 = time.time()
         d = build(a)
-        pL, pS, n_train = train_predict(d, 300 if lane == '1h' else 100)
+        pL, pS, n_train, why = train_predict(d, 300 if lane == '1h' else 100)
         secs = round(time.time() - t0, 1)
         st['lastEval'][lane] = last_t
         atr = float(d['atr'][-1])
@@ -381,6 +406,10 @@ def main():
         candle_end = last_t + mult * H
         reading = {'t': candle_end, 'pL': round(pL, 3), 'pS': round(pS, 3), 'close': float(a[-1, 4]), 'atr': atr, 'train': n_train, 'secs': secs}
         st['readings'][lane] = ([reading] + st['readings'].get(lane, []))[:96]
+        bal = st['wallet']['balance']; sd = 1.5 * atr; risk = bal * RISK_PCT / 100; stop_pct = sd / last_price * 100; size = risk / (stop_pct / 100)
+        st.setdefault('explain', {})[lane] = {**why, 'calc': {'price': last_price, 'atr': round(atr, 2), 'stopDist': round(sd, 2), 'stopPct': round(stop_pct, 3),
+            'balance': round(bal, 2), 'riskPct': RISK_PCT, 'risk': round(risk, 2), 'size': round(size, 2), 'lev': max(1, min(MAX_LEV, math.ceil(size / max(1e-9, bal / 3)))),
+            'feeR': round(FEE_PCT / stop_pct, 3), 'th': TH, 'trainRows': n_train, 'candles': int(len(a)), 'secs': secs}}
         if lane in st['open']:
             decision = 'holding the open trade'
         elif exp >= TH:
