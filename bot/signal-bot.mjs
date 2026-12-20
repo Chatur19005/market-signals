@@ -21,6 +21,8 @@ const BN_SECRET = (process.env.BINANCE_DEMO_SECRET || '').trim();
 const BN_BASE = process.env.BINANCE_TEST_BASE || 'https://demo-fapi.binance.com';                        // Binance Futures DEMO only (virtual funds)
 const RISK_PCT = Number(process.env.RISK_PCT ?? 1);                     // % of demo balance lost if the stop is hit
 const WALLET_START = Number(process.env.WALLET_START ?? 100);           // practice wallet (USD), paper only
+const AI_KEY = (process.env.ANTHROPIC_API_KEY || '').trim();                // optional: Claude reviews each signal (test mode, never blocks trades)
+const AI_MODEL = process.env.AI_MODEL || 'claude-haiku-5-5';
 const MIN_RR = Number(process.env.MIN_RR ?? 2);                         // only take trades whose final target (TP2) pays at least this many times the risk
 const rrOf = (t, x) => { const r = Math.abs(t.entry - t.sl); return r > 0 ? Math.abs(x - t.entry) / r : 0; };
 const rrTxt = t => `⚖️ Risk:Reward TP1 1:${rrOf(t, t.tp1).toFixed(1)} · TP2 1:${rrOf(t, t.tp2).toFixed(1)} (half at TP1, rest at TP2 ≈ 1:${(0.5 * rrOf(t, t.tp1) + 0.5 * rrOf(t, t.tp2)).toFixed(1)})`;
@@ -378,7 +380,7 @@ for (const k of KEYS) {
 console.log('Sources:', JSON.stringify(srcs));
 // 3) Self-tuning, once a day per lane: try stop / target sizes on the older 70% of history, keep a new setting
 // only if it also beats the standard one (stop 1.5 ATR, TP1 1.5, TP2 3) on the newest 30% it was not tuned on.
-state.tune ??= {}; state.live ??= [];
+state.tune ??= {}; state.live ??= []; state.shadow ??= {}; state.shadowHist ??= []; state.shadowLive ??= [];
 const GRID = [[1, 1], [1, 1.5], [1, 2], [1.5, 1], [1.5, 1.5], [1.5, 2], [2, 1.5], [2, 2], [2, 3]].filter(([sl, tp]) => 2 * tp / sl >= MIN_RR - 1e-9 || (sl === 1.5 && tp === 1.5));
 const meanRet = l => l.length ? l.reduce((x, t) => x + t.ret, 0) / l.length : -Infinity;
 const tuneOf = id => { const T = state.tune[id]; return T && 2 * T.tp / T.sl >= MIN_RR - 1e-9 ? T : { sl: 1.5, tp: 1.5 }; };
@@ -422,7 +424,7 @@ const filtOf = id => RULES((LANES.find(l => l.id === id) || {}).tf || TF);
 // success chances then describe only the trades the filters let through
 for (const L of LANES) { const key = L.tf === TF ? L.k : L.k + '|' + L.tf; if (testsAll[key]) tests[key] = testsAll[key].filter(x => x.hd !== -x.dir && passes(x, filtOf(L.id))); }
 // 2) learning from its own trades: every closed bot trade (with what the market looked like at entry) joins training, counted 3 times
-const ownTrain = state.live.filter(x => x.f).flatMap(x => [x, x, x]);
+const ownTrain = [...state.live.filter(x => x.f).flatMap(x => [x, x, x]), ...state.shadowLive.filter(x => x.f)];   // + learning trades (skipped signals), counted once
 const MODEL = trainModel([...KEYS.flatMap(k => testsAll[k] || []), ...ownTrain]);
 if (MODEL) console.log(`Model: ${MODEL.n} past signals, newest ${MODEL.test} test: right ${(MODEL.acc * 100).toFixed(0)}% vs ${(MODEL.accBase * 100).toFixed(0)}% guessing, Brier ${MODEL.brier.toFixed(3)} vs ${MODEL.brierBase.toFixed(3)}${MODEL.useful ? ' (used)' : ' (not better than history, not used)'}`);
 const modelP = (k, dir) => { if (!MODEL || !data[k][TF]) return null; const f = featNow(data[k][TF], dir); return f ? MODEL.model.p(f) : null; };
@@ -471,6 +473,52 @@ for (const L of LANES) {
   }
   const otf = t.tf || TF;
   if (!closed && data[k][otf]) { const a = analyze(data[k][otf]); if (a.dir === -t.side) close(id, `Signal flipped (${otf})`, a.p); }
+}
+// 1a) LEARNING TRADES: signals the safety rules skipped are paper-traded here (never real, never in the wallet),
+//     so the bot can see whether each rule really protects it. Same stop / TP1 / TP2 / flip / 48-candle rules as real trades.
+for (const [id, s] of Object.entries(state.shadow)) { if (!s) continue;
+  const k = s.asset, fine = data[k]['15m'] || data[k][s.tf]; if (!fine) continue;
+  let out = null, px;
+  for (const b of fine.filter(b => b.t > s.last)) { s.last = b.t;
+    if (s.side > 0 ? b.l <= s.sl : b.h >= s.sl) { out = s.tp1Hit ? 'TP1, then stop at entry' : 'Stop-loss'; px = s.sl; break; }
+    if (!s.tp1Hit && (s.side > 0 ? b.h >= s.tp1 : b.l <= s.tp1)) { s.tp1Hit = true; s.sl = s.entry; }
+    if (s.side > 0 ? b.h >= s.tp2 : b.l <= s.tp2) { out = 'TP2'; px = s.tp2; break; } }
+  if (!out && data[k][s.tf]) { const a = analyze(data[k][s.tf]); if (a.dir === -s.side) { out = 'Signal flipped'; px = a.p; } else if (Date.now() - s.opened > 48 * TFMS[s.tf]) { out = 'Time limit'; px = a.p; } }
+  if (out) shadowClose(id, out, px); }
+function shadowClose(id, out, px) {
+  const s = state.shadow[id], r0 = Math.abs(s.entry - s.sl0) || 1, rr = x => s.side * (x - s.entry) / r0;
+  const R = s.tp1Hit ? 0.5 * rr(s.tp1) + 0.5 * rr(px) : rr(px), net = R - 0.1 / (r0 / s.entry * 100);
+  state.shadowHist.unshift({ id, asset: s.asset, tf: s.tf, side: s.side, entry: s.entry, exit: px, out, why: s.why, rules: s.rules, R: +R.toFixed(3), net: +net.toFixed(3), opened: s.opened, closed: Date.now(), ai: s.ai || null });
+  state.shadowHist = state.shadowHist.slice(0, 400);
+  if (s.f) { state.shadowLive.push({ t: s.opened, k: s.asset, tf: s.tf, dir: s.side, sc: Math.min(5, Math.abs(s.score)), f: s.f, t1: s.tp1Hit ? 1 : 0, t2: out === 'TP2' ? 1 : 0, R, ret: tradePnl(s, px) - 0.1, own: false }); state.shadowLive = state.shadowLive.slice(-1500); }
+  state.shadow[id] = null;
+}
+async function shadowOpen(L, a, bars, rules, why) {
+  const id = L.id; if (state.shadow[id] || state.opens[id] || !a || !a.dir) return;
+  const TU = tuneOf(id), pl = plan(a, a.p, TU.sl, TU.tp); if (!pl) return;
+  const fine = data[L.k]['15m'] || bars;
+  const s = { ...pl, sl0: pl.sl, asset: L.k, tf: L.tf, opened: Date.now(), last: fine.at(-1).t, score: a.score, label: a.label, rules, why, tp1Hit: false, f: featNow(bars, a.dir) };
+  s.ai = await aiReview(L.k, L.tf, a, pl, why, bars);
+  state.shadow[id] = s; console.log(`Learning trade: ${id} ${a.dir > 0 ? 'long' : 'short'} (skipped: ${why})`);
+}
+// Optional AI reviewer (only with an ANTHROPIC_API_KEY secret). It only gives an opinion; its record is tracked
+// on real and learning trades, and it never blocks or opens a trade.
+let aiCalls = 0;
+async function aiReview(k, tf, a, pl, why, bars) {
+  if (!AI_KEY || aiCalls >= 6) return null; aiCalls++;
+  const I = indic(bars), i = bars.length - 1, n = x => +(+x).toPrecision(6);
+  const info = { market: ASSETS[k].label, timeframe: tf, direction: a.dir > 0 ? 'long' : 'short', signal_score: a.score, signal_reasons: a.why, rsi: Math.round(a.rsi), adx: Math.round(I.X[i]), efficiency_ratio: +erAt(I.c, i).toFixed(2),
+    entry: n(pl.entry), stop: n(pl.sl), tp1_half: n(pl.tp1), tp2: n(pl.tp2), last_30_closes_oldest_first: bars.slice(-30).map(b => n(b.c)), skipped_by_safety_rule: why || null };
+  const prompt = `You review one paper-trade signal from a small rule-based crypto/commodity trading bot. Fees are 0.1% per round trip. After TP1 half is closed and the stop moves to entry. Judge only from the data given; do not invent news.
+Data: ${JSON.stringify(info)}
+Reply with JSON only, no other text: {"take": true or false, "confidence": 0-100, "reason": "one short sentence"}`;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: AbortSignal.timeout(25000), headers: { 'x-api-key': AI_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: AI_MODEL, max_tokens: 200, messages: [{ role: 'user', content: prompt }] }) });
+    if (!r.ok) { console.log('AI review failed: HTTP', r.status); return null; }
+    const j = await r.json(), txt = (j.content || []).map(c => c.text || '').join(''), m = txt.match(/\{[\s\S]*\}/); if (!m) return null;
+    const v = JSON.parse(m[0]); return { take: !!v.take, conf: Math.max(0, Math.min(100, Math.round(+v.confidence || 0))), why: String(v.reason || '').slice(0, 160) };
+  } catch (e) { console.log('AI review error:', e.message); return null; }
 }
 function close(id, reason, exit) {
   const t = state.opens[id], k = t.asset || id; const pnl = tradePnl(t, exit);
@@ -580,22 +628,23 @@ for (const L of LANES) {
   const a = analyze(bars);
   if (a.dir === 0 || (LONG_ONLY && a.dir < 0)) continue;
   if (Date.now() - (state.lastClose[id] || 0) < 3 * TFMS[LTF]) continue;
-  const hi = TFS[TFS.indexOf(LTF) + 1]; if (hi && data[k][hi] && analyze(data[k][hi]).dir === -a.dir) continue;
-  if ((state.pause[id] || 0) > Date.now()) { console.log(`Paused: ${id} until ${localStamp(state.pause[id])}`); continue; }
+  const hi = TFS[TFS.indexOf(LTF) + 1]; if (hi && data[k][hi] && analyze(data[k][hi]).dir === -a.dir) { await shadowOpen(L, a, bars, ['hiTF'], `${hi} chart says the opposite`); continue; }
+  if ((state.pause[id] || 0) > Date.now()) { console.log(`Paused: ${id} until ${localStamp(state.pause[id])}`); await shadowOpen(L, a, bars, ['pause'], 'paused after 2 stop-losses in a row'); continue; }
   if (filtOf(id).length) { const Hb = hi && data[k][hi], IH = Hb && Hb.length > 60 ? indic(Hb) : null, jH = Hb ? Hb.length - 2 : -1, Ib = indic(bars), iL = bars.length - 1;
     const x = { dir: a.dir, sc: Math.min(5, Math.abs(a.score)), rsi: a.rsi, adx: Ib.X[iL], er: erAt(Ib.c, iL), vr: (() => { const va = sma(bars.map(b => b.v), 20, iL - 1); return va > 0 ? bars[iL].v / va : 1; })(),
       hd: IH ? analyze(Hb.slice(0, -1)).dir : 0, ht: IH && Number.isFinite(IH.e50[jH]) ? (IH.c[jH] > IH.e50[jH] ? 1 : -1) : 0 };
-    if (!passes(x, filtOf(id))) { console.log(`Filtered out: ${id} ${a.dir > 0 ? 'long' : 'short'} (${fTxt(filtOf(id))})`); continue; } }
+    if (!passes(x, filtOf(id))) { console.log(`Filtered out: ${id} ${a.dir > 0 ? 'long' : 'short'} (${fTxt(filtOf(id))})`); const fails = filtOf(id).filter(f => !FILTERS[f][1](x)); await shadowOpen(L, a, bars, fails, fails.map(f => ({ agree: 'higher timeframe not agreeing', chop: 'choppy market', spike: 'volume spike (chasing)', weak: 'Strong signal on 15m', adx: 'weak trend (ADX 20 or less)', steady: 'zig-zag market' })[f] || f).join(', ')); continue; } }
   const TU = tuneOf(id), pl = plan(a, a.p, TU.sl, TU.tp); const as = ASSETS[k];
-  if (rrOf(pl, pl.tp2) < MIN_RR - 1e-9) { console.log(`Skipped: ${id} R:R 1:${rrOf(pl, pl.tp2).toFixed(2)} at TP2 is below 1:${MIN_RR}`); continue; }
+  if (rrOf(pl, pl.tp2) < MIN_RR - 1e-9) { console.log(`Skipped: ${id} R:R 1:${rrOf(pl, pl.tp2).toFixed(2)} at TP2 is below 1:${MIN_RR}`); await shadowOpen(L, a, bars, ['rr'], `risk:reward below 1:${MIN_RR}`); continue; }
   state.opens[id] = { ...pl, asset: k, tf: LTF, opened: Date.now(), label: a.label, score: a.score, tp1Hit: false, bnTried: true, slm: TU.sl, tpm: TU.tp, f: featNow(bars, a.dir) };
   const o = odds(k, a, LTF), mp = LTF === TF ? modelP(k, a.dir) : null;
-  if (o.n >= 15 && (o.eR <= 0 || o.p < 0.45)) { console.log(`Skipped: ${id} ${a.dir > 0 ? 'long' : 'short'}, similar past signals ${Math.round(o.p * 100)}% / ${o.eR.toFixed(2)}R`); state.opens[id] = null; continue; }
+  if (o.n >= 15 && (o.eR <= 0 || o.p < 0.45)) { console.log(`Skipped: ${id} ${a.dir > 0 ? 'long' : 'short'}, similar past signals ${Math.round(o.p * 100)}% / ${o.eR.toFixed(2)}R`); state.opens[id] = null; await shadowOpen(L, a, bars, ['edge'], 'similar past signals lost money'); continue; }
   const oW = MODEL && MODEL.useful && mp != null ? { ...o, p: (o.p + mp) / 2 } : o;   // wallet uses history + model together when the model proved itself
   const ws = walletSize(state.opens[id], oW);
   state.opens[id].mp = mp; state.opens[id].r0 = Math.abs(state.opens[id].entry - state.opens[id].sl);
   if (!ws.skip) state.opens[id].w = { lev: ws.lev, notional: ws.notional, margin: ws.margin, risk: ws.risk };
   state.opens[id].prob = o.p; state.opens[id].rr1 = rrOf(pl, pl.tp1); state.opens[id].rr2 = rrOf(pl, pl.tp2);
+  state.opens[id].ai = await aiReview(k, LTF, a, pl, null, bars);
   const oddsTxt = `\n📈 Success chance: ${Math.round(o.p * 100)}% reach TP1 before the stop (${o.w} of ${o.n} past ${o.where} signals like this${o.n ? `, average ${o.eR >= 0 ? '+' : ''}${o.eR.toFixed(2)}R per trade` : ''})\nTP2 chance ${Math.round(o.p2 * 100)}%${mp != null ? `\n🤖 Model chance ${Math.round(mp * 100)}%${MODEL.useful ? '' : ' (model not yet better than history, shown for info)'}` : ''}${Number.isFinite(o.t1) ? `\n⏱ TP1 in about ${dur(o.t1 * TFMS[LTF])} (around ${localStamp(Date.now() + o.t1 * TFMS[LTF]).slice(11)} Sri Lanka time)` : ''}${Number.isFinite(o.t2) ? ` · TP2 in about ${dur(o.t2 * TFMS[LTF])}` : ''}`;
   const walTxt = ws.skip ? `\n💼 $${WALLET_START} wallet: skipped (${ws.skip}).` : `\n💼 $${WALLET_START} wallet: ${ws.lev}x, margin ${usd(ws.margin)}, size ${usd(ws.notional)}, loses ${usd(ws.risk)} (${ws.riskPct.toFixed(1)}%) if stopped\n${walletLine()}`;
   const bnTxt = LTF === TF ? await bnOpen(k, state.opens[id]) : null; Object.assign(pl, { entry: state.opens[id].entry, sl: state.opens[id].sl, tp1: state.opens[id].tp1, tp2: state.opens[id].tp2 });
@@ -675,6 +724,23 @@ if (ln.getUTCHours() === SUMMARY_HOUR && state.lastSummary !== today) {
   state.lastSummary = today;
 }
 
+// learning stats for the app page and the daily report
+{ const LBL = { hiTF: 'Bigger chart said the opposite', pause: 'Pause after 2 stop-losses', agree: 'Higher timeframe not agreeing', chop: 'Choppy market', spike: 'Volume spike (chasing)', weak: 'Strong signal on 15m', adx: 'Weak trend (ADX 20 or less)', steady: 'Zig-zag market', rr: 'Risk:reward too small', edge: 'Similar past signals lost' };
+  const SH = state.shadowHist, rules = {};
+  for (const h of SH) for (const r of h.rules || []) { const g = rules[r] ??= { label: LBL[r] || r, n: 0, win: 0, sum: 0 }; g.n++; if (h.net > 0) g.win++; g.sum += h.net; }
+  for (const g of Object.values(rules)) { g.avg = +(g.sum / g.n).toFixed(3); delete g.sum; }
+  const realR = state.hist.filter(h => h.r0 && h.entry).map(h => h.pnl / (h.r0 / h.entry * 100) - 0.1 / (h.r0 / h.entry * 100));
+  const withAI = [...SH.filter(h => h.ai), ...state.hist.filter(h => h.ai && h.r0).map(h => ({ ai: h.ai, net: h.pnl / (h.r0 / h.entry * 100) - 0.1 / (h.r0 / h.entry * 100) }))];
+  const tk = withAI.filter(h => h.ai.take), sk = withAI.filter(h => !h.ai.take), av = l => l.length ? +(l.reduce((x, h) => x + h.net, 0) / l.length).toFixed(3) : null;
+  state.learn = { at: Date.now(), n: SH.length, open: Object.values(state.shadow).filter(Boolean).length, rules,
+    real: { n: realR.length, win: realR.filter(x => x > 0).length, avg: realR.length ? +(realR.reduce((a, b) => a + b, 0) / realR.length).toFixed(3) : null },
+    ai: { on: !!AI_KEY, n: withAI.length, right: withAI.filter(h => h.ai.take === (h.net > 0)).length, takeN: tk.length, takeAvg: av(tk), skipN: sk.length, skipAvg: av(sk) } };
+  if (ln.getUTCHours() === SUMMARY_HOUR && state.lastLearnReport !== today && SH.length) { state.lastLearnReport = today;
+    const lines = Object.values(rules).sort((a, b) => b.n - a.n).map(g => `• ${g.label}: ${g.n} skipped trades, ${Math.round(g.win / g.n * 100)}% in profit, avg ${g.avg >= 0 ? '+' : ''}${g.avg.toFixed(2)}R${g.n >= 20 ? (g.avg > 0.1 ? ' → may be blocking good trades' : g.avg < -0.1 ? ' → rule is protecting you' : '') : ' (too few yet)'}`);
+    const A = state.learn.ai;
+    msgs.push(`📚 Learning trades (signals the rules skipped, paper only)
+${lines.join('\n')}
+Real trades for comparison: ${state.learn.real.n ? `${state.learn.real.n} trades, avg ${state.learn.real.avg >= 0 ? '+' : ''}${state.learn.real.avg.toFixed(2)}R` : 'none with R yet'}${A.on ? `\n🤖 AI reviewer (test mode): right ${A.right} of ${A.n}` : ''}\nRules change only after enough trades show a clear difference.`); } }
 for (const l of LANES) state.lastCheck[l.id] = Date.now();
 state.updated = localStamp(Date.now()) + ' (local)';
 if (TG_TOKEN && !state.tgWelcomed) { const chat = await tgChat(); if (chat) { msgs.unshift(`✅ Market signals connected.\nYou'll get BTC, ETH, SOL, LINK, ADA, gold and Brent oil alerts here: new trades, TP1/TP2/stop hits, best-setup changes and a daily summary at ${SUMMARY_HOUR}:00.\nOpen trades right now: ${KEYS.filter(k => state.opens[k]).map(k => `${ASSETS[k].label} ${state.opens[k].side > 0 ? 'long' : 'short'} from ${fp(state.opens[k].entry, k)}`).join('; ') || 'none'}`); state.tgWelcomed = true; } }
