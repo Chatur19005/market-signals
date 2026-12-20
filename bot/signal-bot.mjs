@@ -609,7 +609,10 @@ for (const L of LANES) {
 //    closes back above EMA20 -> buy. Mirror for sells. Stop 2x ATR(15m), TP1 0.6R (half, stop to entry), TP2 1.2R.
 //    Closed at 20:00 UTC (01:30 Sri Lanka) if still open. Backtest 16 Oct-18 Dec: TP2 reached about 1 in 3, about 2 in 3 ended without a loss.
 {
+  const GOLD_DAY_ON = process.env.GOLD_DAY === '1';   // off: last month's replay lost money (-5% at 1% risk)
   const GD = state.gday ??= {}, B15 = data.XAU && data.XAU['15m'], B1h = data.XAU && data.XAU['1h'], now = Date.now();
+  if (!GOLD_DAY_ON) { if (GD.intro && !GD.offNote) { GD.offNote = true; msgs.push(`🥇⏹ Gold day trade alerts are OFF. Replaying last month with a $1,000 wallet it would have lost about $54 at 1% risk per trade, so no more gold day trade messages.${GD.open ? ' The open gold day trade is cancelled.' : ''}`); GD.open = null; } }
+  else {
   const closed = (b, ms) => b ? b.filter(x => x.t + ms <= now) : [];
   const C15 = closed(B15, 9e5), C1h = closed(B1h, 36e5), utcH = t => { const d = new Date(t); return d.getUTCHours() + d.getUTCMinutes() / 60; };
   const dayOf = t => new Date(t).toISOString().slice(0, 10), lk = (x) => fp(x, 'XAU');
@@ -639,6 +642,7 @@ for (const L of LANES) {
         GD.open = g; GD.day = today; const m = x => pct((x / e - 1) * 100);
         msgs.push(`🥇 GOLD DAY TRADE: ${dir > 0 ? '🟢 BUY' : '🔴 SELL'} (XAU, 15m)\nWhy: 1h trend ${dir > 0 ? 'up' : 'down'}, price ${dir > 0 ? 'dipped' : 'rallied'} to the 15m EMA50 and turned back ${dir > 0 ? 'up' : 'down'}\nEntry ${lk(e)}\nStop ${lk(g.sl)} (${m(g.sl)})\nTP1 ${lk(g.tp1)} (${m(g.tp1)}) take half, then stop to entry\nTP2 ${lk(g.tp2)} (${m(g.tp2)}) · Risk:Reward 1:1.2\nClose by 01:30 Sri Lanka time if neither is hit.\nBacktest: TP2 about 1 in 3, no loss about 2 in 3.`); }
     }
+  }
   }
 }
 
