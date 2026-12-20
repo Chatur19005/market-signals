@@ -78,7 +78,7 @@ async function candles(k, tf, n = 300) {
     return j.map(r => ({ t: r.t, o: +r.o, h: +r.h, l: +r.l, c: +r.c, v: +r.v }));
   }]);
   for (const [name, f] of tries) {
-    try { const bars = (await f()).filter(b => Number.isFinite(b.c) && b.c > 0).sort((x, y) => x.t - y.t); if (bars.length > 60) return { bars, src: name }; errs.push(`${name}: only ${bars.length} bars`); }
+    try { const bars = (await f()).filter(b => Number.isFinite(b.c) && b.c > 0 && b.t + TFMS[tf] <= Date.now() + 5000).sort((x, y) => x.t - y.t); /* finished candles only, like the backtest */ if (bars.length > 60) return { bars, src: name }; errs.push(`${name}: only ${bars.length} bars`); }
     catch (e) { errs.push(`${name}: ${e.message}`); }
   }
   throw new Error(`${k} ${tf}: ` + errs.join(' | '));
