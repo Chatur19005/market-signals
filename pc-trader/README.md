@@ -36,5 +36,8 @@ Keep the window open. To stop, close the window or press **Ctrl+C**. Open trades
 | `MIN_CHANCE` | Skip trades whose past success chance is below this (0.5 = 50%) |
 | `DAILY_LOSS_LIMIT_PCT` | Stop opening trades for the day after losing this % |
 | `SKIP_STRONG` | `true` skips "Strong" signals |
+| `STRATEGY` | `pullback` (default): buy 1-minute dips inside a 15-minute uptrend, sell rallies in a downtrend. `signal`: the old 1-minute signal score |
+| `LIMIT_ORDERS` | `true` (default): post-only limit entry and limit take-profits for lower fees; the stop is still a market stop |
+| `ENTRY_WAIT_SEC` | seconds to wait for the entry limit order before cancelling it (default 60) |
 
 Keep `config.json` private: it holds your demo key. Do not upload it anywhere.
