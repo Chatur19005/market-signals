@@ -580,7 +580,7 @@ function analyze(bars,k=A){
   const label=score>=4?'Strong buy':score>=2?'Buy':score<=-4?'Strong sell':score<=-2?'Sell':'Neutral';
   return{bars,p,e20,e50,e200,B,atr:At[L],sup,res,V,score,label,dir:score>=2?1:score<=-2?-1:0,rsi:r,trend:up200};
 }
-function plan(a,p=a.p){const k=a.atr;
+function plan(a,p=a.p){const k=Math.min(a.atr,p*0.15);   // cap: on monthly candles 3x ATR can exceed the price itself
   if(a.dir>0)return{side:1,entry:p,sl:p-1.5*k,tp1:p+1.5*k,tp2:p+3*k};
   if(a.dir<0)return{side:-1,entry:p,sl:p+1.5*k,tp1:p-1.5*k,tp2:p-3*k};
   return null}

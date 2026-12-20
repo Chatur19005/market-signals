@@ -162,7 +162,7 @@ function analyze(bars,k=A){
   const label=score>=4?'Strong buy':score>=2?'Buy':score<=-4?'Strong sell':score<=-2?'Sell':'Neutral';
   return{bars,p,e20,e50,e200,B,atr:At[L],sup,res,V,score,label,dir:score>=2?1:score<=-2?-1:0,rsi:r,trend:up200};
 }
-function plan(a,p=a.p){const k=a.atr;
+function plan(a,p=a.p){const k=Math.min(a.atr,p*0.15);   // cap: on monthly candles 3x ATR can exceed the price itself
   if(a.dir>0)return{side:1,entry:p,sl:p-1.5*k,tp1:p+1.5*k,tp2:p+3*k};
   if(a.dir<0)return{side:-1,entry:p,sl:p+1.5*k,tp1:p-1.5*k,tp2:p-3*k};
   return null}
@@ -194,7 +194,7 @@ function featAt(I,bars,i,dir,sc,vr){const{c,e20,e50,e200,hist,R,At,B,X}=I,p=c[i]
 // Replay: every past Buy/Sell signal becomes a test trade (stop 1.5 ATR, TP1 1.5 ATR for half, TP2 3 ATR, stop to entry after TP1, 48 candles max).
 function replay(bars,MAXB=48,START=210){const I=indic(bars),out=[];
   for(let i=START;i<bars.length-1;i++){const s=scoreAt(I,bars,i);if(!s)continue;const dir=s.sc>=2?1:s.sc<=-2?-1:0;if(!dir)continue;
-    const p=I.c[i],k=I.At[i],tp1=p+dir*1.5*k,tp2=p+dir*3*k;let sl=p-dir*1.5*k,t1=0,t2=0,res=null;
+    const p=I.c[i],k=Math.min(I.At[i],p*0.15),tp1=p+dir*1.5*k,tp2=p+dir*3*k;let sl=p-dir*1.5*k,t1=0,t2=0,res=null;
     for(let j=i+1;j<Math.min(bars.length,i+1+MAXB);j++){const b=bars[j];
       if(dir>0?b.l<=sl:b.h>=sl){res=t1?0.5:-1;break}
       if(!t1&&(dir>0?b.h>=tp1:b.l<=tp1)){t1=j-i;sl=p}
@@ -272,6 +272,8 @@ const FEE=0.0005;   // 0.05% per side
 
 /* ---------- auto trades ---------- */
 const AT=Object.assign({on:true,conf:true,long:false,assets:Object.fromEntries(KEYS.map(k=>[k,true])),opens:{},hist:[],lastClose:{}},ls.get(CFG.store,{}));
+// repair trades saved before the cap: a target at or below zero is impossible
+for(const t of Object.values(AT.opens||{}))if(t&&(t.tp1<=0||t.tp2<=0||t.sl<=0)){const k=Math.min(Math.abs(t.entry-t.sl)/1.5,t.entry*0.15),s=t.side;Object.assign(t,{sl:t.tp1Hit?t.entry:t.entry-s*1.5*k,tp1:t.entry+s*1.5*k,tp2:t.entry+s*3*k})}
 const saveAT=()=>ls.set(CFG.store,AT);
 let toastT;function alertMsg(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',10000);
   try{if(window.Notification&&Notification.permission==='granted')new Notification(CFG.name,{body:m})}catch(e){}}
