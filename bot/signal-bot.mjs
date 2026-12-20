@@ -489,6 +489,15 @@ function close(id, reason, exit) {
     msgs[msgs.length - 1] += `\n💰 ${usd(net)} on ${usd(t.w.margin)} margin (${t.w.lev}x, fees ${usd(fees)})\n${walletLine()}`; }
   if (t.bn && !t.bn.done) bnLater.push([msgs.length - 1, () => bnClose(k, t)]);
 }
+// one-time review of open trades (20 Dec): close the ones likely to fail, protect the other
+if (state.review !== '2026-12-20') { state.review = '2026-12-20'; const notes = [];
+  const px = (k, tf) => { const b = data[k][tf] || data[k][TF]; return b && b[b.length - 1].c; };
+  const shut = (id, opened, why) => { const t = state.opens[id]; if (t && t.opened === opened && px(t.asset || id, t.tf)) close(id, 'Closed early on review: ' + why, px(t.asset || id, t.tf)); };
+  shut('BTC@15m', 1797737352927, 'it was a dip-buy against a falling 5m/15m chart and the 1h trend has turned down, so the stop is likely to be hit');
+  shut('BZ', 1797668624138, 'the 4h chart now says Sell (RSI 70), price has gone nowhere for 20 hours, and the oil market reopens Monday with gap risk');
+  const g = state.opens.XAU; if (g && g.opened === 1797668624126) { g.sl = g.entry; g.be = true;
+    notes.push(`🛡 GOLD 1h SHORT kept: the 1h and 4h charts still say Sell. Stop moved to entry ${fp(g.entry, 'XAU')} so it can't turn into a loss, except a weekend gap at Monday's open.`); }
+  msgs.push(...notes); }
 for (const [i, job] of bnLater.splice(0)) { const txt = await job(); if (txt) msgs[i] += '\n' + txt; }
 msgs.push(...pauseNote.splice(0));
 
