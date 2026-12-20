@@ -1,0 +1,54 @@
+name: ML bot (Bot 2)
+
+# Bot 2 keeps itself running like the signal bot: each run checks BTC every 15 minutes for about
+# 5.5 hours, then starts the next run itself. The schedule is only a backup if the chain stops.
+on:
+  schedule:
+    - cron: '22 */3 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write   # save Bot 2's state on the ml-state branch
+  actions: write    # start the next run
+
+concurrency:
+  group: ml-bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install machine-learning tools
+        run: pip install --quiet numpy scikit-learn
+
+      - name: Check BTC every 15 minutes (about 5.5 hours)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ML_THRESHOLD: '0.3'
+          ML_RISK_PCT: '2'
+          ML_WALLET: '100'
+          TZ_OFFSET_MIN: '330'
+        run: |
+          git config user.name "ml-bot"
+          git config user.email "ml-bot@users.noreply.github.com"
+          start=$SECONDS
+          while [ $((SECONDS - start)) -lt 19500 ]; do
+            bash ml/cycle.sh
+            wait=$((900 - (SECONDS - start) % 900)); [ $wait -lt 60 ] && wait=60
+            sleep $wait
+          done
+
+      - name: Start the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ml-bot.yml --ref main --repo "$GITHUB_REPOSITORY" || echo "Could not start the next run; the backup schedule will restart it"
