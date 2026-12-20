@@ -316,17 +316,17 @@
   "LINK": 1797701301771
  },
  "lastCheck": {
-  "BTC": 1797728330331,
-  "XAU": 1797728330331,
-  "BZ": 1797728330331,
-  "ETH": 1797728330331,
-  "SOL": 1797728330331,
-  "LINK": 1797728330331,
-  "ADA": 1797728330331,
-  "BTC@15m": 1797728330331
+  "BTC": 1797729229953,
+  "XAU": 1797729229953,
+  "BZ": 1797729229953,
+  "ETH": 1797729229953,
+  "SOL": 1797729229953,
+  "LINK": 1797729229953,
+  "ADA": 1797729229953,
+  "BTC@15m": 1797729229953
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-20 06:28 (local)",
+ "updated": "2026-12-20 06:43 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -356,7 +356,8 @@
   "n:McGlone Doubles Down on $10K Bitcoin Crash Call for 2027 - Bitcoin News": 1797708502958,
   "n:Michael Saylor's Net Worth Plunges to $2.9 Billion as Analyst Urges Strategy to Sell 350K Bitcoin - Benzinga": 1797708502958,
   "n:Bitcoin’s 31.6% plunge prompts advice to use tr... - Pluang": 1797716627955,
-  "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Irish Sun": 1797726527809
+  "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Irish Sun": 1797726527809,
+  "n:Bitcoin and Gold Price Plunge Reignites Tether Reserve Debate: \"We Have Capacity to Raise Capital\" - finance.biggo.com": 1797729228793
  },
  "lane:BTC@15m": true,
  "tune": {
