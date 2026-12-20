@@ -316,17 +316,17 @@
   "LINK": 1797701301771
  },
  "lastCheck": {
-  "BTC": 1797731029467,
-  "XAU": 1797731029467,
-  "BZ": 1797731029467,
-  "ETH": 1797731029467,
-  "SOL": 1797731029467,
-  "LINK": 1797731029467,
-  "ADA": 1797731029467,
-  "BTC@15m": 1797731029467
+  "BTC": 1797731929935,
+  "XAU": 1797731929935,
+  "BZ": 1797731929935,
+  "ETH": 1797731929935,
+  "SOL": 1797731929935,
+  "LINK": 1797731929935,
+  "ADA": 1797731929935,
+  "BTC@15m": 1797731929935
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-20 07:13 (local)",
+ "updated": "2026-12-20 07:28 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -358,7 +358,8 @@
   "n:Bitcoin’s 31.6% plunge prompts advice to use tr... - Pluang": 1797716627955,
   "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Irish Sun": 1797726527809,
   "n:Bitcoin and Gold Price Plunge Reignites Tether Reserve Debate: \"We Have Capacity to Raise Capital\" - finance.biggo.com": 1797729228793,
-  "n:Bitcoin and Gold Price Plunge Reignites Tether Reserve Debate: \"We Have Capacity to Raise Capital\" - BigGo Finance": 1797730127905
+  "n:Bitcoin and Gold Price Plunge Reignites Tether Reserve Debate: \"We Have Capacity to Raise Capital\" - BigGo Finance": 1797730127905,
+  "n:Jake Paul Reveals Why He Dumped All His Bitcoin at $82,000 Before the Crypto Crash: ‘Rumors Are More True Than the Truth": 1797731928367
  },
  "lane:BTC@15m": true,
  "tune": {
