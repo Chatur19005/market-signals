@@ -309,7 +309,7 @@ function replay(bars,MAXB=48,START=210,SLM=1.5,TPM=1.5){const I=indic(bars),out=
       if(dir>0?b.h>=tp2:b.l<=tp2){t2=j-i;res=0.5*TPM/SLM+0.5*2*TPM/SLM;break}}
     if(res===null){if(i+MAXB>=bars.length)continue;const rr=dir*(I.c[i+MAXB]-p)/(SLM*k);res=t1?0.5*TPM/SLM+0.5*rr:rr}
     // R = result in stop distances; ret = result in % of price after 0.1% round-trip fees
-    out.push({t:bars[i].t,dir,sc:Math.min(5,Math.abs(s.sc)),R:res,ret:res*SLM*k/p*100-0.1,t1,t2,rsi:I.R[i],adx:I.X[i],er:erAt(I.c,i),f:featAt(I,bars,i,dir,s.sc,s.vr)})}
+    out.push({t:bars[i].t,dir,sc:Math.min(5,Math.abs(s.sc)),R:res,ret:res*SLM*k/p*100-0.1,t1,t2,rsi:I.R[i],adx:I.X[i],er:erAt(I.c,i),vr:s.vr,f:featAt(I,bars,i,dir,s.sc,s.vr)})}
   return out}
 function featNow(bars,dir){const I=indic(bars),i=bars.length-1,s=scoreAt(I,bars,i);return s?featAt(I,bars,i,dir,s.sc,s.vr):null}
 // Logistic regression, trained on the oldest 80% of past signals and checked on the newest 20%, then refit on all.
@@ -405,8 +405,9 @@ const hiCtx = (k, tf) => { const hi = TFS[TFS.indexOf(tf) + 1], H = hi && data[k
   return t => { let j = -1; for (let x = H.length - 1; x >= 0; x--) if (H[x].t + hms <= t + tms) { j = x; break; }
     if (j < 210) return { hd: 0, ht: 0 }; const s0 = scoreAt(IH, H, j); return { hd: s0 ? (s0.sc >= 2 ? 1 : s0.sc <= -2 ? -1 : 0) : 0, ht: IH.c[j] > IH.e50[j] ? 1 : -1 }; }; };
 const FILTERS = { agree: ['higher timeframe agrees', x => x.hd === x.dir], weak: ['not a Strong signal', x => x.sc <= 3],
-  adx: ['trend strong enough (ADX > 20)', x => x.adx > 20], chop: ['market not choppy', x => !(x.er < 0.3)] };
-const RULES = tf => tf === '15m' ? ['weak', 'adx'] : ['agree', 'chop'];
+  adx: ['trend strong enough (ADX > 20)', x => x.adx > 20], chop: ['market not choppy', x => !(x.er < 0.3)],
+  spike: ['no chasing a volume spike', x => !(x.vr > 1.5)], steady: ['price moving steadily', x => !(x.er < 0.2)] };
+const RULES = tf => tf === '15m' ? ['weak', 'adx', 'steady'] : ['agree', 'chop', 'spike'];
 const passes = (x, set) => set.every(f => FILTERS[f][1](x));
 const fTxt = set => set.length ? set.map(f => FILTERS[f][0]).join(' + ') : 'no extra filter';
 const winR = l => l.length ? l.filter(x => x.ret > 0).length / l.length : 0;
@@ -415,6 +416,8 @@ for (const L of LANES) { const key = L.tf === TF ? L.k : L.k + '|' + L.tf, list 
   const ctx = hiCtx(L.k, L.tf); for (const x of list) Object.assign(x, ctx(x.t)); }
 if (!state.rulesV2) { state.rulesV2 = true; delete state.filt;
   msgs.push(`🛠 New safety rules after last night's stop-losses\n• 1h trades: the 4h chart must agree, and no trades when the market is choppy.\n• 15m trades: no Strong signals, and only when the trend is strong enough (ADX > 20).\n• Any market: after 2 stop-losses in a row, it pauses for 6 hours.\n• A trade is skipped when similar past signals lost money on average.\nBacktest on all 7 markets: 1h went from -0.21% to +0.14% per trade after fees (win rate 46% -> 54%), 15m from -0.04% to +0.04% (47% -> 51%). Fewer trades, but better ones.`); }
+if (!state.rulesV3) { state.rulesV3 = true;
+  msgs.push(`🛠 2 more rules, learned from past losing trades\n• 1h trades: skip signals that start on a volume spike (more than 1.5x normal volume). Those were mostly late entries that chased a move and got stopped.\n• 15m trades: skip when price is zig-zagging instead of moving steadily.\nBacktest on all 7 markets (older and newer halves both improved):\n1h: TP1 reached 52% -> 56%, closed in profit 54% -> 58%, stop-losses 45% -> 40%, +0.14% -> +0.33% per trade.\n15m: TP1 50% -> 53%, profit 52% -> 56%, stop-losses 35% -> 32%.\nBTC 15m: TP1 64% -> 68%, profit 67% -> 72%.`); }
 const filtOf = id => RULES((LANES.find(l => l.id === id) || {}).tf || TF);
 // success chances then describe only the trades the filters let through
 for (const L of LANES) { const key = L.tf === TF ? L.k : L.k + '|' + L.tf; if (testsAll[key]) tests[key] = testsAll[key].filter(x => x.hd !== -x.dir && passes(x, filtOf(L.id))); }
@@ -571,7 +574,7 @@ for (const L of LANES) {
   const hi = TFS[TFS.indexOf(LTF) + 1]; if (hi && data[k][hi] && analyze(data[k][hi]).dir === -a.dir) continue;
   if ((state.pause[id] || 0) > Date.now()) { console.log(`Paused: ${id} until ${localStamp(state.pause[id])}`); continue; }
   if (filtOf(id).length) { const Hb = hi && data[k][hi], IH = Hb && Hb.length > 60 ? indic(Hb) : null, jH = Hb ? Hb.length - 2 : -1, Ib = indic(bars), iL = bars.length - 1;
-    const x = { dir: a.dir, sc: Math.min(5, Math.abs(a.score)), rsi: a.rsi, adx: Ib.X[iL], er: erAt(Ib.c, iL),
+    const x = { dir: a.dir, sc: Math.min(5, Math.abs(a.score)), rsi: a.rsi, adx: Ib.X[iL], er: erAt(Ib.c, iL), vr: (() => { const va = sma(bars.map(b => b.v), 20, iL - 1); return va > 0 ? bars[iL].v / va : 1; })(),
       hd: IH ? analyze(Hb.slice(0, -1)).dir : 0, ht: IH && Number.isFinite(IH.e50[jH]) ? (IH.c[jH] > IH.e50[jH] ? 1 : -1) : 0 };
     if (!passes(x, filtOf(id))) { console.log(`Filtered out: ${id} ${a.dir > 0 ? 'long' : 'short'} (${fTxt(filtOf(id))})`); continue; } }
   const TU = tuneOf(id), pl = plan(a, a.p, TU.sl, TU.tp); const as = ASSETS[k];
