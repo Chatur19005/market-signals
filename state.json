@@ -735,17 +735,17 @@
   "XAU": 1797775204000
  },
  "lastCheck": {
-  "BTC": 1797870742082,
-  "XAU": 1797870742082,
-  "BZ": 1797870742082,
-  "ETH": 1797870742082,
-  "SOL": 1797870742082,
-  "LINK": 1797870742082,
-  "ADA": 1797870742082,
-  "BTC@15m": 1797870742082
+  "BTC": 1797871640284,
+  "XAU": 1797871640284,
+  "BZ": 1797871640284,
+  "ETH": 1797871640284,
+  "SOL": 1797871640284,
+  "LINK": 1797871640284,
+  "ADA": 1797871640284,
+  "BTC@15m": 1797871640284
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-21 22:02 (local)",
+ "updated": "2026-12-21 22:17 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -757,7 +757,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Aave Eyes $53M ETH Rescue for Kelp Exploit - Briefs Finance": 1797698602041,
   "n:McGlone Doubles Down on $10K Bitcoin Crash Call for 2027 - Bitcoin News": 1797708502958,
   "n:Michael Saylor's Net Worth Plunges to $2.9 Billion as Analyst Urges Strategy to Sell 350K Bitcoin - Benzinga": 1797708502958,
   "n:Bitcoin’s 31.6% plunge prompts advice to use tr... - Pluang": 1797716627955,
@@ -1123,7 +1122,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1797864410007,
-   "last": 1797869700000,
+   "last": 1797870600000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1158,7 +1157,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1797843684741,
-   "last": 1797869700000,
+   "last": 1797870600000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1196,7 +1195,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1797870742077,
-   "last": 1797869700000,
+   "last": 1797870600000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -1232,7 +1231,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1797858111299,
-   "last": 1797869700000,
+   "last": 1797870600000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1266,7 +1265,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1797847309778,
-   "last": 1797869700000,
+   "last": 1797870600000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1300,7 +1299,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1797865340205,
-   "last": 1797869700000,
+   "last": 1797870600000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -4197,7 +4196,7 @@
   }
  ],
  "learn": {
-  "at": 1797870742082,
+  "at": 1797871640284,
   "n": 64,
   "open": 6,
   "rules": {
