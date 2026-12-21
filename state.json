@@ -46,7 +46,42 @@
    "al": {}
   },
   "SOL": null,
-  "ADA": null,
+  "ADA": {
+   "side": -1,
+   "entry": 0.12612,
+   "sl": 0.12783077387218916,
+   "tp1": 0.12440922612781086,
+   "tp2": 0.12269845225562172,
+   "asset": "ADA",
+   "tf": "1h",
+   "opened": 1797894165023,
+   "label": "Strong sell",
+   "score": -4,
+   "tp1Hit": false,
+   "bnTried": true,
+   "slm": 1.5,
+   "tpm": 1.5,
+   "f": [
+    0.5,
+    0.5044723302272607,
+    0.19669961773430097,
+    0.877174256821808,
+    0.1223574873340508,
+    0.001317499999999694,
+    -0.2469897709832538,
+    0.9043101132197621,
+    -0.19192393552131595,
+    1.8705950800097526,
+    0.9329111380206658,
+    0.3928046896929136
+   ],
+   "mp": 0.35075713953129545,
+   "r0": 0.001710773872189153,
+   "prob": 0.5081967213114754,
+   "rr1": 1,
+   "rr2": 1.9999999999999918,
+   "ai": null
+  },
   "LINK": null,
   "ETH": null,
   "BTC@15m": {
@@ -790,17 +825,17 @@
   "XAU": 1797775204000
  },
  "lastCheck": {
-  "BTC": 1797893265824,
-  "XAU": 1797893265824,
-  "BZ": 1797893265824,
-  "ETH": 1797893265824,
-  "SOL": 1797893265824,
-  "LINK": 1797893265824,
-  "ADA": 1797893265824,
-  "BTC@15m": 1797893265824
+  "BTC": 1797894165027,
+  "XAU": 1797894165027,
+  "BZ": 1797894165027,
+  "ETH": 1797894165027,
+  "SOL": 1797894165027,
+  "LINK": 1797894165027,
+  "ADA": 1797894165027,
+  "BTC@15m": 1797894165027
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-22 04:17 (local)",
+ "updated": "2026-12-22 04:32 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -816,7 +851,8 @@
   "n:Bitcoin and Gold Price Plunge Reignites Tether Reserve Debate: \"We Have Capacity to Raise Capital\" - finance.biggo.com": 1797729228793,
   "n:Bitcoin and Gold Price Plunge Reignites Tether Reserve Debate: \"We Have Capacity to Raise Capital\" - BigGo Finance": 1797730127905,
   "n:Jake Paul Reveals Why He Dumped All His Bitcoin at $82,000 Before the Crypto Crash: ‘Rumors Are More True Than the Truth": 1797731928367,
-  "n:Blackrock’s Bitcoin ETF Short Interest Hits Record High as Bears Pile In - Bitcoin News": 1797884265172
+  "n:Blackrock’s Bitcoin ETF Short Interest Hits Record High as Bears Pile In - Bitcoin News": 1797884265172,
+  "n:Bitcoin Falls Below $45,000 Again, Still More Than 60% Off Record High as Stock Rally Leaves It Behind - BigGo Finance": 1797894164417
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -1229,7 +1265,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1797893265819,
-   "last": 1797892200000,
+   "last": 1797893100000,
    "score": -4,
    "label": "Strong sell",
    "rules": [
@@ -1265,7 +1301,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1797870742077,
-   "last": 1797892200000,
+   "last": 1797893100000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -1301,7 +1337,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1797858111299,
-   "last": 1797892200000,
+   "last": 1797893100000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1335,7 +1371,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1797847309778,
-   "last": 1797892200000,
+   "last": 1797893100000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1369,7 +1405,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1797865340205,
-   "last": 1797892200000,
+   "last": 1797893100000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -4357,7 +4393,7 @@
   }
  ],
  "learn": {
-  "at": 1797893265824,
+  "at": 1797894165027,
   "n": 66,
   "open": 5,
   "rules": {
