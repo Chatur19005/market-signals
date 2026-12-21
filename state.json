@@ -693,17 +693,17 @@
   "XAU": 1797775204000
  },
  "lastCheck": {
-  "BTC": 1797859911490,
-  "XAU": 1797859911490,
-  "BZ": 1797859911490,
-  "ETH": 1797859911490,
-  "SOL": 1797859911490,
-  "LINK": 1797859911490,
-  "ADA": 1797859911490,
-  "BTC@15m": 1797859911490
+  "BTC": 1797860809100,
+  "XAU": 1797860809100,
+  "BZ": 1797860809100,
+  "ETH": 1797860809100,
+  "SOL": 1797860809100,
+  "LINK": 1797860809100,
+  "ADA": 1797860809100,
+  "BTC@15m": 1797860809100
  },
  "lastBest": "BZ|1h|1",
- "updated": "2026-12-21 19:01 (local)",
+ "updated": "2026-12-21 19:16 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -715,7 +715,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Will Bitcoin Crash in 2027? What the Data Says. - The Globe and Mail": 1797687433428,
   "n:The Depths of Bitcoin's Plunge: VanEck's 12-Month Outlook Is \"Cautiously Optimistic,\" With Quantum-Resistant Draft as th": 1797688332647,
   "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1797688332647,
   "n:Drift Protocol Loses $540,000 in USDC After Legacy Solana Vault Exploit - Hokanews": 1797688333022,
@@ -1089,7 +1088,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1797832885107,
-   "last": 1797858900000,
+   "last": 1797859800000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1124,7 +1123,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1797843684741,
-   "last": 1797858900000,
+   "last": 1797859800000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1161,7 +1160,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1797809457431,
-   "last": 1797858900000,
+   "last": 1797859800000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1189,14 +1188,14 @@
   "BZ": {
    "side": 1,
    "entry": 88.07,
-   "sl": 87.60088863354855,
+   "sl": 88.07,
    "tp1": 88.53911136645144,
    "tp2": 89.00822273290288,
    "sl0": 87.60088863354855,
    "asset": "BZ",
    "tf": "1h",
    "opened": 1797850909041,
-   "last": 1797858900000,
+   "last": 1797859800000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -1205,7 +1204,7 @@
     "spike"
    ],
    "why": "higher timeframe not agreeing, choppy market, volume spike (chasing)",
-   "tp1Hit": false,
+   "tp1Hit": true,
    "f": [
     0.375,
     0.09764260673413559,
@@ -1232,7 +1231,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1797858111299,
-   "last": 1797858900000,
+   "last": 1797859800000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1266,7 +1265,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1797847309778,
-   "last": 1797858900000,
+   "last": 1797859800000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1300,7 +1299,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1797836484643,
-   "last": 1797858900000,
+   "last": 1797859800000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -3971,7 +3970,7 @@
   }
  ],
  "learn": {
-  "at": 1797859911490,
+  "at": 1797860809100,
   "n": 59,
   "open": 7,
   "rules": {
