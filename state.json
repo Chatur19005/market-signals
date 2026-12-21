@@ -693,17 +693,17 @@
   "XAU": 1797775204000
  },
  "lastCheck": {
-  "BTC": 1797860809100,
-  "XAU": 1797860809100,
-  "BZ": 1797860809100,
-  "ETH": 1797860809100,
-  "SOL": 1797860809100,
-  "LINK": 1797860809100,
-  "ADA": 1797860809100,
-  "BTC@15m": 1797860809100
+  "BTC": 1797861709342,
+  "XAU": 1797861709342,
+  "BZ": 1797861709342,
+  "ETH": 1797861709342,
+  "SOL": 1797861709342,
+  "LINK": 1797861709342,
+  "ADA": 1797861709342,
+  "BTC@15m": 1797861709342
  },
  "lastBest": "BZ|1h|1",
- "updated": "2026-12-21 19:16 (local)",
+ "updated": "2026-12-21 19:31 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -715,9 +715,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:The Depths of Bitcoin's Plunge: VanEck's 12-Month Outlook Is \"Cautiously Optimistic,\" With Quantum-Resistant Draft as th": 1797688332647,
-  "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1797688332647,
-  "n:Drift Protocol Loses $540,000 in USDC After Legacy Solana Vault Exploit - Hokanews": 1797688333022,
   "n:Will Bitcoin Crash In 2027? - BusinessToday Malaysia": 1797691033763,
   "n:Six Lawsuit-Linked Bitcoin Wallets Move 6,378 BTC Worth Over $300M - www.tokenpost.com": 1797691933283,
   "n:Six Bitcoin wallets tied to a New York lawsuit ... - Pluang": 1797692834771,
@@ -1088,7 +1085,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1797832885107,
-   "last": 1797859800000,
+   "last": 1797860700000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1123,7 +1120,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1797843684741,
-   "last": 1797859800000,
+   "last": 1797860700000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1160,7 +1157,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1797809457431,
-   "last": 1797859800000,
+   "last": 1797860700000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1195,7 +1192,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1797850909041,
-   "last": 1797859800000,
+   "last": 1797860700000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -1231,7 +1228,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1797858111299,
-   "last": 1797859800000,
+   "last": 1797860700000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1265,7 +1262,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1797847309778,
-   "last": 1797859800000,
+   "last": 1797860700000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1291,41 +1288,60 @@
   },
   "XAU": {
    "side": -1,
-   "entry": 3659.8,
-   "sl": 3659.8,
-   "tp1": 3646.5545764675003,
-   "tp2": 3633.309152935001,
-   "sl0": 3673.0454235325,
+   "entry": 3634.3,
+   "sl": 3649.2438273198973,
+   "tp1": 3619.356172680103,
+   "tp2": 3604.4123453602065,
+   "sl0": 3649.2438273198973,
    "asset": "XAU",
    "tf": "1h",
-   "opened": 1797836484643,
-   "last": 1797859800000,
-   "score": -3,
-   "label": "Sell",
+   "opened": 1797861709338,
+   "last": 1797860700000,
+   "score": -4,
+   "label": "Strong sell",
    "rules": [
-    "agree",
-    "chop"
+    "chop",
+    "spike"
    ],
-   "why": "higher timeframe not agreeing, choppy market",
-   "tp1Hit": true,
+   "why": "choppy market, volume spike (chasing)",
+   "tp1Hit": false,
    "f": [
-    0.375,
-    0.16094819534137458,
-    0.2719737763621989,
-    -0.012580169847837568,
-    0.1943132538344889,
-    0.3510541843945978,
-    0.6208354753221594,
-    0.24127772979397225,
-    0.28792807250175645,
-    0.8480181531524162,
-    0.01472206604201279,
-    0.22717280369457518
+    0.5,
+    0.700677609842328,
+    0.4731381062880691,
+    0.24251227038939116,
+    0.9645900841516799,
+    1.0662165319440122,
+    1.7168033957872528,
+    0.2741257338854224,
+    0.25920251457186083,
+    0.7163031352731528,
+    0.5753546140453729,
+    -0.11723904208041928
    ],
    "ai": null
   }
  },
  "shadowHist": [
+  {
+   "id": "XAU",
+   "asset": "XAU",
+   "tf": "1h",
+   "side": -1,
+   "entry": 3659.8,
+   "exit": 3633.309152935001,
+   "out": "TP2",
+   "why": "higher timeframe not agreeing, choppy market",
+   "rules": [
+    "agree",
+    "chop"
+   ],
+   "R": 1.5,
+   "net": 1.224,
+   "opened": 1797836484643,
+   "closed": 1797861708738,
+   "ai": null
+  },
   {
    "id": "ADA",
    "asset": "ADA",
@@ -3967,24 +3983,50 @@
    "R": 1.4999999999999925,
    "ret": 2.032257363818607,
    "own": false
+  },
+  {
+   "t": 1797836484643,
+   "k": "XAU",
+   "tf": "1h",
+   "dir": -1,
+   "sc": 3,
+   "f": [
+    0.375,
+    0.16094819534137458,
+    0.2719737763621989,
+    -0.012580169847837568,
+    0.1943132538344889,
+    0.3510541843945978,
+    0.6208354753221594,
+    0.24127772979397225,
+    0.28792807250175645,
+    0.8480181531524162,
+    0.01472206604201279,
+    0.22717280369457518
+   ],
+   "t1": 1,
+   "t2": 1,
+   "R": 1.4999999999999827,
+   "ret": 0.44287489203643793,
+   "own": false
   }
  ],
  "learn": {
-  "at": 1797860809100,
-  "n": 59,
+  "at": 1797861709342,
+  "n": 60,
   "open": 7,
   "rules": {
    "agree": {
     "label": "Higher timeframe not agreeing",
-    "n": 21,
-    "win": 3,
-    "avg": -0.851
+    "n": 22,
+    "win": 4,
+    "avg": -0.757
    },
    "chop": {
     "label": "Choppy market",
-    "n": 39,
-    "win": 11,
-    "avg": -0.645
+    "n": 40,
+    "win": 12,
+    "avg": -0.599
    },
    "weak": {
     "label": "Strong signal on 15m",
