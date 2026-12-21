@@ -784,17 +784,17 @@
   "XAU": 1797775204000
  },
  "lastCheck": {
-  "BTC": 1797888765955,
-  "XAU": 1797888765955,
-  "BZ": 1797888765955,
-  "ETH": 1797888765955,
-  "SOL": 1797888765955,
-  "LINK": 1797888765955,
-  "ADA": 1797888765955,
-  "BTC@15m": 1797888765955
+  "BTC": 1797889665567,
+  "XAU": 1797889665567,
+  "BZ": 1797889665567,
+  "ETH": 1797889665567,
+  "SOL": 1797889665567,
+  "LINK": 1797889665567,
+  "ADA": 1797889665567,
+  "BTC@15m": 1797889665567
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-22 03:02 (local)",
+ "updated": "2026-12-22 03:17 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -806,7 +806,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Bitcoin’s 31.6% plunge prompts advice to use tr... - Pluang": 1797716627955,
   "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Irish Sun": 1797726527809,
   "n:Bitcoin and Gold Price Plunge Reignites Tether Reserve Debate: \"We Have Capacity to Raise Capital\" - finance.biggo.com": 1797729228793,
   "n:Bitcoin and Gold Price Plunge Reignites Tether Reserve Debate: \"We Have Capacity to Raise Capital\" - BigGo Finance": 1797730127905,
@@ -1197,7 +1196,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1797864410007,
-   "last": 1797887700000,
+   "last": 1797888600000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1232,7 +1231,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1797843684741,
-   "last": 1797887700000,
+   "last": 1797888600000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1263,14 +1262,14 @@
   "BZ": {
    "side": 1,
    "entry": 88.33,
-   "sl": 87.7650683930359,
+   "sl": 88.33,
    "tp1": 88.8949316069641,
    "tp2": 89.45986321392817,
    "sl0": 87.7650683930359,
    "asset": "BZ",
    "tf": "1h",
    "opened": 1797870742077,
-   "last": 1797887700000,
+   "last": 1797888600000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -1279,7 +1278,7 @@
     "spike"
    ],
    "why": "higher timeframe not agreeing, choppy market, volume spike (chasing)",
-   "tp1Hit": false,
+   "tp1Hit": true,
    "f": [
     0.375,
     0.18111156999817354,
@@ -1306,7 +1305,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1797858111299,
-   "last": 1797887700000,
+   "last": 1797888600000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1340,7 +1339,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1797847309778,
-   "last": 1797887700000,
+   "last": 1797888600000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1374,7 +1373,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1797865340205,
-   "last": 1797887700000,
+   "last": 1797888600000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -4271,7 +4270,7 @@
   }
  ],
  "learn": {
-  "at": 1797888765955,
+  "at": 1797889665567,
   "n": 64,
   "open": 6,
   "rules": {
