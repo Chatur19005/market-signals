@@ -42,7 +42,8 @@
    "prob": 0.8888888888888888,
    "rr1": 1,
    "rr2": 2,
-   "ai": null
+   "ai": null,
+   "al": {}
   },
   "SOL": null,
   "ADA": null,
@@ -782,17 +783,17 @@
   "XAU": 1797775204000
  },
  "lastCheck": {
-  "BTC": 1797883366080,
-  "XAU": 1797883366080,
-  "BZ": 1797883366080,
-  "ETH": 1797883366080,
-  "SOL": 1797883366080,
-  "LINK": 1797883366080,
-  "ADA": 1797883366080,
-  "BTC@15m": 1797883366080
+  "BTC": 1797884266299,
+  "XAU": 1797884266299,
+  "BZ": 1797884266299,
+  "ETH": 1797884266299,
+  "SOL": 1797884266299,
+  "LINK": 1797884266299,
+  "ADA": 1797884266299,
+  "BTC@15m": 1797884266299
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-22 01:32 (local)",
+ "updated": "2026-12-22 01:47 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -808,7 +809,8 @@
   "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Irish Sun": 1797726527809,
   "n:Bitcoin and Gold Price Plunge Reignites Tether Reserve Debate: \"We Have Capacity to Raise Capital\" - finance.biggo.com": 1797729228793,
   "n:Bitcoin and Gold Price Plunge Reignites Tether Reserve Debate: \"We Have Capacity to Raise Capital\" - BigGo Finance": 1797730127905,
-  "n:Jake Paul Reveals Why He Dumped All His Bitcoin at $82,000 Before the Crypto Crash: ‘Rumors Are More True Than the Truth": 1797731928367
+  "n:Jake Paul Reveals Why He Dumped All His Bitcoin at $82,000 Before the Crypto Crash: ‘Rumors Are More True Than the Truth": 1797731928367,
+  "n:Blackrock’s Bitcoin ETF Short Interest Hits Record High as Bears Pile In - Bitcoin News": 1797884265172
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -1194,7 +1196,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1797864410007,
-   "last": 1797882300000,
+   "last": 1797883200000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1229,7 +1231,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1797843684741,
-   "last": 1797882300000,
+   "last": 1797883200000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1267,7 +1269,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1797870742077,
-   "last": 1797882300000,
+   "last": 1797883200000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -1303,7 +1305,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1797858111299,
-   "last": 1797882300000,
+   "last": 1797883200000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1337,7 +1339,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1797847309778,
-   "last": 1797882300000,
+   "last": 1797883200000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1371,7 +1373,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1797865340205,
-   "last": 1797882300000,
+   "last": 1797883200000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -4268,7 +4270,7 @@
   }
  ],
  "learn": {
-  "at": 1797883366080,
+  "at": 1797884266299,
   "n": 64,
   "open": 6,
   "rules": {
