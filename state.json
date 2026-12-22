@@ -915,17 +915,17 @@
   "XAU": 1797775204000
  },
  "lastCheck": {
-  "BTC": 1797947345179,
-  "XAU": 1797947345179,
-  "BZ": 1797947345179,
-  "ETH": 1797947345179,
-  "SOL": 1797947345179,
-  "LINK": 1797947345179,
-  "ADA": 1797947345179,
-  "BTC@15m": 1797947345179
+  "BTC": 1797948246850,
+  "XAU": 1797948246850,
+  "BZ": 1797948246850,
+  "ETH": 1797948246850,
+  "SOL": 1797948246850,
+  "LINK": 1797948246850,
+  "ADA": 1797948246850,
+  "BTC@15m": 1797948246850
  },
- "lastBest": "LINK|15m|-1",
- "updated": "2026-12-22 19:19 (local)",
+ "lastBest": "XAU|1d|-1",
+ "updated": "2026-12-22 19:34 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -939,7 +939,8 @@
  "seen": {
   "n:Blackrock’s Bitcoin ETF Short Interest Hits Record High as Bears Pile In - Bitcoin News": 1797884265172,
   "n:Bitcoin Falls Below $45,000 Again, Still More Than 60% Off Record High as Stock Rally Leaves It Behind - BigGo Finance": 1797894164417,
-  "n:Bitcoin (BTC), Shiba Inu (SHIB) and Hyperliquid (HYPE) Price Analysis for December 22: Volatility Surge Is Around the Co": 1797898665431
+  "n:Bitcoin (BTC), Shiba Inu (SHIB) and Hyperliquid (HYPE) Price Analysis for December 22: Volatility Surge Is Around the Co": 1797898665431,
+  "n:Michael Burry Says ‘Charlie Munger Was Right’ About Bitcoin Being ‘Rat Poison’ as the Crypto Sits More Than 60% Below It": 1797948246291
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -1430,7 +1431,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1797936521927,
-   "last": 1797946200000,
+   "last": 1797947100000,
    "score": -4,
    "label": "Strong sell",
    "rules": [
@@ -1465,7 +1466,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1797941045241,
-   "last": 1797946200000,
+   "last": 1797947100000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1501,7 +1502,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1797941045239,
-   "last": 1797946200000,
+   "last": 1797947100000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1536,7 +1537,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1797941045241,
-   "last": 1797946200000,
+   "last": 1797947100000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1571,7 +1572,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1797931115022,
-   "last": 1797946200000,
+   "last": 1797947100000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -5582,7 +5583,7 @@
   }
  ],
  "learn": {
-  "at": 1797947345179,
+  "at": 1797948246850,
   "n": 89,
   "open": 5,
   "rules": {
