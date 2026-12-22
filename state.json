@@ -826,17 +826,17 @@
   "XAU": 1797775204000
  },
  "lastCheck": {
-  "BTC": 1797902288831,
-  "XAU": 1797902288831,
-  "BZ": 1797902288831,
-  "ETH": 1797902288831,
-  "SOL": 1797902288831,
-  "LINK": 1797902288831,
-  "ADA": 1797902288831,
-  "BTC@15m": 1797902288831
+  "BTC": 1797903189677,
+  "XAU": 1797903189677,
+  "BZ": 1797903189677,
+  "ETH": 1797903189677,
+  "SOL": 1797903189677,
+  "LINK": 1797903189677,
+  "ADA": 1797903189677,
+  "BTC@15m": 1797903189677
  },
- "lastBest": "XAU|15m|-1",
- "updated": "2026-12-22 06:48 (local)",
+ "lastBest": "BTC|15m|-1",
+ "updated": "2026-12-22 07:03 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -848,7 +848,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Bitcoin and Gold Price Plunge Reignites Tether Reserve Debate: \"We Have Capacity to Raise Capital\" - BigGo Finance": 1797730127905,
   "n:Jake Paul Reveals Why He Dumped All His Bitcoin at $82,000 Before the Crypto Crash: ‘Rumors Are More True Than the Truth": 1797731928367,
   "n:Blackrock’s Bitcoin ETF Short Interest Hits Record High as Bears Pile In - Bitcoin News": 1797884265172,
   "n:Bitcoin Falls Below $45,000 Again, Still More Than 60% Off Record High as Stock Rally Leaves It Behind - BigGo Finance": 1797894164417,
@@ -1268,7 +1267,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1797870742077,
-   "last": 1797901200000,
+   "last": 1797902100000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -1304,7 +1303,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1797858111299,
-   "last": 1797901200000,
+   "last": 1797902100000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1338,7 +1337,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1797847309778,
-   "last": 1797901200000,
+   "last": 1797902100000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1372,7 +1371,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1797865340205,
-   "last": 1797901200000,
+   "last": 1797902100000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -4404,7 +4403,7 @@
   }
  ],
  "learn": {
-  "at": 1797902288831,
+  "at": 1797903189677,
   "n": 67,
   "open": 4,
   "rules": {
