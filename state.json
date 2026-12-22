@@ -826,17 +826,17 @@
   "XAU": 1797775204000
  },
  "lastCheck": {
-  "BTC": 1797897765032,
-  "XAU": 1797897765032,
-  "BZ": 1797897765032,
-  "ETH": 1797897765032,
-  "SOL": 1797897765032,
-  "LINK": 1797897765032,
-  "ADA": 1797897765032,
-  "BTC@15m": 1797897765032
+  "BTC": 1797898666289,
+  "XAU": 1797898666289,
+  "BZ": 1797898666289,
+  "ETH": 1797898666289,
+  "SOL": 1797898666289,
+  "LINK": 1797898666289,
+  "ADA": 1797898666289,
+  "BTC@15m": 1797898666289
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-22 05:32 (local)",
+ "updated": "2026-12-22 05:47 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -853,7 +853,8 @@
   "n:Bitcoin and Gold Price Plunge Reignites Tether Reserve Debate: \"We Have Capacity to Raise Capital\" - BigGo Finance": 1797730127905,
   "n:Jake Paul Reveals Why He Dumped All His Bitcoin at $82,000 Before the Crypto Crash: ‘Rumors Are More True Than the Truth": 1797731928367,
   "n:Blackrock’s Bitcoin ETF Short Interest Hits Record High as Bears Pile In - Bitcoin News": 1797884265172,
-  "n:Bitcoin Falls Below $45,000 Again, Still More Than 60% Off Record High as Stock Rally Leaves It Behind - BigGo Finance": 1797894164417
+  "n:Bitcoin Falls Below $45,000 Again, Still More Than 60% Off Record High as Stock Rally Leaves It Behind - BigGo Finance": 1797894164417,
+  "n:Bitcoin (BTC), Shiba Inu (SHIB) and Hyperliquid (HYPE) Price Analysis for December 22: Volatility Surge Is Around the Co": 1797898665431
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -1269,7 +1270,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1797870742077,
-   "last": 1797896700000,
+   "last": 1797897600000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -1305,7 +1306,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1797858111299,
-   "last": 1797896700000,
+   "last": 1797897600000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1339,7 +1340,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1797847309778,
-   "last": 1797896700000,
+   "last": 1797897600000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1373,7 +1374,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1797865340205,
-   "last": 1797896700000,
+   "last": 1797897600000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -4405,7 +4406,7 @@
   }
  ],
  "learn": {
-  "at": 1797897765032,
+  "at": 1797898666289,
   "n": 67,
   "open": 4,
   "rules": {
