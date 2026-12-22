@@ -826,17 +826,17 @@
   "XAU": 1797775204000
  },
  "lastCheck": {
-  "BTC": 1797901366209,
-  "XAU": 1797901366209,
-  "BZ": 1797901366209,
-  "ETH": 1797901366209,
-  "SOL": 1797901366209,
-  "LINK": 1797901366209,
-  "ADA": 1797901366209,
-  "BTC@15m": 1797901366209
+  "BTC": 1797902264789,
+  "XAU": 1797902264789,
+  "BZ": 1797902264789,
+  "ETH": 1797902264789,
+  "SOL": 1797902264789,
+  "LINK": 1797902264789,
+  "ADA": 1797902264789,
+  "BTC@15m": 1797902264789
  },
  "lastBest": "XAU|15m|-1",
- "updated": "2026-12-22 06:32 (local)",
+ "updated": "2026-12-22 06:47 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -848,7 +848,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Bitcoin and Gold Price Plunge Reignites Tether Reserve Debate: \"We Have Capacity to Raise Capital\" - finance.biggo.com": 1797729228793,
   "n:Bitcoin and Gold Price Plunge Reignites Tether Reserve Debate: \"We Have Capacity to Raise Capital\" - BigGo Finance": 1797730127905,
   "n:Jake Paul Reveals Why He Dumped All His Bitcoin at $82,000 Before the Crypto Crash: ‘Rumors Are More True Than the Truth": 1797731928367,
   "n:Blackrock’s Bitcoin ETF Short Interest Hits Record High as Bears Pile In - Bitcoin News": 1797884265172,
@@ -1269,7 +1268,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1797870742077,
-   "last": 1797900300000,
+   "last": 1797901200000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -1305,7 +1304,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1797858111299,
-   "last": 1797900300000,
+   "last": 1797901200000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1339,7 +1338,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1797847309778,
-   "last": 1797900300000,
+   "last": 1797901200000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1366,14 +1365,14 @@
   "XAU": {
    "side": -1,
    "entry": 3631.3,
-   "sl": 3647.685696797047,
+   "sl": 3631.3,
    "tp1": 3614.9143032029533,
    "tp2": 3598.528606405906,
    "sl0": 3647.685696797047,
    "asset": "XAU",
    "tf": "1h",
    "opened": 1797865340205,
-   "last": 1797900300000,
+   "last": 1797901200000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -1381,7 +1380,7 @@
     "spike"
    ],
    "why": "choppy market, volume spike (chasing)",
-   "tp1Hit": false,
+   "tp1Hit": true,
    "f": [
     0.625,
     0.7550936236041275,
@@ -4405,7 +4404,7 @@
   }
  ],
  "learn": {
-  "at": 1797901366209,
+  "at": 1797902264789,
   "n": 67,
   "open": 4,
   "rules": {
