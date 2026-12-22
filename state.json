@@ -826,17 +826,17 @@
   "XAU": 1797775204000
  },
  "lastCheck": {
-  "BTC": 1797898666289,
-  "XAU": 1797898666289,
-  "BZ": 1797898666289,
-  "ETH": 1797898666289,
-  "SOL": 1797898666289,
-  "LINK": 1797898666289,
-  "ADA": 1797898666289,
-  "BTC@15m": 1797898666289
+  "BTC": 1797899564809,
+  "XAU": 1797899564809,
+  "BZ": 1797899564809,
+  "ETH": 1797899564809,
+  "SOL": 1797899564809,
+  "LINK": 1797899564809,
+  "ADA": 1797899564809,
+  "BTC@15m": 1797899564809
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-22 05:47 (local)",
+ "updated": "2026-12-22 06:02 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -848,7 +848,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Irish Sun": 1797726527809,
   "n:Bitcoin and Gold Price Plunge Reignites Tether Reserve Debate: \"We Have Capacity to Raise Capital\" - finance.biggo.com": 1797729228793,
   "n:Bitcoin and Gold Price Plunge Reignites Tether Reserve Debate: \"We Have Capacity to Raise Capital\" - BigGo Finance": 1797730127905,
   "n:Jake Paul Reveals Why He Dumped All His Bitcoin at $82,000 Before the Crypto Crash: ‘Rumors Are More True Than the Truth": 1797731928367,
@@ -1270,7 +1269,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1797870742077,
-   "last": 1797897600000,
+   "last": 1797898500000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -1306,7 +1305,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1797858111299,
-   "last": 1797897600000,
+   "last": 1797898500000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1340,7 +1339,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1797847309778,
-   "last": 1797897600000,
+   "last": 1797898500000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1374,7 +1373,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1797865340205,
-   "last": 1797897600000,
+   "last": 1797898500000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -4406,7 +4405,7 @@
   }
  ],
  "learn": {
-  "at": 1797898666289,
+  "at": 1797899564809,
   "n": 67,
   "open": 4,
   "rules": {
