@@ -516,7 +516,7 @@ load();setInterval(load,60e3);setInterval(tick,1000);
 </style>
 <section id="oil" aria-labelledby="oil-h">
   <div class="ml-head"><h2 id="oil-h">🛢 Bot 4 · Brent oil ML</h2><span class="ml-chip mlc-off" id="oil-live"><i></i>Connecting</span><span class="ml-chip oc">BZ/USDT · 1h</span><span class="ml-next" id="oil-next"></span></div>
-  <p class="ml-intro">A machine-learning bot only for Brent oil (Gate <b>BZ_USDT</b> perpetual). Every hour it measures 50 things: price action, your playbook's levels (prior-day high/low sweeps, Asia range, London and New York opening ranges, fair value gaps, VWAP), time to the EIA / API / Baker Hughes reports, the Brent-WTI spread, gold and BTC. It retrains on every finished past Brent and WTI trade and only trades when one side is expected to make at least <b id="oil-th">+0.30R</b> after fees. No weekend holding, no new trades within an hour of the EIA report, max 2 losses a day. Paper trades only.</p>
+  <p class="ml-intro">A machine-learning bot only for Brent oil (Gate <b>BZ_USDT</b> perpetual). Every hour it measures 50 things: price action, your playbook's levels (prior-day high/low sweeps, Asia range, London and New York opening ranges, fair value gaps, VWAP), time to the EIA / API / Baker Hughes reports, the Brent-WTI spread, gold and BTC. It retrains 5 models (each on a random 80% of every finished past Brent and WTI trade), averages them, and only trades when one side is expected to make at least <b id="oil-th">+0.30R</b> after fees. No weekend holding, no new trades in the first hours after the Monday reopen or within an hour of the EIA report, max 2 losses a day. Paper trades only.</p>
   <div class="ml-grid">
     <div>
       <div class="ml-card" id="oil-read">Loading Bot 4…</div>
@@ -558,7 +558,7 @@ function why(r,th){const X=O.explain;if(!X)return '';const c=X.calc,long=r.pL>=r
  return `<details class="ml-why" data-ow="why" ${OPEN.has('why')?'open':''}><summary>🔍 How it decided this candle</summary><div class="in">
  <div class="ml-k">The calculation</div><ol class="ml-steps">
   <li><div>Measured <b>${X.feats.length} things</b> about the 1h Brent candle that closed at ${P(r.close)}.</div></li>
-  <li><div>Retrained on <b>${Number(c.trainRows).toLocaleString()}</b> finished past Brent + WTI trades (${c.secs}s): what would a long and a short make after fees?</div></li>
+  <li><div>Retrained 5 models on <b>${Number(c.trainRows).toLocaleString()}</b> finished past Brent + WTI trades (${c.secs}s): what would a long and a short make after fees?</div></li>
   <li><div>An average candle: long <b class="mono">${Rr(X.baseL)}</b>, short <b class="mono">${Rr(X.baseS)}</b>. This candle: long <b class="mono ${r.pL>=th?'up':''}">${Rr(r.pL)}</b>, short <b class="mono ${r.pS>=th?'up':''}">${Rr(r.pS)}</b>.</div></li>
   <li><div>Best side <b>${side}</b> ${Rr(best)} ${best>=th?'≥':'&lt;'} ${Rr(th)} needed → <b>${E(r.decision)}</b>.</div></li></ol>
  <div class="ml-k">What moved the ${side} estimate (average candle ${Rr(base)})</div>${drv}
