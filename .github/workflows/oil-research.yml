@@ -1,0 +1,37 @@
+name: Oil research (Bot 4)
+
+# Manual walk-forward tests of Bot 4 variants; results appear in the run summary.
+on:
+  workflow_dispatch:
+    inputs:
+      variants:
+        description: 'Groups of variants, separated by ; (each group runs as its own job)'
+        default: 'base;ens5;daily;session;trend;th04;stop2'
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      groups: ${{ steps.g.outputs.groups }}
+    steps:
+      - id: g
+        run: echo "groups=$(python3 -c "import json,sys;print(json.dumps([g.strip() for g in sys.argv[1].split(';') if g.strip()]))" '${{ inputs.variants }}')" >> "$GITHUB_OUTPUT"
+  test:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJson(needs.plan.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet numpy scikit-learn
+      - name: Walk-forward test
+        run: cd oil && python research.py ${{ matrix.group }}
