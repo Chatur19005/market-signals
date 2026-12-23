@@ -4,7 +4,7 @@
   "BZ": {
    "side": -1,
    "entry": 88.89,
-   "sl": 89.63385176448709,
+   "sl": 88.89,
    "tp1": 88.14614823551291,
    "tp2": 87.4022964710258,
    "asset": "BZ",
@@ -42,11 +42,53 @@
    "rr1": 1,
    "rr2": 2.000000000000019,
    "ai": null,
-   "al": {}
+   "al": {},
+   "be": true
   },
   "BTC": null,
   "SOL": null,
-  "ADA": null,
+  "ADA": {
+   "side": -1,
+   "entry": 0.12687,
+   "sl": 0.1291767325249012,
+   "tp1": 0.12456326747509881,
+   "tp2": 0.12225653495019763,
+   "asset": "ADA",
+   "tf": "1h",
+   "opened": 1798052814173,
+   "label": "Sell",
+   "score": -2,
+   "tp1Hit": false,
+   "bnTried": true,
+   "slm": 1.5,
+   "tpm": 1.5,
+   "f": [
+    0.25,
+    -0.10538267512638186,
+    0.04065696435101587,
+    0.1208873357311886,
+    0.1586721326731104,
+    -0.00021150000000033642,
+    -0.15899651605940235,
+    1.2121239719929542,
+    0.13681092264354075,
+    0.6764192817450296,
+    -0.509812033820599,
+    0.6515709922043887
+   ],
+   "mp": 0.5161391510370329,
+   "r0": 0.002306732524901184,
+   "w": {
+    "lev": 8,
+    "notional": 200.20553228869443,
+    "margin": 25.025691536086804,
+    "risk": 3.8403144074797213
+   },
+   "prob": 0.6428571428571429,
+   "rr1": 1.000000000000006,
+   "rr2": 2.000000000000006,
+   "ai": null
+  },
   "LINK": null,
   "ETH": null,
   "BTC@15m": null
@@ -1152,17 +1194,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798051913457,
-  "XAU": 1798051913457,
-  "BZ": 1798051913457,
-  "ETH": 1798051913457,
-  "SOL": 1798051913457,
-  "LINK": 1798051913457,
-  "ADA": 1798051913457,
-  "BTC@15m": 1798051913457
+  "BTC": 1798052814176,
+  "XAU": 1798052814176,
+  "BZ": 1798052814176,
+  "ETH": 1798052814176,
+  "SOL": 1798052814176,
+  "LINK": 1798052814176,
+  "ADA": 1798052814176,
+  "BTC@15m": 1798052814176
  },
  "lastBest": "XAU|4h|-1",
- "updated": "2026-12-24 00:21 (local)",
+ "updated": "2026-12-24 00:36 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1184,7 +1226,8 @@
   "e:Final GDP q/q1798032600000": 1798031186702,
   "n:BTC/USD Signal: Bitcoin Forms Bearish Pennant Pattern As ETF Outflows Rise - TalkMarkets - Howl.link": 1798033884482,
   "n:Oil Holds Surge as Pick-Up in Vessel Attacks Endangers Supplies - Bloomberg.com": 1798046516350,
-  "n:Price surge can't save Russia's oil and gas revenue from hitting six-year low - Baird Maritime": 1798048314453
+  "n:Price surge can't save Russia's oil and gas revenue from hitting six-year low - Baird Maritime": 1798048314453,
+  "n:Russia's Oil Revenue Heads for Six-Year Low Despite Price Surge - Crude Oil Prices Today | OilPrice.com": 1798052813560
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -1832,7 +1875,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798049215686,
-   "last": 1798050600000,
+   "last": 1798051500000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -1866,7 +1909,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798049215687,
-   "last": 1798050600000,
+   "last": 1798051500000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -1900,7 +1943,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798047413907,
-   "last": 1798050600000,
+   "last": 1798051500000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -1934,7 +1977,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798049215686,
-   "last": 1798050600000,
+   "last": 1798051500000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -1970,7 +2013,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798051013324,
-   "last": 1798050600000,
+   "last": 1798051500000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -2004,7 +2047,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798005945321,
-   "last": 1798050600000,
+   "last": 1798051500000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -7618,7 +7661,7 @@
   }
  ],
  "learn": {
-  "at": 1798051913457,
+  "at": 1798052814176,
   "n": 125,
   "open": 6,
   "rules": {
