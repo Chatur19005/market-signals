@@ -274,7 +274,7 @@
 #robo .bot:focus-visible{outline:3px solid #8b5cf6;outline-offset:4px;border-radius:16px}
 #robo svg{width:100%;height:100%;overflow:visible}
 #robo .bob{animation:roboBob 2.4s ease-in-out infinite}
-#robo .wave{animation:roboWave 1.2s linear infinite}
+#robo .wave{transform:translateX(-10px)}
 #robo .flame{animation:roboFlame .25s ease-in-out infinite alternate;transform-origin:56px 124px}
 #robo .blink{animation:roboBlink 5s infinite;transform-origin:56px 52px}
 #robo.think .ant{animation:roboPulse .5s ease-in-out infinite alternate}
@@ -364,26 +364,15 @@
   function lookAt(x, y) { if (!root || RM) return; const r = root.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * 0.3, dx = Math.max(-2, Math.min(2, (x - cx) / 120)), dy = Math.max(-2, Math.min(2, (y - cy) / 120)); for (const p of root.querySelectorAll('.pup')) p.setAttribute('transform', `translate(${dx} ${dy})`); }
 
   // surfing: rides along the bottom of the screen, turns at the edges, leans into turns, rises a little while scrolling
-  let x = 24, dir = 1, vx = 0.5, lastT = 0, pauseUntil = 0, scrollLift = 0, lastScroll = scrollY, dragging = false, dragMoved = false, parkedY = null;
-  addEventListener('scroll', () => { const d = scrollY - lastScroll; lastScroll = scrollY; scrollLift = Math.max(-40, Math.min(40, scrollLift + d * 0.15)); }, { passive: true });
+  let x = 12, pauseUntil = 0, dragging = false, dragMoved = false, parkedY = null;
+  // parked in the bottom-left corner (the "Ask about trades" button uses the bottom-right); it can still be dragged
   function surf(t) {
-    const dt = Math.min(50, t - (lastT || t)); lastT = t;
     if (!dragging && root) {
-      const w = innerWidth, robW = root.offsetWidth, h = innerHeight, robH = root.offsetHeight;
-      const maxX = Math.max(20, w - robW - (w > 700 ? 230 : 16));   // keep clear of the "Ask about trades" button
-      if (!RM && !state.open && t > pauseUntil) {
-        x += dir * vx * dt * 0.06 * (w > 700 ? 1.6 : 1);
-        if (x > maxX) { x = maxX; dir = -1; pauseUntil = t + 1800; } if (x < 12) { x = 12; dir = 1; pauseUntil = t + 1800; }
-        if (Math.random() < 0.0015) pauseUntil = t + 2500 + Math.random() * 2500;   // stops now and then to "look" at the page
-      }
-      if (RM || state.open) x = Math.min(Math.max(12, x), maxX);
-      scrollLift *= 0.92;
-      const baseY = parkedY ?? (h - robH - (w > 700 ? 14 : 70));
-      const y = Math.max(8, Math.min(h - robH - 4, baseY - Math.abs(scrollLift)));
-      const lean = RM ? 0 : (t < pauseUntil ? 0 : dir * 6) + scrollLift * 0.1;
-      root.style.transform = `translate(${x}px,${y}px) rotate(${lean}deg) scaleX(${dir < 0 && !RM ? -1 : 1})`;
-      root.querySelector('svg').style.transform = '';
-      placeBubble(x, y, robW);
+      const h = innerHeight, robW = root.offsetWidth, robH = root.offsetHeight;
+      const y = parkedY ?? (h - robH - (innerWidth > 700 ? 14 : 16));
+      x = Math.max(8, Math.min(innerWidth - robW - 8, x));
+      root.style.transform = `translate(${x}px,${Math.max(8, Math.min(h - robH - 4, y))}px)`;
+      placeBubble(x, Math.max(8, Math.min(h - robH - 4, y)), robW);
     }
     requestAnimationFrame(surf);
   }
@@ -392,14 +381,14 @@
     let sx, sy, ox, oy;
     btn.addEventListener('pointerdown', e => { dragging = true; dragMoved = false; sx = e.clientX; sy = e.clientY; ox = x; oy = root.getBoundingClientRect().top; btn.setPointerCapture(e.pointerId); });
     btn.addEventListener('pointermove', e => { if (!dragging) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 6) dragMoved = true; if (!dragMoved) return; x = Math.max(8, Math.min(innerWidth - root.offsetWidth - 8, ox + dx)); parkedY = Math.max(8, Math.min(innerHeight - root.offsetHeight - 8, oy + dy)); root.style.transform = `translate(${x}px,${parkedY}px)`; placeBubble(x, parkedY, root.offsetWidth); });
-    const end = () => { if (!dragging) return; dragging = false; if (dragMoved) { pauseUntil = performance.now() + 8000; setTimeout(() => { dragMoved = false; }, 50); } };
+    const end = () => { if (!dragging) return; dragging = false; if (dragMoved) setTimeout(() => { dragMoved = false; }, 50); };
     btn.addEventListener('pointerup', end); btn.addEventListener('pointercancel', end);
   }
   let sayTimer = null;
   function say(text, ms = 6500, alert = false) { if (!say$) return; say$.innerHTML = text; say$.classList.toggle('alert', alert); say$.classList.add('on'); clearTimeout(sayTimer); sayTimer = setTimeout(() => say$.classList.remove('on'), ms); }
   function buildMessages() {
     const m = [];
-    if (!state.trades.length) m.push('No open trades right now. I\'ll analyse the next one the moment a bot opens it. 🏄');
+    if (!state.trades.length) m.push('No open trades right now. I\'ll analyse the next one the moment a bot opens it.');
     for (const r of state.trades) {
       const side = r.side > 0 ? 'long' : 'short';
       m.push(`<b>${E(lbl(r.k))} ${r.tf} ${side}</b> (${E(r.bot)}): <b>${r.verdict}</b>, score ${r.score}. Now ${R2(r.Rnow)}.`);
@@ -447,7 +436,7 @@
   function start() {
     mount();
     if (!S) { say('My skill pack did not load. Refresh the page to wake me up.', 15000, true); return; }
-    say('Hi, I\'m Robo 🤖🏄 I watch every open trade from Bot 1 and Bot 2 and tell you how healthy it is. Tap me any time.', 9000);
+    say('Hi, I\'m Robo 🤖 I watch every open trade from Bot 1 and Bot 2 and tell you how healthy it is. Tap me any time.', 9000);
     setTimeout(cycle, 4000);
     setInterval(() => { if (!document.hidden) cycle(); }, 60e3);
     setInterval(() => { if (state.open) { const s = panel.querySelector('#robo-sub'); if (s && state.at) s.textContent = s.textContent.replace(/\d+s ago/, Math.round((Date.now() - state.at) / 1000) + 's ago'); } }, 1000);
