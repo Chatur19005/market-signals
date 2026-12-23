@@ -87,7 +87,7 @@ canvas{width:100%;display:block;background:var(--card);border-radius:12px;touch-
 </style>
 <div class="navwrap">
   <nav class="strip" id="assets" aria-label="Markets"></nav>
-  <nav class="secnav" aria-label="Sections"><a href="trade.html?tf=1m" onclick="window.open(this.href,'mk1m','popup,width=1280,height=900');return false" style="border-color:#8b5cf6;color:#8b5cf6;font-weight:600">⚡ 1-min page ↗</a><a href="trade.html?tf=1M" onclick="window.open(this.href,'mk1M','popup,width=1280,height=900');return false" style="border-color:#0f766e;color:#0f766e;font-weight:600">🗓 Monthly page ↗</a><a href="#ml" style="border-color:#8b5cf6;color:#a78bfa;font-weight:600">🤖 ML bot</a><a href="#sig-sec">Signal</a><a href="#opps">Scanner</a><a href="#auto">Auto trades</a><a href="#spot">Spot investing</a><a href="#st-sec">Forecast</a><a href="#plan-sec">Trade plan</a><a href="#ewl-sec">Elliott Wave</a><a href="#fund">News</a><a href="#markets">Markets</a></nav>
+  <nav class="secnav" aria-label="Sections"><a href="trade.html?tf=1m" onclick="window.open(this.href,'mk1m','popup,width=1280,height=900');return false" style="border-color:#8b5cf6;color:#8b5cf6;font-weight:600">⚡ 1-min page ↗</a><a href="trade.html?tf=1M" onclick="window.open(this.href,'mk1M','popup,width=1280,height=900');return false" style="border-color:#0f766e;color:#0f766e;font-weight:600">🗓 Monthly page ↗</a><a href="#ml" style="border-color:#8b5cf6;color:#a78bfa;font-weight:600">🤖 ML bot</a><a href="#oil" style="border-color:#f59e0b;color:#f59e0b;font-weight:600">🛢 Oil bot</a><a href="#sig-sec">Signal</a><a href="#opps">Scanner</a><a href="#auto">Auto trades</a><a href="#spot">Spot investing</a><a href="#st-sec">Forecast</a><a href="#plan-sec">Trade plan</a><a href="#ewl-sec">Elliott Wave</a><a href="#fund">News</a><a href="#markets">Markets</a></nav>
 </div>
 
 <style>
@@ -493,6 +493,119 @@ function REST(th,W,S,pl){
 function tick(){for(const x of document.querySelectorAll('[data-nc]')){const h=+x.dataset.nc*36e5,n=Math.ceil(Date.now()/h)*h,s=Math.round((n-Date.now())/1000);x.textContent=`${Math.floor(s/3600)?Math.floor(s/3600)+'h ':''}${Math.floor(s%3600/60)}m ${String(s%60).padStart(2,'0')}s`}if(!ML)return;const nx=ML.updated+15*60e3,s=Math.max(0,Math.round((nx-Date.now())/1000));el('ml-next').innerHTML=s>0?`Next check in <b class="mono">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</b>`:'<b>Checking now…</b>';
  if(ML.open&&Object.keys(ML.open).length&&Date.now()%5000<1000)el('ml-lanes').innerHTML=lanes((ML.settings&&ML.settings.threshold)??0.3)}
 load();setInterval(load,60e3);setInterval(tick,1000);
+})();
+</script>
+<style>
+#oil{--t-bg:#0d0b08;--t-p:#16130e;--t-p2:#1d1912;--t-line:#2e2819;--t-ink:#ece8df;--t-mute:#a39a86;--t-up:#16c784;--t-dn:#f0434f;--t-acc:#f59e0b;color-scheme:dark;background:radial-gradient(1100px 380px at 90% -10%,rgba(245,158,11,.14),transparent 60%),var(--t-bg);color:var(--t-ink);border:1px solid var(--t-line);border-radius:18px;padding:22px 20px;margin:28px 0}
+#oil .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+#oil .up{color:var(--t-up)}#oil .dn{color:var(--t-dn)}#oil .mu{color:var(--t-mute)}
+#oil table{width:100%;border-collapse:collapse;font-size:13px}#oil th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--t-mute);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--t-line)}#oil td{padding:8px 10px;border-bottom:1px solid var(--t-line)}
+#oil details summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
+#oil .ml-chip.oc{color:#fbbf24;background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.4)}
+#oil .ml-steps li::before{background:#3a2c12;color:#fbbf24}
+.oil-ev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.oil-ev div{background:var(--t-p);border:1px solid var(--t-line);border-radius:12px;padding:8px 10px;font-size:11px;color:var(--t-mute)}
+.oil-ev b{display:block;font:600 14px "JetBrains Mono",monospace;color:var(--t-ink);margin-top:2px}.oil-ev small{display:block;font-size:11px}
+.oil-ev .hot{border-color:rgba(245,158,11,.6);background:rgba(245,158,11,.08)}
+.oil-tabs{display:flex;gap:6px;margin:6px 0 8px}.oil-tabs button{flex:1;min-height:34px;border-radius:8px;border:1px solid var(--t-line);background:var(--t-p2);color:var(--t-mute);font:600 12px Inter,sans-serif;cursor:pointer}
+.oil-tabs button[aria-pressed=true]{color:#111;background:var(--t-acc);border-color:var(--t-acc)}
+.oil-eq{display:block;width:100%;height:110px;margin:8px 0}
+.oil-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.oil-st div{background:var(--t-p2);border:1px solid var(--t-line);border-radius:8px;padding:5px 7px;font-size:11px;color:var(--t-mute)}.oil-st b{display:block;font:700 14px "JetBrains Mono",monospace;color:var(--t-ink)}
+.oil-warn{margin-top:10px;font-size:12px;padding:8px 10px;border-radius:10px;border:1px solid rgba(245,158,11,.4);background:rgba(245,158,11,.07);color:#fcd9a0}
+@media(max-width:640px){#oil{padding:16px 12px;margin:20px -8px;border-radius:14px}.oil-ev{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="oil" aria-labelledby="oil-h">
+  <div class="ml-head"><h2 id="oil-h">🛢 Bot 4 · Brent oil ML</h2><span class="ml-chip mlc-off" id="oil-live"><i></i>Connecting</span><span class="ml-chip oc">BZ/USDT · 1h</span><span class="ml-next" id="oil-next"></span></div>
+  <p class="ml-intro">A machine-learning bot only for Brent oil (Gate <b>BZ_USDT</b> perpetual). Every hour it measures 50 things: price action, your playbook's levels (prior-day high/low sweeps, Asia range, London and New York opening ranges, fair value gaps, VWAP), time to the EIA / API / Baker Hughes reports, the Brent-WTI spread, gold and BTC. It retrains on every finished past Brent and WTI trade and only trades when one side is expected to make at least <b id="oil-th">+0.30R</b> after fees. No weekend holding, no new trades within an hour of the EIA report, max 2 losses a day. Paper trades only.</p>
+  <div class="ml-grid">
+    <div>
+      <div class="ml-card" id="oil-read">Loading Bot 4…</div>
+      <div class="oil-ev" id="oil-ev"></div>
+      <div class="ml-feed"><div class="ml-k">Live actions</div><ol id="oil-feed"><li><span class="ic">⏳</span><time></time><div class="mu">Waiting for Bot 4's first check…</div></li></ol></div>
+    </div>
+    <div class="ml-side">
+      <div class="ml-card ml-wal" id="oil-wal"></div>
+      <div class="ml-card" id="oil-bt"></div>
+    </div>
+  </div>
+  <details style="margin-top:14px"><summary>Backtest trades (<span id="oil-btn">3 months</span>)</summary><div class="scroll"><table class="stack" id="oil-btt"><thead><tr><th>Opened</th><th>Side</th><th>Entry</th><th>Lev</th><th>Result</th><th>R</th><th>P&amp;L</th><th>Wallet</th></tr></thead><tbody></tbody></table></div></details>
+  <details style="margin-top:6px"><summary>Bot 4 live trade history</summary><div class="scroll"><table class="stack" id="oil-hist"><thead><tr><th>Opened</th><th>Side</th><th>Entry</th><th>Exit</th><th>Result</th><th>R</th><th>P&amp;L</th></tr></thead><tbody></tbody></table></div></details>
+</section>
+<script>
+(()=>{
+const SRC=['https://raw.githubusercontent.com/Chatur19005/market-signals/oil-state/oil.json','https://api.github.com/repos/Chatur19005/market-signals/contents/oil.json?ref=oil-state'];
+let O=null,LP=null,seen=new Set(),first=true,TAB='m3';const OPEN=new Set();
+const el=id=>document.getElementById(id),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=x=>x==null||!isFinite(x)?'—':'$'+Number(x).toFixed(2),U=x=>(x<0?'-':'')+'$'+Math.abs(x).toFixed(2),Rr=x=>(x>=0?'+':'')+Number(x).toFixed(2)+'R';
+const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000);return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':Math.round(s/86400)+' d ago'};
+const tm=t=>new Date(t).toLocaleString('en-GB',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const dur=ms=>{if(ms<=0)return 'now';const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h>=24?Math.floor(h/24)+'d '+(h%24)+'h':h+'h '+m+'m'};
+const price=()=>LP||(O&&O.price?O.price.p:null);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.ow){d.open?OPEN.add(d.dataset.ow):OPEN.delete(d.dataset.ow)}},true);
+async function load(){for(const u of SRC){try{const r=await fetch(u+(u.includes('raw.')?'?t='+Math.floor(Date.now()/60000):''),{cache:'no-store',headers:u.includes('api.github')?{Accept:'application/vnd.github.raw+json'}:{}});if(!r.ok)continue;const j=await r.json();if(j&&j.updated){O=j;render();return}}catch(e){}}
+ if(!O){el('oil-live').innerHTML='<i></i>Starting up';el('oil-read').innerHTML='<span class="mu">Bot 4 has not saved its first check yet. It runs on GitHub every 15 minutes.</span>'}}
+async function tick(){try{const j=await (await fetch('https://api.gateio.ws/api/v4/futures/usdt/tickers?contract=BZ_USDT')).json();LP=+j[0].last;if(O)render(true)}catch(e){}}
+function bar(lbl,v,th){const pos=x=>Math.max(0,Math.min(100,(x+1)/2*100)),z=pos(0),p=pos(v),ok=v>=th;
+ return `<div class="ml-bar"><span>${lbl}</span><div class="ml-track" role="img" aria-label="${lbl} expected ${Rr(v)}"><i class="z"></i><i class="f" style="left:${Math.min(z,p)}%;width:${Math.abs(p-z)}%;background:${ok?'var(--t-up)':v>=0?'#8a6a2f':'#7a3b45'}"></i><i class="th" style="left:${pos(th)}%"></i></div><b class="mono ${ok?'up':v<0?'dn':''}">${Rr(v)}</b></div>`}
+function spark(rs,th){if(!rs||rs.length<2)return '';const pts=rs.slice(0,48).reverse().map(r=>Math.max(r.pL,r.pS)),W=300,H=56,lo=Math.min(-0.6,...pts),hi=Math.max(0.6,th+0.1,...pts),y=v=>H-4-(v-lo)/(hi-lo)*(H-8),x=i=>i/(pts.length-1)*W;
+ return `<svg class="ml-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Best expected result over the last ${pts.length} hours"><line x1="0" x2="${W}" y1="${y(th)}" y2="${y(th)}" stroke="#f59e0b" stroke-dasharray="4 4"/><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#3d3524"/><polyline fill="none" stroke="#fbbf24" stroke-width="2" points="${pts.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/></svg>`}
+function val(f){if(f.k==='dow')return ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][f.v]||f.v;if(f.k==='hour')return String(f.v).padStart(2,'0')+':00 UTC';if(f.k==='swH'||f.k==='swL')return f.v?'yes':'no';if(f.k==='fvgB'||f.k==='fvgS')return f.v>=10?'none near':f.v.toFixed(2)+' ATR';
+ return (f.v>0&&f.unit===' ATR'?'+':'')+f.v.toFixed(f.unit==='h'?1:Math.abs(f.v)>=10?1:2)+f.unit}
+function why(r,th){const X=O.explain;if(!X)return '';const c=X.calc,long=r.pL>=r.pS,side=long?'long':'short',best=Math.max(r.pL,r.pS),key=long?'eL':'eS',base=long?X.baseL:X.baseS;
+ const top=[...X.feats].sort((a,b)=>Math.abs(b[key])-Math.abs(a[key])).slice(0,8),mx=Math.max(0.05,...top.map(f=>Math.abs(f[key])));
+ const pctTxt=f=>['dow','hour','swH','swL'].includes(f.k)?'':f.pct>=85?'very high':f.pct>=65?'high':f.pct<=15?'very low':f.pct<=35?'low':'normal';
+ const drv=top.map(f=>{const e=f[key],w=Math.abs(e)/mx*50;return `<div class="ml-drv"><div>${E(f.name)}<small>${val(f)}${pctTxt(f)?' · '+pctTxt(f):''}</small></div><div class="ml-eff" role="img" aria-label="moved the ${side} estimate ${Rr(e)}"><b></b><i style="${e>=0?`left:50%;width:${w}%;background:var(--t-up)`:`right:50%;width:${w}%;background:var(--t-dn)`}"></i></div><span class="mono ${e>=0?'up':'dn'}" style="text-align:right">${Rr(e)}</span></div>`}).join('');
+ return `<details class="ml-why" data-ow="why" ${OPEN.has('why')?'open':''}><summary>🔍 How it decided this candle</summary><div class="in">
+ <div class="ml-k">The calculation</div><ol class="ml-steps">
+  <li><div>Measured <b>${X.feats.length} things</b> about the 1h Brent candle that closed at ${P(r.close)}.</div></li>
+  <li><div>Retrained on <b>${Number(c.trainRows).toLocaleString()}</b> finished past Brent + WTI trades (${c.secs}s): what would a long and a short make after fees?</div></li>
+  <li><div>An average candle: long <b class="mono">${Rr(X.baseL)}</b>, short <b class="mono">${Rr(X.baseS)}</b>. This candle: long <b class="mono ${r.pL>=th?'up':''}">${Rr(r.pL)}</b>, short <b class="mono ${r.pS>=th?'up':''}">${Rr(r.pS)}</b>.</div></li>
+  <li><div>Best side <b>${side}</b> ${Rr(best)} ${best>=th?'≥':'&lt;'} ${Rr(th)} needed → <b>${E(r.decision)}</b>.</div></li></ol>
+ <div class="ml-k">What moved the ${side} estimate (average candle ${Rr(base)})</div>${drv}
+ <div class="ml-k">Trade size if it trades (${c.riskPct}% risk)</div><dl class="ml-calc">
+  <dt>Brent price</dt><dd>${P(c.price)}</dd><dt>ATR (average 1h range)</dt><dd>${P(c.atr)}</dd>
+  <dt>Stop = 1.5 × ATR</dt><dd>${P(c.stopDist)} (${c.stopPct.toFixed(2)}%)</dd><dt>TP1 / TP2 = 1.5 / 3 × ATR</dt><dd>${P(c.stopDist)} / ${P(c.stopDist*2)}</dd>
+  <dt>Risk = ${c.riskPct}% × ${U(c.balance)}</dt><dd>${U(c.risk)}</dd><dt>Size = risk ÷ stop %</dt><dd>${U(c.size)} (${(c.size/c.price).toFixed(2)} bbl)</dd>
+  <dt>Leverage (margin ≤ ⅓ wallet)</dt><dd>${c.lev}x · margin ${U(c.margin)}</dd><dt>Liquidation roughly</dt><dd>${c.liqPct}% away (stop is ${c.stopPct.toFixed(2)}%)</dd>
+  <dt>Fees 0.15% of size</dt><dd>${U(c.size*0.0015)} = ${c.feeR.toFixed(2)}R</dd></dl>
+ <details style="margin-top:8px"><summary class="mu" style="font-size:12px;min-height:32px">All ${X.feats.length} measurements</summary><table class="ml-all"><tbody>${X.feats.map(f=>`<tr><td>${E(f.name)}</td><td class="mono" style="text-align:right">${val(f)}</td><td class="mono ${f.eL>=0?'up':'dn'}">L ${Rr(f.eL)}</td><td class="mono ${f.eS>=0?'up':'dn'}">S ${Rr(f.eS)}</td></tr>`).join('')}</tbody></table></details>
+ </div></details>`}
+function tradeBox(t){const p=price()||t.entry,L=t.side>0,r0=Math.abs(t.entry-t.sl0),rr=x=>t.side*(x-t.entry)/r0,R=t.tp1Hit?0.5*rr(t.tp1)+0.5*rr(p):rr(p),fee=t.notional*0.0015,usd=R*t.risk-fee;
+ const lo=Math.min(t.sl0,t.tp2,p),hi=Math.max(t.sl0,t.tp2,p),pos=x=>((x-lo)/(hi-lo||1)*100).toFixed(1),end=Math.min(t.opened+(O.settings.maxHours||36)*36e5,(O.events&&O.events.fridayCut)||1e15);
+ return `<div class="ml-trade"><div class="ml-tt"><span class="side ${L?'L':'S'}">${L?'LONG':'SHORT'} · Brent</span><span class="pnl mono ${usd>=0?'up':'dn'}">${usd>=0?'+':''}${U(usd)}</span></div>
+ <div class="mu" style="font-size:12px;margin-top:4px">${Rr(R)} now · opened ${ago(t.opened)} · expected ${Rr(t.exp)} · ${t.lev}x · ${t.qty||''} bbl · ${t.tp1Hit?'TP1 done, stop at entry':'risk '+U(t.risk)}</div>
+ <div class="ml-lad" aria-hidden="true"><div class="rail" style="${L?'':'transform:scaleX(-1)'}"></div>${(t.tp1Hit?[['Entry = stop',t.entry],['TP1 ✓',t.tp1],['TP2',t.tp2]]:[['Stop',t.sl],['Entry',t.entry],['TP1',t.tp1],['TP2',t.tp2]]).map(([n,v])=>`<i class="mk" style="left:${pos(v)}%"><span>${n}</span></i>`).join('')}<i class="now" style="left:${pos(p)}%"></i></div>
+ <div class="ml-lv"><div>Entry<b>${P(t.entry)}</b></div><div>Stop<b>${P(t.sl)}</b></div><div>TP1<b>${P(t.tp1)}</b></div><div>TP2<b>${P(t.tp2)}</b></div></div>
+ <div class="mu" style="font-size:12px;margin-top:8px">Live ${P(p)} · closes by itself in ${dur(end-Date.now())} (time limit or Friday close)</div></div>`}
+function eqSvg(b){const pts=[[b.from,b.start],...b.equity];if(pts.length<2)return '';const W=300,H=110,t0=pts[0][0],t1=pts[pts.length-1][0],vs=pts.map(p=>p[1]),lo=Math.min(...vs,b.start)*0.97,hi=Math.max(...vs,b.start)*1.03,x=t=>(t-t0)/(t1-t0||1)*W,y=v=>H-6-(v-lo)/(hi-lo)*(H-12);
+ const line=pts.map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join(' '),up=b.end>=b.start;
+ return `<svg class="oil-eq" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Wallet from $${b.start} to $${b.end}"><line x1="0" x2="${W}" y1="${y(b.start)}" y2="${y(b.start)}" stroke="#4a4130" stroke-dasharray="3 4"/><polyline fill="none" stroke="${up?'#16c784':'#f0434f'}" stroke-width="2" points="${line}"/></svg>`}
+function render(soft){if(!O)return;const th=O.settings?O.settings.threshold:0.3;el('oil-th').textContent=Rr(th);
+ const fresh=Date.now()-O.updated<40*60e3;el('oil-live').className='ml-chip '+(fresh?'mlc-on':'mlc-off');el('oil-live').innerHTML=`<i></i>${fresh?'Live':'Paused'} · ${ago(O.updated)}`;
+ const nc=(Math.floor(Date.now()/36e5)+1)*36e5;el('oil-next').innerHTML=`Next 1h candle in <b class="mono">${dur(nc-Date.now())}</b>`;
+ const r=O.read;
+ el('oil-read').innerHTML=r?`<h3>Brent 1h reading <small>${tm(r.t)} · ${P(price())}</small></h3>${bar('Long',r.pL,th)}${bar('Short',r.pS,th)}
+  <div class="ml-dec ${/^open|holding/.test(r.decision)?'go':''}">Decision: <b>${E(r.decision)}</b></div>${spark(O.readings,th)}${why(r,th)}${O.open?tradeBox(O.open):''}`:'<span class="mu">Waiting for the first closed candle…</span>';
+ const ev=O.events||{},card=(n,t,sub)=>{if(!t)return '';const d=t-Date.now(),hot=Math.abs(d)<2*36e5;return `<div class="${hot?'hot':''}">${n}<b>${d>0?'in '+dur(d):'just out'}</b><small>${tm(t)}</small>${sub?`<small>${sub}</small>`:''}</div>`};
+ el('oil-ev').innerHTML=card('EIA inventories',ev.eia,'no new trades ±1h')+card('API inventories',ev.api)+card('Baker Hughes rigs',ev.bh)+card('Friday close',ev.fridayCut,'trades closed');
+ const W=O.wallet,S=O.stats||{};el('oil-wal').innerHTML=`<div class="ml-k" style="margin-top:0">Bot 4 paper wallet</div><div class="bal mono ${W.balance>=W.start?'up':'dn'}">${U(W.balance)}</div><div class="mu" style="font-size:12px">Started ${U(W.start)} · ${O.settings.riskPct}% risk per trade · up to ${O.settings.maxLev}x</div>
+  <div class="r3"><div>Trades<b>${S.trades||0}</b></div><div>In profit<b>${S.trades?Math.round(S.wins/S.trades*100)+'%':'—'}</b></div><div>Total<b class="${(S.R||0)>=0?'up':'dn'}">${Rr(S.R||0)}</b></div></div>`;
+ if(!soft){
+ const B=O.backtest;if(B){const b=B[TAB],rl=B.rule3;el('oil-btn').textContent=TAB==='m3'?'last 3 months':'since 1 Aug';
+  el('oil-bt').innerHTML=`<div class="ml-k" style="margin-top:0">Backtest · $100 · ${O.settings.riskPct}% risk</div><div class="oil-tabs" role="group" aria-label="Backtest period"><button data-ot="m3" aria-pressed="${TAB==='m3'}">Last 3 months</button><button data-ot="aug" aria-pressed="${TAB==='aug'}">Since 1 Aug</button></div>
+  <div class="bal mono ${b.end>=b.start?'up':'dn'}" style="font:700 26px 'JetBrains Mono',monospace">$100 → ${U(b.end)}</div>${eqSvg(b)}
+  <div class="oil-st"><div>Trades<b>${b.trades}</b></div><div>In profit<b>${b.win}%</b></div><div>Avg / trade<b class="${b.avgR>=0?'up':'dn'}">${Rr(b.avgR)}</b></div><div>Profit factor<b>${b.pf??'—'}</b></div><div>Worst drop<b>${b.maxDD}%</b></div><div>Avg leverage<b>${b.avgLev}x</b></div><div>Hit TP2<b>${b.tp2}</b></div><div>Stopped<b>${b.stops}</b></div><div>Longs<b>${b.longs}</b></div></div>
+  ${rl?`<div class="mu" style="font-size:12px;margin-top:8px">Playbook sweep rule alone, same 3 months: ${rl.trades} trades, ${rl.win}% in profit, $100 → ${U(rl.end)}.</div>`:''}
+  <div class="oil-warn">Short history: Gate's Brent contract only started on 30 Apr 2026, so the model has had about 8 months to learn from. Treat these numbers as a rough check, not proof.</div>
+  <div class="mu" style="font-size:11px;margin-top:6px">${E(B.note)} Refreshed ${ago(B.at)}.</div>`;
+  el('oil-bt').querySelectorAll('[data-ot]').forEach(x=>x.onclick=()=>{TAB=x.dataset.ot;render()});
+  el('oil-btt').tBodies[0].innerHTML=[...b.list].reverse().map(t=>`<tr><td>${tm(t.t)}</td><td class="${t.side>0?'up':'dn'}">${t.side>0?'Long':'Short'}</td><td class="mono">${P(t.entry)}</td><td>${t.lev}x</td><td>${E(t.why)}</td><td class="mono ${t.R>=0?'up':'dn'}">${Rr(t.R)}</td><td class="mono ${t.pnl>=0?'up':'dn'}">${U(t.pnl)}</td><td class="mono">${U(t.bal)}</td></tr>`).join('')||'<tr><td colspan="8" class="mu">No trades</td></tr>'}
+ else el('oil-bt').innerHTML='<span class="mu">The backtest runs on GitHub once a day…</span>';
+ const ic={check:'🔄',open:'🛢',tp1:'🎯',close:'🏁',backtest:'📊',info:'ℹ️'};
+ el('oil-feed').innerHTML=(O.feed||[]).slice(0,60).map(f=>{const k=f.t+f.kind,nw=!first&&!seen.has(k);seen.add(k);return `<li class="${nw?'new':''}"><span class="ic">${ic[f.kind]||'•'}</span><time>${tm(f.t)}</time><div>${E(f.text)}</div></li>`}).join('');first=false;
+ el('oil-hist').tBodies[0].innerHTML=(O.hist||[]).map(h=>`<tr><td>${tm(h.opened)}</td><td class="${h.side>0?'up':'dn'}">${h.side>0?'Long':'Short'}</td><td class="mono">${P(h.entry)}</td><td class="mono">${P(h.exit)}</td><td>${E(h.why)}</td><td class="mono ${h.R>=0?'up':'dn'}">${Rr(h.R)}</td><td class="mono ${h.pnl>=0?'up':'dn'}">${U(h.pnl)}</td></tr>`).join('')||'<tr><td colspan="7" class="mu">No closed trades yet</td></tr>';
+ }}
+load();tick();setInterval(load,120000);setInterval(tick,30000);setInterval(()=>render(true),30000);
 })();
 </script>
 
