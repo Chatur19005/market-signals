@@ -1104,17 +1104,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798005044427,
-  "XAU": 1798005044427,
-  "BZ": 1798005044427,
-  "ETH": 1798005044427,
-  "SOL": 1798005044427,
-  "LINK": 1798005044427,
-  "ADA": 1798005044427,
-  "BTC@15m": 1798005044427
+  "BTC": 1798005945325,
+  "XAU": 1798005945325,
+  "BZ": 1798005945325,
+  "ETH": 1798005945325,
+  "SOL": 1798005945325,
+  "LINK": 1798005945325,
+  "ADA": 1798005945325,
+  "BTC@15m": 1798005945325
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-23 11:20 (local)",
+ "updated": "2026-12-23 11:35 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1129,7 +1129,8 @@
   "n:Blackrock’s Bitcoin ETF Short Interest Hits Record High as Bears Pile In - Bitcoin News": 1797884265172,
   "n:Bitcoin Falls Below $45,000 Again, Still More Than 60% Off Record High as Stock Rally Leaves It Behind - BigGo Finance": 1797894164417,
   "n:Bitcoin (BTC), Shiba Inu (SHIB) and Hyperliquid (HYPE) Price Analysis for December 22: Volatility Surge Is Around the Co": 1797898665431,
-  "n:Michael Burry Says ‘Charlie Munger Was Right’ About Bitcoin Being ‘Rat Poison’ as the Crypto Sits More Than 60% Below It": 1797948246291
+  "n:Michael Burry Says ‘Charlie Munger Was Right’ About Bitcoin Being ‘Rat Poison’ as the Crypto Sits More Than 60% Below It": 1797948246291,
+  "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Irish Sun": 1798005944810
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -1751,7 +1752,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1797992420372,
-   "last": 1798003800000,
+   "last": 1798004700000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -1786,7 +1787,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1797988820485,
-   "last": 1798003800000,
+   "last": 1798004700000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -1821,7 +1822,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1797995120175,
-   "last": 1798003800000,
+   "last": 1798004700000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -1855,7 +1856,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1797992420371,
-   "last": 1798003800000,
+   "last": 1798004700000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -1889,7 +1890,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1797951844254,
-   "last": 1798003800000,
+   "last": 1798004700000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -1923,7 +1924,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1797995120173,
-   "last": 1798003800000,
+   "last": 1798004700000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -1948,18 +1949,18 @@
    "ai": null
   },
   "LINK": {
-   "side": 1,
-   "entry": 7.717,
-   "sl": 7.562071079349203,
-   "tp1": 7.871928920650796,
-   "tp2": 8.026857841301593,
-   "sl0": 7.562071079349203,
+   "side": -1,
+   "entry": 7.674,
+   "sl": 7.819569616896799,
+   "tp1": 7.528430383103202,
+   "tp2": 7.382860766206404,
+   "sl0": 7.819569616896799,
    "asset": "LINK",
    "tf": "1h",
-   "opened": 1797994219558,
-   "last": 1798003800000,
-   "score": 4,
-   "label": "Strong buy",
+   "opened": 1798005945321,
+   "last": 1798004700000,
+   "score": -3,
+   "label": "Sell",
    "rules": [
     "agree",
     "chop"
@@ -1967,18 +1968,18 @@
    "why": "higher timeframe not agreeing, choppy market",
    "tp1Hit": false,
    "f": [
-    0.5,
-    0.028710498035939905,
-    0.09561608202995167,
-    0.0006431390792478344,
-    0.7539400429706733,
-    0.055800000000010286,
-    -0.5157080087397806,
-    1.3384209809580292,
-    0.09434512005094872,
-    1.141895781696273,
-    0.07939124566499456,
-    0.772612366349591
+    0.375,
+    0.06913703741264357,
+    -0.05490564038090417,
+    0.03045351670998755,
+    0.1113465864593404,
+    0.009899999999991138,
+    0.22792592548463458,
+    1.264613125678032,
+    -0.08801424136839879,
+    0.905122559229338,
+    -0.27409565849367556,
+    0.39774783525774077
    ],
    "ai": null
   },
@@ -1992,7 +1993,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1797991522436,
-   "last": 1798003800000,
+   "last": 1798004700000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -2018,6 +2019,25 @@
   }
  },
  "shadowHist": [
+  {
+   "id": "LINK",
+   "asset": "LINK",
+   "tf": "1h",
+   "side": 1,
+   "entry": 7.717,
+   "exit": 7.674,
+   "out": "Signal flipped",
+   "why": "higher timeframe not agreeing, choppy market",
+   "rules": [
+    "agree",
+    "chop"
+   ],
+   "R": -0.278,
+   "net": -0.327,
+   "opened": 1797994219558,
+   "closed": 1798005944810,
+   "ai": null
+  },
   {
    "id": "LINK",
    "asset": "LINK",
@@ -6981,24 +7001,50 @@
    "R": -1,
    "ret": -2.117156073349391,
    "own": false
+  },
+  {
+   "t": 1797994219558,
+   "k": "LINK",
+   "tf": "1h",
+   "dir": 1,
+   "sc": 4,
+   "f": [
+    0.5,
+    0.028710498035939905,
+    0.09561608202995167,
+    0.0006431390792478344,
+    0.7539400429706733,
+    0.055800000000010286,
+    -0.5157080087397806,
+    1.3384209809580292,
+    0.09434512005094872,
+    1.141895781696273,
+    0.07939124566499456,
+    0.772612366349591
+   ],
+   "t1": 0,
+   "t2": 0,
+   "R": -0.2775466311865654,
+   "ret": -0.6572113515614818,
+   "own": false
   }
  ],
  "learn": {
-  "at": 1798005044427,
-  "n": 111,
+  "at": 1798005945325,
+  "n": 112,
   "open": 8,
   "rules": {
    "agree": {
     "label": "Higher timeframe not agreeing",
-    "n": 43,
+    "n": 44,
     "win": 16,
-    "avg": -0.377
+    "avg": -0.376
    },
    "chop": {
     "label": "Choppy market",
-    "n": 67,
+    "n": 68,
     "win": 26,
-    "avg": -0.4
+    "avg": -0.399
    },
    "weak": {
     "label": "Strong signal on 15m",
