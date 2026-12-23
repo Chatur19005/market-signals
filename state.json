@@ -1203,17 +1203,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798067242570,
-  "XAU": 1798067242570,
-  "BZ": 1798067242570,
-  "ETH": 1798067242570,
-  "SOL": 1798067242570,
-  "LINK": 1798067242570,
-  "ADA": 1798067242570,
-  "BTC@15m": 1798067242570
+  "BTC": 1798068142264,
+  "XAU": 1798068142264,
+  "BZ": 1798068142264,
+  "ETH": 1798068142264,
+  "SOL": 1798068142264,
+  "LINK": 1798068142264,
+  "ADA": 1798068142264,
+  "BTC@15m": 1798068142264
  },
- "lastBest": "XAU|1d|-1",
- "updated": "2026-12-24 04:37 (local)",
+ "lastBest": "ADA|15m|1",
+ "updated": "2026-12-24 04:52 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1238,7 +1238,8 @@
   "n:Cardano Sees Fees Surge 75% Despite Declining Trading Volume - Kriptofoni": 1798053713627,
   "n:Russia’s Oil Revenue Heads for Six-Year Low Despite Price Surge - Crude Oil Prices Today | OilPrice.com": 1798054643504,
   "n:Russia’s oil and gas revenue heads for lowest level since 2020 despite Brent surge - PrimeXBT": 1798056442425,
-  "n:Oil Prices Slip After Trump Signals No Immediate US Attack on Iran - Arab Times Kuwait News": 1798060941882
+  "n:Oil Prices Slip After Trump Signals No Immediate US Attack on Iran - Arab Times Kuwait News": 1798060941882,
+  "n:US President Trump says more oil is being exported through the Strait of Hormuz than before the war - Newsquawk": 1798068141530
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -1912,7 +1913,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798049215686,
-   "last": 1798065900000,
+   "last": 1798066800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -1946,7 +1947,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798049215687,
-   "last": 1798065900000,
+   "last": 1798066800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -1972,36 +1973,37 @@
   },
   "BTC@15m": {
    "side": 1,
-   "entry": 46930.5,
-   "sl": 46930.5,
-   "tp1": 47223.386819007435,
-   "tp2": 47516.27363801487,
-   "sl0": 46637.613180992565,
+   "entry": 47102.8,
+   "sl": 46825.70568697382,
+   "tp1": 47379.89431302618,
+   "tp2": 47656.98862605237,
+   "sl0": 46825.70568697382,
    "asset": "BTC",
    "tf": "15m",
-   "opened": 1798060942277,
-   "last": 1798065900000,
-   "score": 2,
-   "label": "Buy",
+   "opened": 1798068142262,
+   "last": 1798066800000,
+   "score": 4,
+   "label": "Strong buy",
    "rules": [
+    "weak",
     "adx",
     "steady"
    ],
-   "why": "weak trend (ADX 20 or less), zig-zag market",
-   "tp1Hit": true,
+   "why": "Strong signal on 15m, weak trend (ADX 20 or less), zig-zag market",
+   "tp1Hit": false,
    "f": [
-    0.25,
-    -0.13980877606630657,
-    0.1965793134629474,
-    0.04666812197947629,
-    0.3020970359470584,
-    -0.2380212113332625,
-    -0.6904592282930642,
-    0.4160575304722727,
-    0.3096221577129033,
-    0.66057750342358,
-    0.46369447577137846,
-    0.5833311330943268
+    0.5,
+    0.11749262065182137,
+    0.279206771209043,
+    0.08500291448196903,
+    0.027377943201965974,
+    0.14534569204353326,
+    0.47757180735878324,
+    0.3921837810437085,
+    0.28599257334921774,
+    0.5509023784407439,
+    0.2699081016250724,
+    0.40091042932916954
    ],
    "ai": null
   },
@@ -2015,7 +2017,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798049215686,
-   "last": 1798065900000,
+   "last": 1798066800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2052,7 +2054,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798060042625,
-   "last": 1798065900000,
+   "last": 1798066800000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -2080,6 +2082,25 @@
   "XAU": null
  },
  "shadowHist": [
+  {
+   "id": "BTC@15m",
+   "asset": "BTC",
+   "tf": "15m",
+   "side": 1,
+   "entry": 46930.5,
+   "exit": 46930.5,
+   "out": "TP1, then stop at entry",
+   "why": "weak trend (ADX 20 or less), zig-zag market",
+   "rules": [
+    "adx",
+    "steady"
+   ],
+   "R": 0.5,
+   "net": 0.34,
+   "opened": 1798060942277,
+   "closed": 1798068141529,
+   "ai": null
+  },
   {
    "id": "ADA",
    "asset": "ADA",
@@ -7796,13 +7817,51 @@
    "R": -0.3595149864471351,
    "ret": -0.7638217164532722,
    "own": false
+  },
+  {
+   "t": 1798060942277,
+   "k": "BTC",
+   "tf": "15m",
+   "dir": 1,
+   "sc": 2,
+   "f": [
+    0.25,
+    -0.13980877606630657,
+    0.1965793134629474,
+    0.04666812197947629,
+    0.3020970359470584,
+    -0.2380212113332625,
+    -0.6904592282930642,
+    0.4160575304722727,
+    0.3096221577129033,
+    0.66057750342358,
+    0.46369447577137846,
+    0.5833311330943268
+   ],
+   "t1": 1,
+   "t2": 0,
+   "R": 0.5,
+   "ret": 0.21204314785420184,
+   "own": false
   }
  ],
  "learn": {
-  "at": 1798067242570,
-  "n": 128,
+  "at": 1798068142264,
+  "n": 129,
   "open": 5,
   "rules": {
+   "adx": {
+    "label": "Weak trend (ADX 20 or less)",
+    "n": 5,
+    "win": 2,
+    "avg": 0.008
+   },
+   "steady": {
+    "label": "Zig-zag market",
+    "n": 7,
+    "win": 2,
+    "avg": -0.362
+   },
    "chop": {
     "label": "Choppy market",
     "n": 77,
@@ -7827,12 +7886,6 @@
     "win": 14,
     "avg": -0.573
    },
-   "steady": {
-    "label": "Zig-zag market",
-    "n": 6,
-    "win": 1,
-    "avg": -0.479
-   },
    "hiTF": {
     "label": "Bigger chart said the opposite",
     "n": 18,
@@ -7844,12 +7897,6 @@
     "n": 4,
     "win": 1,
     "avg": -0.135
-   },
-   "adx": {
-    "label": "Weak trend (ADX 20 or less)",
-    "n": 4,
-    "win": 1,
-    "avg": -0.075
    },
    "edge": {
     "label": "Similar past signals lost",
