@@ -105,8 +105,10 @@ def entry_block(close_ms):
     """Reason not to open a trade at this candle close, or ''. Playbook: no weekend, stand aside before EIA."""
     d = datetime.fromtimestamp(close_ms / 1000, timezone.utc)
     wd, hr = d.weekday(), d.hour
-    if (wd == 4 and hr >= 18) or wd == 5 or (wd == 6 and hr < 23):
+    if (wd == 4 and hr >= 18) or wd == 5 or wd == 6:
         return 'weekend (oil market closed or about to close)'
+    if wd == 0 and hr < 2:
+        return 'weekly reopen (prices can jump in the first hours)'
     if friday_cut(close_ms) - close_ms < 3 * H:
         return 'too close to the Friday close'
     eia, _, _ = events_around(close_ms)
@@ -189,9 +191,10 @@ def pct(x, k):
 
 
 # ---------------------------------------------------------------- features + labels
-def build(bz, cl=None, xau=None, btc=None):
+def build(bz, cl=None, xau=None, btc=None, plan=None):
     """bz: array [t,o,h,l,c,v] of 1h candles (t = open time, ms). Returns features for every candle from START plus the
     long / short result (net R after fees) of a trade opened at that candle's close."""
+    STOP_ATR, TP1_ATR, TP2_ATR, MAX_BARS = plan or (globals()['STOP_ATR'], globals()['TP1_ATR'], globals()['TP2_ATR'], globals()['MAX_BARS'])
     t, o, h, l, c, v = (bz[:, i].astype(float) for i in range(6))
     n = len(c)
     e20, e50, e200 = ema(c, 20), ema(c, 50), ema(c, 200)
@@ -346,7 +349,8 @@ def build(bz, cl=None, xau=None, btc=None):
                 yS[r], xS[r], whyS[r] = net, j - START, why
     tt = t[idx]
     ex = lambda x: np.where(x < rows, tt[np.clip(x, 0, rows - 1)] + H, 2.0 ** 62)    # when each trade finished (ms)
-    return dict(X=Xm, yL=yL, yS=yS, xL=xL, xS=xS, eL=ex(xL), eS=ex(xS), whyL=whyL, whyS=whyS, t=tt, c=c[idx], atr=A[idx], rows=rows)
+    return dict(X=Xm, yL=yL, yS=yS, xL=xL, xS=xS, eL=ex(xL), eS=ex(xS), whyL=whyL, whyS=whyS, t=tt, c=c[idx], atr=A[idx], rows=rows,
+                plan=(STOP_ATR, TP1_ATR, TP2_ATR, MAX_BARS))
 
 
 def finished(d, before_ms):
@@ -374,6 +378,29 @@ def fit_pair(X, yL, yS, leaf):
     mL.fit(X, np.clip(yL, -1.5, 1.6))
     mS.fit(X, np.clip(yS, -1.5, 1.6))
     return mL, mS
+
+
+class Ens:
+    """Average of several models, each trained on a random 80% of the rows (steadier than one model)."""
+    def __init__(self, ms):
+        self.ms = ms
+
+    def predict(self, x):
+        return np.mean([m.predict(x) for m in self.ms], axis=0)
+
+
+def fit_ens(X, yL, yS, leaf, k=5):
+    if k <= 1:
+        return fit_pair(X, yL, yS, leaf)
+    rng = np.random.default_rng(7)
+    L, S = [], []
+    for i in range(k):
+        ix = rng.random(len(yL)) < 0.8
+        a, b = model(leaf), model(leaf)
+        a.set_params(random_state=i); b.set_params(random_state=i)
+        a.fit(X[ix], np.clip(yL[ix], -1.5, 1.6)); b.fit(X[ix], np.clip(yS[ix], -1.5, 1.6))
+        L.append(a); S.append(b)
+    return Ens(L), Ens(S)
 
 
 def explain(mL, mS, Xtr, x):
@@ -404,7 +431,8 @@ def size_trade(balance, entry, stop_dist, risk_pct, max_lev=20):
 
 
 # ---------------------------------------------------------------- walk-forward backtest
-def backtest(d, start_ms, th=0.3, leaf=60, retrain_h=168, wallet=100.0, risk_pct=2.5, max_lev=20, daily_losses=2, rule=None, extra=None):
+def backtest(d, start_ms, th=0.3, leaf=60, retrain_h=168, wallet=100.0, risk_pct=2.5, max_lev=20, daily_losses=2, rule=None, extra=None,
+             ens=1, session=False, trend=False):
     """Trades only on candles after start_ms, each with a model trained only on trades that had finished before it.
     rule: optional function(d, r) -> side (+1/-1/0) to test a fixed rule instead of the model (same exits, fees, sizing)."""
     rows, t = d['rows'], d['t']
@@ -421,7 +449,7 @@ def backtest(d, start_ms, th=0.3, leaf=60, retrain_h=168, wallet=100.0, risk_pct
             Xt, Lt, St = train_set(d, int(t[r]), extra)
             ntrain = len(Lt)
             if ntrain >= 400:
-                mL, mS = fit_pair(Xt, Lt, St, leaf)
+                mL, mS = fit_ens(Xt, Lt, St, leaf, ens)
             next_train = r + retrain_h
         ce = int(t[r]) + H
         dkey = ce // 86400_000
@@ -436,11 +464,16 @@ def backtest(d, start_ms, th=0.3, leaf=60, retrain_h=168, wallet=100.0, risk_pct
                 exp = max(pL, pS)
                 if exp >= th:
                     side = best
+                    hr = datetime.fromtimestamp(ce / 1000, timezone.utc).hour
+                    if session and not (7 <= hr < 20):
+                        side = 0
+                    if trend and side * d['X'][r, NAMES.index('d50')] < 0:
+                        side = 0
         if side:
             y, xe, why = (d['yL'][r], d['xL'][r], d['whyL'][r]) if side > 0 else (d['yS'][r], d['xS'][r], d['whyS'][r])
             if xe >= rows:                       # still running at the end of the data: leave it out
                 break
-            sz = size_trade(bal, d['c'][r], STOP_ATR * d['atr'][r], risk_pct, max_lev)
+            sz = size_trade(bal, d['c'][r], d['plan'][0] * d['atr'][r], risk_pct, max_lev)
             R_gross = y + FEE_PCT / sz['stopPct']
             fee = sz['notional'] * FEE_PCT / 100
             pnl = R_gross * sz['risk'] - fee
