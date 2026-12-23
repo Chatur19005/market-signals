@@ -1195,17 +1195,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798053743410,
-  "XAU": 1798053743410,
-  "BZ": 1798053743410,
-  "ETH": 1798053743410,
-  "SOL": 1798053743410,
-  "LINK": 1798053743410,
-  "ADA": 1798053743410,
-  "BTC@15m": 1798053743410
+  "BTC": 1798054643968,
+  "XAU": 1798054643968,
+  "BZ": 1798054643968,
+  "ETH": 1798054643968,
+  "SOL": 1798054643968,
+  "LINK": 1798054643968,
+  "ADA": 1798054643968,
+  "BTC@15m": 1798054643968
  },
  "lastBest": "XAU|4h|-1",
- "updated": "2026-12-24 00:52 (local)",
+ "updated": "2026-12-24 01:07 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1229,7 +1229,8 @@
   "n:Oil Holds Surge as Pick-Up in Vessel Attacks Endangers Supplies - Bloomberg.com": 1798046516350,
   "n:Price surge can't save Russia's oil and gas revenue from hitting six-year low - Baird Maritime": 1798048314453,
   "n:Russia's Oil Revenue Heads for Six-Year Low Despite Price Surge - Crude Oil Prices Today | OilPrice.com": 1798052813560,
-  "n:Cardano Sees Fees Surge 75% Despite Declining Trading Volume - Kriptofoni": 1798053713627
+  "n:Cardano Sees Fees Surge 75% Despite Declining Trading Volume - Kriptofoni": 1798053713627,
+  "n:Russia’s Oil Revenue Heads for Six-Year Low Despite Price Surge - Crude Oil Prices Today | OilPrice.com": 1798054643504
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -1877,7 +1878,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798049215686,
-   "last": 1798052400000,
+   "last": 1798053300000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -1911,7 +1912,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798049215687,
-   "last": 1798052400000,
+   "last": 1798053300000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -1945,7 +1946,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798047413907,
-   "last": 1798052400000,
+   "last": 1798053300000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -1979,7 +1980,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798049215686,
-   "last": 1798052400000,
+   "last": 1798053300000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2015,7 +2016,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798051013324,
-   "last": 1798052400000,
+   "last": 1798053300000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -2049,7 +2050,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798005945321,
-   "last": 1798052400000,
+   "last": 1798053300000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -7663,7 +7664,7 @@
   }
  ],
  "learn": {
-  "at": 1798053743410,
+  "at": 1798054643968,
   "n": 125,
   "open": 6,
   "rules": {
