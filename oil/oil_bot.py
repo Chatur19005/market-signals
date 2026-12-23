@@ -26,7 +26,7 @@ TG_CHAT = os.environ.get('TELEGRAM_CHAT_ID', '').strip()
 TH = float(os.environ.get('OIL_THRESHOLD', '0.3'))
 RISK_PCT = float(os.environ.get('OIL_RISK_PCT', '2.5'))
 WALLET_START = float(os.environ.get('OIL_WALLET', '100'))
-MAX_LEV, LEAF, DAILY_LOSSES = 20, 60, 2
+MAX_LEV, LEAF, DAILY_LOSSES, ENS = 20, 60, 2, 5   # ENS: average of 5 models (walk-forward: steadier and better in both test periods)
 TZ = timezone(timedelta(minutes=int(os.environ.get('TZ_OFFSET_MIN', '330'))))
 G = 'https://api.gateio.ws/api/v4'
 H = oc.H
@@ -201,7 +201,7 @@ def main():
                     'bh': next((e for e in bh if e > now_ms - 3 * H), None), 'fridayCut': oc.friday_cut(now_ms)}
 
     last_t = int(bz[-1, 0])
-    need_bt = now_ms - st.get('btAt', 0) > 20 * H or not st.get('backtest')
+    need_bt = now_ms - st.get('btAt', 0) > 20 * H or not st.get('backtest') or st['backtest'].get('ens') != ENS
     if st.get('lastEval') == last_t and not need_bt:
         return save(st, msgs)
 
@@ -215,7 +215,7 @@ def main():
         st['lastEval'] = last_t
         ce = last_t + H
         Xt, Lt, St_ = oc.train_set(D, ce, DC)
-        mL, mS = oc.fit_pair(Xt, Lt, St_, LEAF)
+        mL, mS = oc.fit_ens(Xt, Lt, St_, LEAF, ENS)
         pL, pS, why = oc.explain(mL, mS, Xt, D['X'][-1:])
         secs = round(time.time() - t0, 1)
         atr = float(D['atr'][-1])
@@ -241,8 +241,8 @@ def main():
                          'balance': round(st['wallet']['balance'], 2), 'riskPct': RISK_PCT, 'risk': round(sz['risk'], 2), 'size': round(sz['notional'], 2),
                          'lev': sz['lev'], 'margin': round(sz['margin'], 2), 'liqPct': round(sz['liqPct'], 1), 'feeR': round(oc.FEE_PCT / sz['stopPct'], 3),
                          'th': TH, 'trainRows': int(len(Lt)), 'candles': int(len(bz)), 'secs': secs}}
-        st['model'] = {'trainedAt': now_ms, 'features': len(oc.NAMES), 'threshold': TH}
-        event('check', f"1h candle closed at {px(reading['close'])}. Retrained on {len(Lt):,} past Brent+WTI trades in {secs}s. "
+        st['model'] = {'trainedAt': now_ms, 'features': len(oc.NAMES), 'threshold': TH, 'models': ENS}
+        event('check', f"1h candle closed at {px(reading['close'])}. Retrained 5 models on {len(Lt):,} past Brent+WTI trades in {secs}s. "
                        f"Expected: long {pL:+.2f}R, short {pS:+.2f}R (needs {TH:+.2f}R) → {decision}.", pL=round(pL, 3), pS=round(pS, 3))
         if decision.startswith('open'):
             side, sd = best, oc.STOP_ATR * atr
@@ -266,12 +266,12 @@ def main():
     if need_bt:
         t1 = time.time()
         ms3 = now_ms - 91 * 86400_000
-        b3 = oc.backtest(D, ms3, th=TH, leaf=LEAF, risk_pct=RISK_PCT, wallet=100.0, extra=DC)
-        bA = oc.backtest(D, int(datetime(2026, 8, 1, tzinfo=timezone.utc).timestamp() * 1000), th=TH, leaf=LEAF, risk_pct=RISK_PCT, wallet=100.0, extra=DC)
+        b3 = oc.backtest(D, ms3, th=TH, leaf=LEAF, risk_pct=RISK_PCT, wallet=100.0, extra=DC, ens=ENS)
+        bA = oc.backtest(D, int(datetime(2026, 8, 1, tzinfo=timezone.utc).timestamp() * 1000), th=TH, leaf=LEAF, risk_pct=RISK_PCT, wallet=100.0, extra=DC, ens=ENS)
         rule = oc.backtest(D, ms3, risk_pct=RISK_PCT, wallet=100.0, rule=oc.sweep_rule)
         st['backtest'] = {'m3': slim_bt(b3), 'aug': slim_bt(bA), 'rule3': {k: v for k, v in slim_bt(rule).items() if k != 'list'},
-                          'secs': round(time.time() - t1, 1), 'at': now_ms,
-                          'note': 'Walk-forward: retrained every week only on trades that had already finished; every trade is on data the model had not seen. '
+                          'secs': round(time.time() - t1, 1), 'at': now_ms, 'ens': ENS,
+                          'note': 'Walk-forward, average of 5 models: retrained every week only on trades that had already finished; every trade is on data the model had not seen. '
                                   'Fees 0.15% (Gate taker, both sides), stop-first when a candle touches both stop and target. Brent contract only exists since 30 Apr 2026, so this is a short test.'}
         st['btAt'] = now_ms
         event('backtest', f"Backtest refreshed: last 3 months {b3['trades']} trades, {b3['win']}% in profit, $100 → {money(b3['end'])} (worst drop {b3['maxDD']}%).")
