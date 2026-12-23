@@ -1271,6 +1271,7 @@ const saveAT=()=>ls.set('btc_at',AT);
 /* ---------- bot sync: trades come from the Telegram bot's saved state (bot-state branch), same on every device ---------- */
 const BOT_SRC=['https://raw.githubusercontent.com/Chatur19005/market-signals/bot-state/state.json','https://api.github.com/repos/Chatur19005/market-signals/contents/state.json?ref=bot-state'];
 let BOT={ok:false,at:0,updated:null,wallet:null,err:null,known:null};
+window.__page={AT,LIVE,ASSETS,candles};   // read-only hooks for Robo (robo.js)
 function openAt(k,f){const x=AT.opens[k+'@'+f];if(x&&x.tf===f)return x;const y=AT.opens[k];return y&&y.tf===f?y:null}
 // chart levels: the bot's open trade on this coin (same timeframe first, else its other one); never a moving preview
 function chartTrade(k,f){return openAt(k,f)||Object.values(AT.opens).filter(t=>t&&t.asset===k).sort((a,b)=>TFS.indexOf(b.tf)-TFS.indexOf(a.tf))[0]||null}
@@ -1689,5 +1690,7 @@ setInterval(()=>{if(dirty)render()},5000);
 setInterval(loadFund,600000);
 }
 </script>
+<script src="robo-skills.js" defer></script>
+<script src="robo.js" defer></script>
 </body>
 </html>
