@@ -1104,17 +1104,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798032986038,
-  "XAU": 1798032986038,
-  "BZ": 1798032986038,
-  "ETH": 1798032986038,
-  "SOL": 1798032986038,
-  "LINK": 1798032986038,
-  "ADA": 1798032986038,
-  "BTC@15m": 1798032986038
+  "BTC": 1798033884910,
+  "XAU": 1798033884910,
+  "BZ": 1798033884910,
+  "ETH": 1798033884910,
+  "SOL": 1798033884910,
+  "LINK": 1798033884910,
+  "ADA": 1798033884910,
+  "BTC@15m": 1798033884910
  },
- "lastBest": "SOL|15m|1",
- "updated": "2026-12-23 19:06 (local)",
+ "lastBest": "LINK|15m|-1",
+ "updated": "2026-12-23 19:21 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1133,7 +1133,8 @@
   "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Irish Sun": 1798005944810,
   "n:Half of Bitcoin’s post-crash upside breakouts failed, raising prospect of prolonged range - TOKENPOST": 1798029386554,
   "e:Core PCE Price Index m/m1798032600000": 1798031186702,
-  "e:Final GDP q/q1798032600000": 1798031186702
+  "e:Final GDP q/q1798032600000": 1798031186702,
+  "n:BTC/USD Signal: Bitcoin Forms Bearish Pennant Pattern As ETF Outflows Rise - TalkMarkets - Howl.link": 1798033884482
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -1755,7 +1756,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1797992420372,
-   "last": 1798031700000,
+   "last": 1798032600000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -1790,7 +1791,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1797988820485,
-   "last": 1798031700000,
+   "last": 1798032600000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -1815,40 +1816,7 @@
    ],
    "ai": null
   },
-  "BTC@15m": {
-   "side": 1,
-   "entry": 47462.1,
-   "sl": 46883.061741412654,
-   "tp1": 48041.13825858734,
-   "tp2": 48620.176517174696,
-   "sl0": 46883.061741412654,
-   "asset": "BTC",
-   "tf": "15m",
-   "opened": 1797995120175,
-   "last": 1798031700000,
-   "score": 2,
-   "label": "Buy",
-   "rules": [
-    "steady"
-   ],
-   "why": "zig-zag market",
-   "tp1Hit": false,
-   "f": [
-    0.25,
-    0.1856312476824442,
-    0.3807921314827891,
-    0.6628454433233459,
-    -1.228104287942898,
-    -0.25376109548080816,
-    0.32006068052322506,
-    0.8133342303119706,
-    0.24239763728359548,
-    1.150667786225545,
-    0.2101933649374559,
-    1.0922594329828657
-   ],
-   "ai": null
-  },
+  "BTC@15m": null,
   "BTC": {
    "side": 1,
    "entry": 47235,
@@ -1859,7 +1827,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1797992420371,
-   "last": 1798031700000,
+   "last": 1798032600000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -1893,7 +1861,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798020387272,
-   "last": 1798031700000,
+   "last": 1798032600000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -1927,7 +1895,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798031186706,
-   "last": 1798031700000,
+   "last": 1798032600000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -1961,7 +1929,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798005945321,
-   "last": 1798031700000,
+   "last": 1798032600000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -1996,7 +1964,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1797991522436,
-   "last": 1798031700000,
+   "last": 1798032600000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -2022,6 +1990,24 @@
   }
  },
  "shadowHist": [
+  {
+   "id": "BTC@15m",
+   "asset": "BTC",
+   "tf": "15m",
+   "side": 1,
+   "entry": 47462.1,
+   "exit": 46883.061741412654,
+   "out": "Stop-loss",
+   "why": "zig-zag market",
+   "rules": [
+    "steady"
+   ],
+   "R": -1,
+   "net": -1.082,
+   "opened": 1797995120175,
+   "closed": 1798033884480,
+   "ai": null
+  },
   {
    "id": "ADA",
    "asset": "ADA",
@@ -7162,13 +7148,45 @@
    "R": -0.3303968984905974,
    "ret": -0.7576372034760913,
    "own": false
+  },
+  {
+   "t": 1797995120175,
+   "k": "BTC",
+   "tf": "15m",
+   "dir": 1,
+   "sc": 2,
+   "f": [
+    0.25,
+    0.1856312476824442,
+    0.3807921314827891,
+    0.6628454433233459,
+    -1.228104287942898,
+    -0.25376109548080816,
+    0.32006068052322506,
+    0.8133342303119706,
+    0.24239763728359548,
+    1.150667786225545,
+    0.2101933649374559,
+    1.0922594329828657
+   ],
+   "t1": 0,
+   "t2": 0,
+   "R": -1,
+   "ret": -1.3200013454679471,
+   "own": false
   }
  ],
  "learn": {
-  "at": 1798032986038,
-  "n": 115,
-  "open": 8,
+  "at": 1798033884910,
+  "n": 116,
+  "open": 7,
   "rules": {
+   "steady": {
+    "label": "Zig-zag market",
+    "n": 6,
+    "win": 1,
+    "avg": -0.479
+   },
    "hiTF": {
     "label": "Bigger chart said the opposite",
     "n": 18,
@@ -7204,12 +7222,6 @@
     "n": 4,
     "win": 1,
     "avg": -0.075
-   },
-   "steady": {
-    "label": "Zig-zag market",
-    "n": 5,
-    "win": 1,
-    "avg": -0.358
    },
    "edge": {
     "label": "Similar past signals lost",
