@@ -344,7 +344,24 @@ def build(bz, cl=None, xau=None, btc=None):
                 yL[r], xL[r], whyL[r] = net, j - START, why
             else:
                 yS[r], xS[r], whyS[r] = net, j - START, why
-    return dict(X=Xm, yL=yL, yS=yS, xL=xL, xS=xS, whyL=whyL, whyS=whyS, t=t[idx], c=c[idx], atr=A[idx], rows=rows)
+    tt = t[idx]
+    ex = lambda x: np.where(x < rows, tt[np.clip(x, 0, rows - 1)] + H, 2.0 ** 62)    # when each trade finished (ms)
+    return dict(X=Xm, yL=yL, yS=yS, xL=xL, xS=xS, eL=ex(xL), eS=ex(xS), whyL=whyL, whyS=whyS, t=tt, c=c[idx], atr=A[idx], rows=rows)
+
+
+def finished(d, before_ms):
+    """Rows whose long and short trades had both closed by before_ms (the only rows a model may learn from)."""
+    return (d['eL'] <= before_ms) & (d['eS'] <= before_ms)
+
+
+def train_set(d, before_ms, extra=None):
+    """Training rows from Brent plus, when given, WTI (same features from the WTI side): twice the history."""
+    parts = [d] + ([extra] if extra is not None else [])
+    X, L, S = [], [], []
+    for p in parts:
+        ok = finished(p, before_ms)
+        X.append(p['X'][ok]); L.append(p['yL'][ok]); S.append(p['yS'][ok])
+    return np.vstack(X), np.concatenate(L), np.concatenate(S)
 
 
 def model(leaf):
@@ -387,7 +404,7 @@ def size_trade(balance, entry, stop_dist, risk_pct, max_lev=20):
 
 
 # ---------------------------------------------------------------- walk-forward backtest
-def backtest(d, start_ms, th=0.3, leaf=60, retrain_h=168, wallet=100.0, risk_pct=2.5, max_lev=20, daily_losses=2, rule=None):
+def backtest(d, start_ms, th=0.3, leaf=60, retrain_h=168, wallet=100.0, risk_pct=2.5, max_lev=20, daily_losses=2, rule=None, extra=None):
     """Trades only on candles after start_ms, each with a model trained only on trades that had finished before it.
     rule: optional function(d, r) -> side (+1/-1/0) to test a fixed rule instead of the model (same exits, fees, sizing)."""
     rows, t = d['rows'], d['t']
@@ -401,10 +418,10 @@ def backtest(d, start_ms, th=0.3, leaf=60, retrain_h=168, wallet=100.0, risk_pct
     ntrain = 0
     while r < rows:
         if rule is None and r >= next_train:
-            ok = (np.arange(rows) < r) & (d['xL'] < r) & (d['xS'] < r)
-            ntrain = int(ok.sum())
+            Xt, Lt, St = train_set(d, int(t[r]), extra)
+            ntrain = len(Lt)
             if ntrain >= 400:
-                mL, mS = fit_pair(d['X'][ok], d['yL'][ok], d['yS'][ok], leaf)
+                mL, mS = fit_pair(Xt, Lt, St, leaf)
             next_train = r + retrain_h
         ce = int(t[r]) + H
         dkey = ce // 86400_000
@@ -445,7 +462,8 @@ def backtest(d, start_ms, th=0.3, leaf=60, retrain_h=168, wallet=100.0, risk_pct
             'trades': len(trades), 'wins': wins, 'win': round(wins / len(trades) * 100, 1) if trades else 0,
             'sumR': round(sum(x['R'] for x in trades), 2), 'avgR': round(sum(x['R'] for x in trades) / len(trades), 3) if trades else 0,
             'pf': round(gp / gl, 2) if gl else None, 'maxDD': round(maxdd, 1), 'list': trades, 'equity': eq,
-            'tp2': sum(1 for x in trades if x['why'] == 'TP2'), 'stops': sum(1 for x in trades if x['why'] == 'stop')}
+            'tp2': sum(1 for x in trades if x['why'] == 'TP2'), 'stops': sum(1 for x in trades if x['why'] == 'stop'),
+            'longs': sum(1 for x in trades if x['side'] > 0), 'avgLev': round(sum(x['lev'] for x in trades) / len(trades), 1) if trades else 0}
 
 
 def sweep_rule(d, r):
