@@ -1197,17 +1197,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798060042627,
-  "XAU": 1798060042627,
-  "BZ": 1798060042627,
-  "ETH": 1798060042627,
-  "SOL": 1798060042627,
-  "LINK": 1798060042627,
-  "ADA": 1798060042627,
-  "BTC@15m": 1798060042627
+  "BTC": 1798060942279,
+  "XAU": 1798060942279,
+  "BZ": 1798060942279,
+  "ETH": 1798060942279,
+  "SOL": 1798060942279,
+  "LINK": 1798060942279,
+  "ADA": 1798060942279,
+  "BTC@15m": 1798060942279
  },
  "lastBest": "SOL|1h|1",
- "updated": "2026-12-24 02:37 (local)",
+ "updated": "2026-12-24 02:52 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1232,7 +1232,8 @@
   "n:Russia's Oil Revenue Heads for Six-Year Low Despite Price Surge - Crude Oil Prices Today | OilPrice.com": 1798052813560,
   "n:Cardano Sees Fees Surge 75% Despite Declining Trading Volume - Kriptofoni": 1798053713627,
   "n:Russia’s Oil Revenue Heads for Six-Year Low Despite Price Surge - Crude Oil Prices Today | OilPrice.com": 1798054643504,
-  "n:Russia’s oil and gas revenue heads for lowest level since 2020 despite Brent surge - PrimeXBT": 1798056442425
+  "n:Russia’s oil and gas revenue heads for lowest level since 2020 despite Brent surge - PrimeXBT": 1798056442425,
+  "n:Oil Prices Slip After Trump Signals No Immediate US Attack on Iran - Arab Times Kuwait News": 1798060941882
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -1880,7 +1881,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798049215686,
-   "last": 1798058700000,
+   "last": 1798059600000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -1914,7 +1915,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798049215687,
-   "last": 1798058700000,
+   "last": 1798059600000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -1940,35 +1941,36 @@
   },
   "BTC@15m": {
    "side": 1,
-   "entry": 46925.9,
-   "sl": 46925.9,
-   "tp1": 47253.79041676522,
-   "tp2": 47581.68083353045,
-   "sl0": 46598.00958323478,
+   "entry": 46930.5,
+   "sl": 46637.613180992565,
+   "tp1": 47223.386819007435,
+   "tp2": 47516.27363801487,
+   "sl0": 46637.613180992565,
    "asset": "BTC",
    "tf": "15m",
-   "opened": 1798047413907,
-   "last": 1798058700000,
+   "opened": 1798060942277,
+   "last": 1798059600000,
    "score": 2,
    "label": "Buy",
    "rules": [
-    "pause"
+    "adx",
+    "steady"
    ],
-   "why": "paused after 2 stop-losses in a row",
-   "tp1Hit": true,
+   "why": "weak trend (ADX 20 or less), zig-zag market",
+   "tp1Hit": false,
    "f": [
     0.25,
-    0.05947490420455722,
-    0.21087762787455322,
-    -0.27012282039386104,
-    0.5255655201889631,
-    0.16442134240337172,
-    0.3652205717613264,
-    0.46582721093642476,
-    0.35159080406793003,
-    0.7556997951516575,
-    -0.21958555760888096,
-    0.5436572430466518
+    -0.13980877606630657,
+    0.1965793134629474,
+    0.04666812197947629,
+    0.3020970359470584,
+    -0.2380212113332625,
+    -0.6904592282930642,
+    0.4160575304722727,
+    0.3096221577129033,
+    0.66057750342358,
+    0.46369447577137846,
+    0.5833311330943268
    ],
    "ai": null
   },
@@ -1982,7 +1984,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798049215686,
-   "last": 1798058700000,
+   "last": 1798059600000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2018,7 +2020,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798051013324,
-   "last": 1798058700000,
+   "last": 1798059600000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -2052,7 +2054,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798060042625,
-   "last": 1798058700000,
+   "last": 1798059600000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -2080,6 +2082,24 @@
   "XAU": null
  },
  "shadowHist": [
+  {
+   "id": "BTC@15m",
+   "asset": "BTC",
+   "tf": "15m",
+   "side": 1,
+   "entry": 46925.9,
+   "exit": 46925.9,
+   "out": "TP1, then stop at entry",
+   "why": "paused after 2 stop-losses in a row",
+   "rules": [
+    "pause"
+   ],
+   "R": 0.5,
+   "net": 0.357,
+   "opened": 1798047413907,
+   "closed": 1798060941574,
+   "ai": null
+  },
   {
    "id": "LINK",
    "asset": "LINK",
@@ -7708,13 +7728,45 @@
    "R": -0.2816521804070308,
    "ret": -0.6342715663278596,
    "own": false
+  },
+  {
+   "t": 1798047413907,
+   "k": "BTC",
+   "tf": "15m",
+   "dir": 1,
+   "sc": 2,
+   "f": [
+    0.25,
+    0.05947490420455722,
+    0.21087762787455322,
+    -0.27012282039386104,
+    0.5255655201889631,
+    0.16442134240337172,
+    0.3652205717613264,
+    0.46582721093642476,
+    0.35159080406793003,
+    0.7556997951516575,
+    -0.21958555760888096,
+    0.5436572430466518
+   ],
+   "t1": 1,
+   "t2": 0,
+   "R": 0.5,
+   "ret": 0.2493704082023208,
+   "own": false
   }
  ],
  "learn": {
-  "at": 1798060042627,
-  "n": 126,
+  "at": 1798060942279,
+  "n": 127,
   "open": 6,
   "rules": {
+   "pause": {
+    "label": "Pause after 2 stop-losses",
+    "n": 4,
+    "win": 1,
+    "avg": -0.74
+   },
    "agree": {
     "label": "Higher timeframe not agreeing",
     "n": 50,
@@ -7726,12 +7778,6 @@
     "n": 76,
     "win": 28,
     "avg": -0.415
-   },
-   "pause": {
-    "label": "Pause after 2 stop-losses",
-    "n": 3,
-    "win": 0,
-    "avg": -1.106
    },
    "spike": {
     "label": "Volume spike (chasing)",
