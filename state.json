@@ -12,7 +12,7 @@
    "opened": 1798045614127,
    "label": "Sell",
    "score": -2,
-   "tp1Hit": false,
+   "tp1Hit": true,
    "bnTried": true,
    "slm": 1.5,
    "tpm": 1.5,
@@ -87,7 +87,8 @@
    "prob": 0.6428571428571429,
    "rr1": 1.000000000000006,
    "rr2": 2.000000000000006,
-   "ai": null
+   "ai": null,
+   "al": {}
   },
   "LINK": null,
   "ETH": null,
@@ -1194,17 +1195,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798052814176,
-  "XAU": 1798052814176,
-  "BZ": 1798052814176,
-  "ETH": 1798052814176,
-  "SOL": 1798052814176,
-  "LINK": 1798052814176,
-  "ADA": 1798052814176,
-  "BTC@15m": 1798052814176
+  "BTC": 1798053714272,
+  "XAU": 1798053714272,
+  "BZ": 1798053714272,
+  "ETH": 1798053714272,
+  "SOL": 1798053714272,
+  "LINK": 1798053714272,
+  "ADA": 1798053714272,
+  "BTC@15m": 1798053714272
  },
  "lastBest": "XAU|4h|-1",
- "updated": "2026-12-24 00:36 (local)",
+ "updated": "2026-12-24 00:51 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1227,7 +1228,8 @@
   "n:BTC/USD Signal: Bitcoin Forms Bearish Pennant Pattern As ETF Outflows Rise - TalkMarkets - Howl.link": 1798033884482,
   "n:Oil Holds Surge as Pick-Up in Vessel Attacks Endangers Supplies - Bloomberg.com": 1798046516350,
   "n:Price surge can't save Russia's oil and gas revenue from hitting six-year low - Baird Maritime": 1798048314453,
-  "n:Russia's Oil Revenue Heads for Six-Year Low Despite Price Surge - Crude Oil Prices Today | OilPrice.com": 1798052813560
+  "n:Russia's Oil Revenue Heads for Six-Year Low Despite Price Surge - Crude Oil Prices Today | OilPrice.com": 1798052813560,
+  "n:Cardano Sees Fees Surge 75% Despite Declining Trading Volume - Kriptofoni": 1798053713627
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -1875,7 +1877,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798049215686,
-   "last": 1798051500000,
+   "last": 1798052400000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -1909,7 +1911,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798049215687,
-   "last": 1798051500000,
+   "last": 1798052400000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -1943,7 +1945,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798047413907,
-   "last": 1798051500000,
+   "last": 1798052400000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -1977,7 +1979,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798049215686,
-   "last": 1798051500000,
+   "last": 1798052400000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2013,7 +2015,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798051013324,
-   "last": 1798051500000,
+   "last": 1798052400000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -2047,7 +2049,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798005945321,
-   "last": 1798051500000,
+   "last": 1798052400000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -7661,7 +7663,7 @@
   }
  ],
  "learn": {
-  "at": 1798052814176,
+  "at": 1798053714272,
   "n": 125,
   "open": 6,
   "rules": {
