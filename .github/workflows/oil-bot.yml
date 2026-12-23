@@ -1,0 +1,54 @@
+name: Oil bot (Bot 4)
+
+# Bot 4 (Brent oil ML) keeps itself running like Bot 2: each run checks Brent every 15 minutes for about
+# 5.5 hours, then starts the next run itself. The schedule is only a backup if the chain stops.
+on:
+  schedule:
+    - cron: '47 */3 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write   # save Bot 4's state on the oil-state branch
+  actions: write    # start the next run
+
+concurrency:
+  group: oil-bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install machine-learning tools
+        run: pip install --quiet numpy scikit-learn
+
+      - name: Check Brent every 15 minutes (about 5.5 hours)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          OIL_THRESHOLD: '0.3'
+          OIL_RISK_PCT: '2.5'
+          OIL_WALLET: '100'
+          TZ_OFFSET_MIN: '330'
+        run: |
+          git config user.name "oil-bot"
+          git config user.email "oil-bot@users.noreply.github.com"
+          start=$SECONDS
+          while [ $((SECONDS - start)) -lt 19500 ]; do
+            bash oil/cycle.sh
+            wait=$((900 - (SECONDS - start) % 900)); [ $wait -lt 60 ] && wait=60
+            sleep $wait
+          done
+
+      - name: Start the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run oil-bot.yml --ref main --repo "$GITHUB_REPOSITORY" || echo "Could not start the next run; the backup schedule will restart it"
