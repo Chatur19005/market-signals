@@ -86,7 +86,8 @@
    "prob": 0.7666666666666667,
    "rr1": 1,
    "rr2": 2.000000000000008,
-   "ai": null
+   "ai": null,
+   "al": {}
   },
   "ADA": null,
   "LINK": {
@@ -129,7 +130,8 @@
    "prob": 0.7666666666666667,
    "rr1": 1,
    "rr2": 2.0000000000000155,
-   "ai": null
+   "ai": null,
+   "al": {}
   },
   "ETH": null,
   "BTC@15m": null
@@ -1551,17 +1553,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798136675198,
-  "XAU": 1798136675198,
-  "BZ": 1798136675198,
-  "ETH": 1798136675198,
-  "SOL": 1798136675198,
-  "LINK": 1798136675198,
-  "ADA": 1798136675198,
-  "BTC@15m": 1798136675198
+  "BTC": 1798137576019,
+  "XAU": 1798137576019,
+  "BZ": 1798137576019,
+  "ETH": 1798137576019,
+  "SOL": 1798137576019,
+  "LINK": 1798137576019,
+  "ADA": 1798137576019,
+  "BTC@15m": 1798137576019
  },
- "lastBest": "BZ|15m|-1",
- "updated": "2026-12-24 23:54 (local)",
+ "lastBest": "XAU|1d|-1",
+ "updated": "2026-12-25 00:09 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1596,73 +1598,74 @@
   "n:Hylo files FBI complaint and seeks user compensation after Solana exploit - Crypto Briefing": 1798112344745,
   "n:Hylo files FBI complaint and seeks user compensation after Solana exploit - Cryptonews.net": 1798118644717,
   "n:China Plans to Expand Bitcoin Mining Ban! Device Manufacturing and Repair Also Included in the Draft - Cryptonews.net": 1798121345847,
-  "n:Oil Gives Back War Premium After Tanker Attacks Spark Rally - Crude Oil Prices Today | OilPrice.com": 1798125845623
+  "n:Oil Gives Back War Premium After Tanker Attacks Spark Rally - Crude Oil Prices Today | OilPrice.com": 1798125845623,
+  "n:Solana Protocol Hylo Launches FBI Investigation Into hyUSD Exploit - Crypto Economy": 1798137575019
  },
  "lane:BTC@15m": true,
  "tune": {
   "BTC": {
    "sl": 1.5,
    "tp": 1.5,
-   "date": "2026-12-24",
-   "va": -0.14714822375752007,
-   "vaDef": -0.14714822375752007,
-   "n": 189
+   "date": "2026-12-25",
+   "va": 0.08265323387381597,
+   "vaDef": 0.08265323387381597,
+   "n": 196
   },
   "ETH": {
    "sl": 1.5,
    "tp": 1.5,
-   "date": "2026-12-24",
-   "va": -0.37709083022635226,
-   "vaDef": -0.37709083022635226,
-   "n": 172
+   "date": "2026-12-25",
+   "va": -0.09699038753628206,
+   "vaDef": -0.09699038753628206,
+   "n": 181
   },
   "SOL": {
    "sl": 1.5,
    "tp": 1.5,
-   "date": "2026-12-24",
-   "va": -0.28227555227306894,
-   "vaDef": -0.28227555227306894,
-   "n": 171
+   "date": "2026-12-25",
+   "va": 0.07895795566193248,
+   "vaDef": 0.07895795566193248,
+   "n": 186
   },
   "LINK": {
    "sl": 1.5,
    "tp": 1.5,
-   "date": "2026-12-24",
-   "va": -0.13427261187646686,
-   "vaDef": -0.13427261187646686,
-   "n": 162
+   "date": "2026-12-25",
+   "va": 0.04978973708156251,
+   "vaDef": 0.04978973708156251,
+   "n": 176
   },
   "ADA": {
    "sl": 1.5,
    "tp": 1.5,
-   "date": "2026-12-24",
-   "va": -0.05467435547188806,
-   "vaDef": -0.05467435547188806,
-   "n": 149
+   "date": "2026-12-25",
+   "va": -0.014471077474548224,
+   "vaDef": -0.014471077474548224,
+   "n": 158
   },
   "XAU": {
    "sl": 1.5,
    "tp": 1.5,
-   "date": "2026-12-24",
-   "va": -0.09488043143736836,
-   "vaDef": -0.09488043143736836,
-   "n": 170
+   "date": "2026-12-25",
+   "va": -0.08578157045406122,
+   "vaDef": -0.08578157045406122,
+   "n": 174
   },
   "BZ": {
    "sl": 1.5,
    "tp": 1.5,
-   "date": "2026-12-24",
-   "va": -0.18067208852096983,
-   "vaDef": -0.18067208852096983,
+   "date": "2026-12-25",
+   "va": -0.18033196955919595,
+   "vaDef": -0.18033196955919595,
    "n": 182
   },
   "BTC@15m": {
    "sl": 1.5,
    "tp": 1.5,
-   "date": "2026-12-24",
-   "va": -0.3674019393213975,
-   "vaDef": -0.3674019393213975,
-   "n": 184
+   "date": "2026-12-25",
+   "va": -0.2768689994585851,
+   "vaDef": -0.2768689994585851,
+   "n": 170
   }
  },
  "live": [
@@ -2433,7 +2436,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798136675193,
-   "last": 1798135200000,
+   "last": 1798136100000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -2468,7 +2471,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798124946102,
-   "last": 1798135200000,
+   "last": 1798136100000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -8794,7 +8797,7 @@
   }
  ],
  "learn": {
-  "at": 1798136675198,
+  "at": 1798137576019,
   "n": 141,
   "open": 2,
   "rules": {
