@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Trade Path for Gate (market-signals bots)",
+  "version": "1.0.0",
+  "description": "Shows the likely price path, TP/SL odds and what your market-signals bots think for the open Gate futures trade. Read-only: never places or changes orders.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://api.gateio.ws/*",
+    "https://raw.githubusercontent.com/*",
+    "https://api.github.com/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.gate.com/*futures*", "https://www.gate.io/*futures*", "https://gate.com/*futures*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
+  "action": { "default_title": "Trade Path for Gate", "default_popup": "popup.html" }
+}
