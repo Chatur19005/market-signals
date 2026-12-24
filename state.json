@@ -46,10 +46,80 @@
    "be": true
   },
   "BTC": null,
-  "SOL": null,
+  "SOL": {
+   "side": 1,
+   "entry": 60.36,
+   "sl": 59.56620803597804,
+   "tp1": 61.153791964021956,
+   "tp2": 61.94758392804392,
+   "asset": "SOL",
+   "tf": "1h",
+   "opened": 1798110511399,
+   "label": "Strong buy",
+   "score": 4,
+   "tp1Hit": false,
+   "bnTried": true,
+   "slm": 1.5,
+   "tpm": 1.5,
+   "f": [
+    0.5,
+    0.664403301353085,
+    0.35340552919415147,
+    0.4027397580672491,
+    0.7063950911347088,
+    0.9712572812078126,
+    -0.3710415263849834,
+    0.8767306870134298,
+    0.12131978472498343,
+    0.5996961896953963,
+    0.5442231964797877,
+    0.8049968114596882
+   ],
+   "mp": 0.5645215804054016,
+   "r0": 0.7937919640219562,
+   "prob": 0.36363636363636365,
+   "rr1": 1,
+   "rr2": 2.000000000000009,
+   "ai": null
+  },
   "ADA": null,
   "LINK": null,
-  "ETH": null,
+  "ETH": {
+   "side": 1,
+   "entry": 1567.28,
+   "sl": 1546.9529426248175,
+   "tp1": 1587.6070573751824,
+   "tp2": 1607.9341147503646,
+   "asset": "ETH",
+   "tf": "1h",
+   "opened": 1798110511397,
+   "label": "Strong buy",
+   "score": 4,
+   "tp1Hit": false,
+   "bnTried": true,
+   "slm": 1.5,
+   "tpm": 1.5,
+   "f": [
+    0.5,
+    0.758567150041307,
+    0.5037539364380251,
+    0.5698978411372448,
+    0.966181922387412,
+    0.8749111312080372,
+    -0.4834941407896415,
+    0.8646426664957715,
+    0.19278919052153867,
+    1.0637567396418222,
+    0.7456071835810423,
+    0.26152334309295516
+   ],
+   "mp": 0.5519517225875109,
+   "r0": 20.32705737518245,
+   "prob": 0.36363636363636365,
+   "rr1": 1,
+   "rr2": 1.999999999999989,
+   "ai": null
+  },
   "BTC@15m": {
    "side": 1,
    "entry": 48050.8,
@@ -1245,17 +1315,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798109611083,
-  "XAU": 1798109611083,
-  "BZ": 1798109611083,
-  "ETH": 1798109611083,
-  "SOL": 1798109611083,
-  "LINK": 1798109611083,
-  "ADA": 1798109611083,
-  "BTC@15m": 1798109611083
+  "BTC": 1798110511403,
+  "XAU": 1798110511403,
+  "BZ": 1798110511403,
+  "ETH": 1798110511403,
+  "SOL": 1798110511403,
+  "LINK": 1798110511403,
+  "ADA": 1798110511403,
+  "BTC@15m": 1798110511403
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-24 16:23 (local)",
+ "updated": "2026-12-24 16:38 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1285,7 +1355,8 @@
   "n:Oil prices fall more than 3% as US rules out immediate attack on Iran - 联合早报": 1798085268998,
   "n:Western oil firms’ profits likely to top $200bn this year amid Iran war - The Guardian": 1798096110750,
   "n:Bitcoin Plunges Nearly 50% in 2026, With Three of Its Five Worst Single-Day Drops Falling in December - BigGo Finance": 1798102411590,
-  "n:Bitcoin Coils in a 'Tight Triangle' After Its Plunge From $60,000. Here's What Happens Next - Moomoo": 1798102411590
+  "n:Bitcoin Coils in a 'Tight Triangle' After Its Plunge From $60,000. Here's What Happens Next - Moomoo": 1798102411590,
+  "n:The Year in Bitcoin 2026: From a $97K High to a $40K Quantum Crash - Bitcoin News": 1798110511030
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -1959,7 +2030,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798100611489,
-   "last": 1798108200000,
+   "last": 1798109100000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -1993,7 +2064,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798049215687,
-   "last": 1798108200000,
+   "last": 1798109100000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2028,7 +2099,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798049215686,
-   "last": 1798108200000,
+   "last": 1798109100000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2064,7 +2135,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798078069193,
-   "last": 1798108200000,
+   "last": 1798109100000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2099,7 +2170,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798060042625,
-   "last": 1798108200000,
+   "last": 1798109100000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -2134,7 +2205,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798081669212,
-   "last": 1798108200000,
+   "last": 1798109100000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -8059,7 +8130,7 @@
   }
  ],
  "learn": {
-  "at": 1798109611083,
+  "at": 1798110511403,
   "n": 132,
   "open": 6,
   "rules": {
