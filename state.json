@@ -90,7 +90,8 @@
    "prob": 0.5185185185185185,
    "rr1": 1,
    "rr2": 2,
-   "ai": null
+   "ai": null,
+   "al": {}
   }
  },
  "hist": [
@@ -1244,17 +1245,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798101510874,
-  "XAU": 1798101510874,
-  "BZ": 1798101510874,
-  "ETH": 1798101510874,
-  "SOL": 1798101510874,
-  "LINK": 1798101510874,
-  "ADA": 1798101510874,
-  "BTC@15m": 1798101510874
+  "BTC": 1798102411992,
+  "XAU": 1798102411992,
+  "BZ": 1798102411992,
+  "ETH": 1798102411992,
+  "SOL": 1798102411992,
+  "LINK": 1798102411992,
+  "ADA": 1798102411992,
+  "BTC@15m": 1798102411992
  },
  "lastBest": "SOL|1h|1",
- "updated": "2026-12-24 14:08 (local)",
+ "updated": "2026-12-24 14:23 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1282,7 +1283,9 @@
   "n:US President Trump says more oil is being exported through the Strait of Hormuz than before the war - Newsquawk": 1798068141530,
   "n:[MARKET ANALYSIS] Oil prices are little changed after declining yesterday with demand not helped by a build in inventori": 1798082568157,
   "n:Oil prices fall more than 3% as US rules out immediate attack on Iran - 联合早报": 1798085268998,
-  "n:Western oil firms’ profits likely to top $200bn this year amid Iran war - The Guardian": 1798096110750
+  "n:Western oil firms’ profits likely to top $200bn this year amid Iran war - The Guardian": 1798096110750,
+  "n:Bitcoin Plunges Nearly 50% in 2026, With Three of Its Five Worst Single-Day Drops Falling in December - BigGo Finance": 1798102411590,
+  "n:Bitcoin Coils in a 'Tight Triangle' After Its Plunge From $60,000. Here's What Happens Next - Moomoo": 1798102411590
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -1956,7 +1959,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798100611489,
-   "last": 1798100100000,
+   "last": 1798101000000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -1990,7 +1993,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798049215687,
-   "last": 1798100100000,
+   "last": 1798101000000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2014,40 +2017,7 @@
    ],
    "ai": null
   },
-  "BTC@15m": {
-   "side": 1,
-   "entry": 47626.1,
-   "sl": 47626.1,
-   "tp1": 47882.03838110624,
-   "tp2": 48137.976762212485,
-   "sl0": 47370.161618893755,
-   "asset": "BTC",
-   "tf": "15m",
-   "opened": 1798096111022,
-   "last": 1798100100000,
-   "score": 4,
-   "label": "Strong buy",
-   "rules": [
-    "weak"
-   ],
-   "why": "Strong signal on 15m",
-   "tp1Hit": true,
-   "f": [
-    0.5,
-    0.4765008529253953,
-    0.5011419351153035,
-    0.5471132949760419,
-    0.8743372453263464,
-    0.5088306107449095,
-    -0.5350757236978524,
-    0.3582606751427509,
-    0.33597387521926253,
-    1.3385579532869636,
-    0.7054041649386489,
-    0.4062696636220281
-   ],
-   "ai": null
-  },
+  "BTC@15m": null,
   "BTC": {
    "side": 1,
    "entry": 46945.8,
@@ -2058,7 +2028,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798049215686,
-   "last": 1798100100000,
+   "last": 1798101000000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2094,7 +2064,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798078069193,
-   "last": 1798100100000,
+   "last": 1798101000000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2129,7 +2099,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798060042625,
-   "last": 1798100100000,
+   "last": 1798101000000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -2164,7 +2134,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798081669212,
-   "last": 1798100100000,
+   "last": 1798101000000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2191,6 +2161,24 @@
   }
  },
  "shadowHist": [
+  {
+   "id": "BTC@15m",
+   "asset": "BTC",
+   "tf": "15m",
+   "side": 1,
+   "entry": 47626.1,
+   "exit": 48137.976762212485,
+   "out": "TP2",
+   "why": "Strong signal on 15m",
+   "rules": [
+    "weak"
+   ],
+   "R": 1.5,
+   "net": 1.314,
+   "opened": 1798096111022,
+   "closed": 1798102411335,
+   "ai": null
+  },
   {
    "id": "ETH",
    "asset": "ETH",
@@ -8042,24 +8030,50 @@
    "R": 1.5000000000000047,
    "ret": 2.3330136852177663,
    "own": false
+  },
+  {
+   "t": 1798096111022,
+   "k": "BTC",
+   "tf": "15m",
+   "dir": 1,
+   "sc": 4,
+   "f": [
+    0.5,
+    0.4765008529253953,
+    0.5011419351153035,
+    0.5471132949760419,
+    0.8743372453263464,
+    0.5088306107449095,
+    -0.5350757236978524,
+    0.3582606751427509,
+    0.33597387521926253,
+    1.3385579532869636,
+    0.7054041649386489,
+    0.4062696636220281
+   ],
+   "t1": 1,
+   "t2": 1,
+   "R": 1.5,
+   "ret": 0.7060865190711919,
+   "own": false
   }
  ],
  "learn": {
-  "at": 1798101510874,
-  "n": 131,
-  "open": 7,
+  "at": 1798102411992,
+  "n": 132,
+  "open": 6,
   "rules": {
+   "weak": {
+    "label": "Strong signal on 15m",
+    "n": 6,
+    "win": 3,
+    "avg": 0.35
+   },
    "hiTF": {
     "label": "Bigger chart said the opposite",
     "n": 19,
     "win": 10,
     "avg": 0.054
-   },
-   "weak": {
-    "label": "Strong signal on 15m",
-    "n": 5,
-    "win": 2,
-    "avg": 0.158
    },
    "adx": {
     "label": "Weak trend (ADX 20 or less)",
