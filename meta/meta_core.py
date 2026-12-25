@@ -165,6 +165,44 @@ def trade(h, l, c, t, i0, j0, p, d, a, cut, n):
     return (0.5 * TP1 / STOP + 0.5 * rr if t1 else rr), j, ('weekly close' if t[j] + H >= cut else 'time limit')
 
 
+CB = {'BTC': 'BTC-USD', 'ETH': 'ETH-USD', 'SOL': 'SOL-USD', 'LINK': 'LINK-USD', 'ADA': 'ADA-USD'}
+
+
+def coinbase_hist(key, start_ms, end_ms, cache_dir=None, log=print):
+    """Long hourly history for a crypto market from Coinbase (300 candles per call), cached on disk."""
+    import gzip, json, time, urllib.request
+    path = os.path.join(cache_dir, f'cb_{key}.json.gz') if cache_dir else None
+    m = {}
+    if path and os.path.exists(path):
+        with gzip.open(path, 'rt') as f:
+            m = {int(r[0]): r for r in json.load(f)}
+        start_ms = max(start_ms, max(m) - 3 * H) if m else start_ms
+    s, step = start_ms, 3600 * 300 * 1000
+    while s < end_ms:
+        e = min(end_ms, s + step)
+        url = (f'https://api.exchange.coinbase.com/products/{CB[key]}/candles?granularity=3600&start='
+               f'{datetime.fromtimestamp(s / 1000, timezone.utc).isoformat()}&end={datetime.fromtimestamp(e / 1000, timezone.utc).isoformat()}')
+        for a in range(5):
+            try:
+                req = urllib.request.Request(url, headers={'User-Agent': 'market-signals-bot5'})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    j = json.loads(r.read().decode())
+                if isinstance(j, list):
+                    for x in j:
+                        t = int(x[0]) * 1000
+                        m[t] = [t, float(x[3]), float(x[2]), float(x[1]), float(x[4]), float(x[5])]
+                break
+            except Exception as ex:
+                time.sleep(1.5 * (a + 1))
+        s = e
+        time.sleep(0.11)
+    rows = sorted((r for r in m.values() if r[0] + H <= end_ms), key=lambda r: r[0])
+    if path:
+        with gzip.open(path, 'wt') as f:
+            json.dump(rows, f, separators=(',', ':'))
+    return np.array(rows, float) if rows else np.zeros((0, 6))
+
+
 def entry_ok(key, close_ms):
     if CLS.get(key, 0):
         return not oc.entry_block(close_ms)
