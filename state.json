@@ -1727,17 +1727,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798200653374,
-  "XAU": 1798200653374,
-  "BZ": 1798200653374,
-  "ETH": 1798200653374,
-  "SOL": 1798200653374,
-  "LINK": 1798200653374,
-  "ADA": 1798200653374,
-  "BTC@15m": 1798200653374
+  "BTC": 1798201551210,
+  "XAU": 1798201551210,
+  "BZ": 1798201551210,
+  "ETH": 1798201551210,
+  "SOL": 1798201551210,
+  "LINK": 1798201551210,
+  "ADA": 1798201551210,
+  "BTC@15m": 1798201551210
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-25 17:40 (local)",
+ "updated": "2026-12-25 17:55 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1781,7 +1781,9 @@
   "n:Arthur Hayes: AI crash like 2008, Bitcoin up to $90,000 - CryptoTicker.io": 1798194351450,
   "n:REGULATION | China Moves to Extend Bitcoin Mining Ban to Hardware Supply Chain - BitKE": 1798194351450,
   "n:Bitcoin Crash Wipes Billions from Trump, Saylor and Crypto Billionaires - Share Talk": 1798195251121,
-  "n:China moves to ban building, selling and even storing bitcoin mining machines - Cryptonews.net": 1798196151201
+  "n:China moves to ban building, selling and even storing bitcoin mining machines - Cryptonews.net": 1798196151201,
+  "n:China moves to expand Bitcoin mining ban to hardware manufacturing, sales and storage - Crypto News": 1798201550358,
+  "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1798201550358
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -2743,7 +2745,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798192552141,
-   "last": 1798199100000,
+   "last": 1798200000000,
    "score": 5,
    "label": "Strong buy",
    "rules": [
@@ -2778,7 +2780,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798153801489,
-   "last": 1798199100000,
+   "last": 1798200000000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2813,7 +2815,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798197051269,
-   "last": 1798199100000,
+   "last": 1798200000000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -2849,7 +2851,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798153801492,
-   "last": 1798199100000,
+   "last": 1798200000000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2883,7 +2885,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798153801490,
-   "last": 1798199100000,
+   "last": 1798200000000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2917,7 +2919,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798124946102,
-   "last": 1798199100000,
+   "last": 1798200000000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -9552,7 +9554,7 @@
   }
  ],
  "learn": {
-  "at": 1798200653374,
+  "at": 1798201551210,
   "n": 148,
   "open": 6,
   "rules": {
