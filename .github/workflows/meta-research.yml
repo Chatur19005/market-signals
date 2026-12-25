@@ -1,0 +1,25 @@
+name: Bot 5 research
+
+# Manual walk-forward test of Bot 5 (meta limit-order bot); results appear in the run summary.
+on:
+  workflow_dispatch:
+    inputs:
+      ens:
+        description: 'Models per side (1 = fast, 3 = like live)'
+        default: '3'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet numpy scikit-learn
+      - name: Walk-forward test
+        run: python meta/research.py ${{ inputs.ens }}
