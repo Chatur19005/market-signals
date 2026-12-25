@@ -41,7 +41,8 @@
    "prob": 0.45161290322580644,
    "rr1": 1,
    "rr2": 2,
-   "ai": null
+   "ai": null,
+   "al": {}
   }
  },
  "hist": [
@@ -1813,17 +1814,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798214176886,
-  "XAU": 1798214176886,
-  "BZ": 1798214176886,
-  "ETH": 1798214176886,
-  "SOL": 1798214176886,
-  "LINK": 1798214176886,
-  "ADA": 1798214176886,
-  "BTC@15m": 1798214176886
+  "BTC": 1798215077735,
+  "XAU": 1798215077735,
+  "BZ": 1798215077735,
+  "ETH": 1798215077735,
+  "SOL": 1798215077735,
+  "LINK": 1798215077735,
+  "ADA": 1798215077735,
+  "BTC@15m": 1798215077735
  },
- "lastBest": "XAU|15m|1",
- "updated": "2026-12-25 21:26 (local)",
+ "lastBest": "XAU|1d|-1",
+ "updated": "2026-12-25 21:41 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1866,7 +1867,8 @@
   "n:China moves to ban building, selling and even storing bitcoin mining machines - Cryptonews.net": 1798196151201,
   "n:China moves to expand Bitcoin mining ban to hardware manufacturing, sales and storage - Crypto News": 1798201550358,
   "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1798201550358,
-  "n:Crypto’s Worst Year Ever: Hacks, Scandals, and Bitcoin’s Crash - Gizmodo": 1798204250700
+  "n:Crypto’s Worst Year Ever: Hacks, Scandals, and Bitcoin’s Crash - Gizmodo": 1798204250700,
+  "n:Bitcoin Stages Strong Christmas Rally, Reclaims $50,000; Spot ETFs Draw $280 Million on Christmas Eve as Zcash Surges Ov": 1798215077282
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -2906,7 +2908,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798212378111,
-   "last": 1798212600000,
+   "last": 1798213500000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -2943,7 +2945,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798207878513,
-   "last": 1798212600000,
+   "last": 1798213500000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2978,7 +2980,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798207878513,
-   "last": 1798212600000,
+   "last": 1798213500000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3012,7 +3014,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798124946102,
-   "last": 1798212600000,
+   "last": 1798213500000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -10002,7 +10004,7 @@
   }
  ],
  "learn": {
-  "at": 1798214176886,
+  "at": 1798215077735,
   "n": 156,
   "open": 4,
   "rules": {
