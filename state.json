@@ -1814,17 +1814,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798233103969,
-  "XAU": 1798233103969,
-  "BZ": 1798233103969,
-  "ETH": 1798233103969,
-  "SOL": 1798233103969,
-  "LINK": 1798233103969,
-  "ADA": 1798233103969,
-  "BTC@15m": 1798233103969
+  "BTC": 1798234004802,
+  "XAU": 1798234004802,
+  "BZ": 1798234004802,
+  "ETH": 1798234004802,
+  "SOL": 1798234004802,
+  "LINK": 1798234004802,
+  "ADA": 1798234004802,
+  "BTC@15m": 1798234004802
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-26 02:41 (local)",
+ "updated": "2026-12-26 02:56 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1836,7 +1836,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Oil Prices Slip After Trump Signals No Immediate US Attack on Iran - Arab Times Kuwait News": 1798060941882,
   "n:US President Trump says more oil is being exported through the Strait of Hormuz than before the war - Newsquawk": 1798068141530,
   "n:[MARKET ANALYSIS] Oil prices are little changed after declining yesterday with demand not helped by a build in inventori": 1798082568157,
   "n:Oil prices fall more than 3% as US rules out immediate attack on Iran - 联合早报": 1798085268998,
@@ -1863,7 +1862,8 @@
   "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1798201550358,
   "n:Crypto’s Worst Year Ever: Hacks, Scandals, and Bitcoin’s Crash - Gizmodo": 1798204250700,
   "n:Bitcoin Stages Strong Christmas Rally, Reclaims $50,000; Spot ETFs Draw $280 Million on Christmas Eve as Zcash Surges Ov": 1798215077282,
-  "n:Bitcoin's Wall Street Takeover Tests Its 'Decentralization' Identity… Institutional Holdings Hit Record High - BigGo Fin": 1798225903806
+  "n:Bitcoin's Wall Street Takeover Tests Its 'Decentralization' Identity… Institutional Holdings Hit Record High - BigGo Fin": 1798225903806,
+  "n:Russia's upper house approves prison terms for unregistered Bitcoin miners, pending Putin's signature - Crypto Briefing": 1798234004463
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -2903,7 +2903,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798212378111,
-   "last": 1798231500000,
+   "last": 1798232400000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -2939,7 +2939,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798218677974,
-   "last": 1798231500000,
+   "last": 1798232400000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2973,7 +2973,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798207878513,
-   "last": 1798231500000,
+   "last": 1798232400000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3008,7 +3008,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798207878513,
-   "last": 1798231500000,
+   "last": 1798232400000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3042,7 +3042,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798218677975,
-   "last": 1798231500000,
+   "last": 1798232400000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -10077,7 +10077,7 @@
   }
  ],
  "learn": {
-  "at": 1798233103969,
+  "at": 1798234004802,
   "n": 157,
   "open": 5,
   "rules": {
