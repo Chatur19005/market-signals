@@ -45,7 +45,42 @@
    "al": {},
    "be": true
   },
-  "BTC": null,
+  "BTC": {
+   "side": 1,
+   "entry": 49737.2,
+   "sl": 49112.91922461555,
+   "tp1": 50361.48077538444,
+   "tp2": 50985.76155076889,
+   "asset": "BTC",
+   "tf": "1h",
+   "opened": 1798182626356,
+   "label": "Strong buy",
+   "score": 5,
+   "tp1Hit": false,
+   "bnTried": true,
+   "slm": 1.5,
+   "tpm": 1.5,
+   "f": [
+    0.625,
+    0.7229348030677982,
+    0.6735150378777347,
+    1.0050632954003602,
+    0.03250539142754002,
+    0.6633895416055284,
+    0.27453246001809883,
+    0.8367724431404078,
+    0.37151226045538605,
+    1.4455004335609387,
+    1.0144954401486743,
+    0.10538527309204082
+   ],
+   "mp": 0.4331790971039872,
+   "r0": 624.2807753844463,
+   "prob": 0.5,
+   "rr1": 1,
+   "rr2": 2,
+   "ai": null
+  },
   "SOL": {
    "side": 1,
    "entry": 61.28,
@@ -1637,17 +1672,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798181727315,
-  "XAU": 1798181727315,
-  "BZ": 1798181727315,
-  "ETH": 1798181727315,
-  "SOL": 1798181727315,
-  "LINK": 1798181727315,
-  "ADA": 1798181727315,
-  "BTC@15m": 1798181727315
+  "BTC": 1798182626362,
+  "XAU": 1798182626362,
+  "BZ": 1798182626362,
+  "ETH": 1798182626362,
+  "SOL": 1798182626362,
+  "LINK": 1798182626362,
+  "ADA": 1798182626362,
+  "BTC@15m": 1798182626362
  },
- "lastBest": "ADA|1h|1",
- "updated": "2026-12-25 12:25 (local)",
+ "lastBest": "BTC|1h|1",
+ "updated": "2026-12-25 12:40 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1685,7 +1720,8 @@
   "n:Solana Protocol Hylo Launches FBI Investigation Into hyUSD Exploit - Crypto Economy": 1798137575019,
   "n:Western oil majors' profits expected to top $200 billion as Iran war lifts energy prices - Report.az": 1798140275250,
   "n:US-Iran War Live Updates: Trump says cost of Tehran war being offset by gains from Venezuela oil - The Indian Express": 1798155601235,
-  "n:Why oil prices face a supply-versus-war test in 2027 - Invezz": 1798175425683
+  "n:Why oil prices face a supply-versus-war test in 2027 - Invezz": 1798175425683,
+  "n:China reportedly plans to ban Bitcoin mining machines - Crypto Briefing": 1798182626029
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -2569,7 +2605,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798150201255,
-   "last": 1798180200000,
+   "last": 1798181100000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2603,7 +2639,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798153801489,
-   "last": 1798180200000,
+   "last": 1798181100000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2638,7 +2674,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798164601093,
-   "last": 1798180200000,
+   "last": 1798181100000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -2672,7 +2708,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798139376116,
-   "last": 1798180200000,
+   "last": 1798181100000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -2707,7 +2743,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798153801492,
-   "last": 1798180200000,
+   "last": 1798181100000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2741,7 +2777,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798153801490,
-   "last": 1798180200000,
+   "last": 1798181100000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2775,7 +2811,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798124946102,
-   "last": 1798180200000,
+   "last": 1798181100000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -9278,7 +9314,7 @@
   }
  ],
  "learn": {
-  "at": 1798181727315,
+  "at": 1798182626362,
   "n": 145,
   "open": 7,
   "rules": {
