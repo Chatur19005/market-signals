@@ -1727,17 +1727,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798201551210,
-  "XAU": 1798201551210,
-  "BZ": 1798201551210,
-  "ETH": 1798201551210,
-  "SOL": 1798201551210,
-  "LINK": 1798201551210,
-  "ADA": 1798201551210,
-  "BTC@15m": 1798201551210
+  "BTC": 1798202452386,
+  "XAU": 1798202452386,
+  "BZ": 1798202452386,
+  "ETH": 1798202452386,
+  "SOL": 1798202452386,
+  "LINK": 1798202452386,
+  "ADA": 1798202452386,
+  "BTC@15m": 1798202452386
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-25 17:55 (local)",
+ "updated": "2026-12-25 18:10 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1749,7 +1749,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Half of Bitcoin’s post-crash upside breakouts failed, raising prospect of prolonged range - TOKENPOST": 1798029386554,
   "e:Core PCE Price Index m/m1798032600000": 1798031186702,
   "e:Final GDP q/q1798032600000": 1798031186702,
   "n:BTC/USD Signal: Bitcoin Forms Bearish Pennant Pattern As ETF Outflows Rise - TalkMarkets - Howl.link": 1798033884482,
@@ -2745,7 +2744,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798192552141,
-   "last": 1798200000000,
+   "last": 1798200900000,
    "score": 5,
    "label": "Strong buy",
    "rules": [
@@ -2780,7 +2779,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798153801489,
-   "last": 1798200000000,
+   "last": 1798200900000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2815,7 +2814,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798197051269,
-   "last": 1798200000000,
+   "last": 1798200900000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -2851,7 +2850,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798153801492,
-   "last": 1798200000000,
+   "last": 1798200900000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2885,7 +2884,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798153801490,
-   "last": 1798200000000,
+   "last": 1798200900000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2919,7 +2918,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798124946102,
-   "last": 1798200000000,
+   "last": 1798200900000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -9554,7 +9553,7 @@
   }
  ],
  "learn": {
-  "at": 1798201551210,
+  "at": 1798202452386,
   "n": 148,
   "open": 6,
   "rules": {
