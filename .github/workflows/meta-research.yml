@@ -6,7 +6,10 @@ on:
     inputs:
       ens:
         description: 'Models per side (1 = fast, 3 = like live)'
-        default: '3'
+        default: '1'
+      long:
+        description: 'Use long Coinbase history for crypto (1 = yes)'
+        default: '1'
 
 permissions:
   contents: read
@@ -22,4 +25,6 @@ jobs:
           python-version: '3.12'
       - run: pip install --quiet numpy scikit-learn
       - name: Walk-forward test
+        env:
+          LONG: ${{ inputs.long }}
         run: python meta/research.py ${{ inputs.ens }}
