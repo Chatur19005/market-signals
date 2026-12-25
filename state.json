@@ -1773,17 +1773,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798206077319,
-  "XAU": 1798206077319,
-  "BZ": 1798206077319,
-  "ETH": 1798206077319,
-  "SOL": 1798206077319,
-  "LINK": 1798206077319,
-  "ADA": 1798206077319,
-  "BTC@15m": 1798206077319
+  "BTC": 1798206980117,
+  "XAU": 1798206980117,
+  "BZ": 1798206980117,
+  "ETH": 1798206980117,
+  "SOL": 1798206980117,
+  "LINK": 1798206980117,
+  "ADA": 1798206980117,
+  "BTC@15m": 1798206980117
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-25 19:11 (local)",
+ "updated": "2026-12-25 19:26 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1795,7 +1795,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:BTC/USD Signal: Bitcoin Forms Bearish Pennant Pattern As ETF Outflows Rise - TalkMarkets - Howl.link": 1798033884482,
   "n:Oil Holds Surge as Pick-Up in Vessel Attacks Endangers Supplies - Bloomberg.com": 1798046516350,
   "n:Price surge can't save Russia's oil and gas revenue from hitting six-year low - Baird Maritime": 1798048314453,
   "n:Russia's Oil Revenue Heads for Six-Year Low Despite Price Surge - Crude Oil Prices Today | OilPrice.com": 1798052813560,
@@ -2842,7 +2841,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798153801489,
-   "last": 1798204500000,
+   "last": 1798205400000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2880,7 +2879,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798153801492,
-   "last": 1798204500000,
+   "last": 1798205400000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2914,7 +2913,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798206077316,
-   "last": 1798204500000,
+   "last": 1798205400000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -2948,7 +2947,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798124946102,
-   "last": 1798204500000,
+   "last": 1798205400000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -9760,7 +9759,7 @@
   }
  ],
  "learn": {
-  "at": 1798206077319,
+  "at": 1798206980117,
   "n": 152,
   "open": 4,
   "rules": {
