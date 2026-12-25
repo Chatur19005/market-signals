@@ -1601,17 +1601,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798174525842,
-  "XAU": 1798174525842,
-  "BZ": 1798174525842,
-  "ETH": 1798174525842,
-  "SOL": 1798174525842,
-  "LINK": 1798174525842,
-  "ADA": 1798174525842,
-  "BTC@15m": 1798174525842
+  "BTC": 1798175425983,
+  "XAU": 1798175425983,
+  "BZ": 1798175425983,
+  "ETH": 1798175425983,
+  "SOL": 1798175425983,
+  "LINK": 1798175425983,
+  "ADA": 1798175425983,
+  "BTC@15m": 1798175425983
  },
- "lastBest": "XAU|1d|-1",
- "updated": "2026-12-25 10:25 (local)",
+ "lastBest": "ADA|15m|1",
+ "updated": "2026-12-25 10:40 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1649,7 +1649,8 @@
   "n:Oil Gives Back War Premium After Tanker Attacks Spark Rally - Crude Oil Prices Today | OilPrice.com": 1798125845623,
   "n:Solana Protocol Hylo Launches FBI Investigation Into hyUSD Exploit - Crypto Economy": 1798137575019,
   "n:Western oil majors' profits expected to top $200 billion as Iran war lifts energy prices - Report.az": 1798140275250,
-  "n:US-Iran War Live Updates: Trump says cost of Tehran war being offset by gains from Venezuela oil - The Indian Express": 1798155601235
+  "n:US-Iran War Live Updates: Trump says cost of Tehran war being offset by gains from Venezuela oil - The Indian Express": 1798155601235,
+  "n:Why oil prices face a supply-versus-war test in 2027 - Invezz": 1798175425683
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -2533,7 +2534,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798150201255,
-   "last": 1798173000000,
+   "last": 1798173900000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2567,7 +2568,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798153801489,
-   "last": 1798173000000,
+   "last": 1798173900000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2602,7 +2603,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798164601093,
-   "last": 1798173000000,
+   "last": 1798173900000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -2636,7 +2637,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798139376116,
-   "last": 1798173000000,
+   "last": 1798173900000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -2671,7 +2672,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798153801492,
-   "last": 1798173000000,
+   "last": 1798173900000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2705,7 +2706,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798153801490,
-   "last": 1798173000000,
+   "last": 1798173900000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2739,7 +2740,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798124946102,
-   "last": 1798173000000,
+   "last": 1798173900000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -9242,7 +9243,7 @@
   }
  ],
  "learn": {
-  "at": 1798174525842,
+  "at": 1798175425983,
   "n": 145,
   "open": 7,
   "rules": {
