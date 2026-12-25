@@ -1,0 +1,95 @@
+<style>
+#bot5{--t-bg:#080b10;--t-p:#0f141c;--t-p2:#151c26;--t-line:#223046;--t-ink:#ece8df;--t-mute:#8d9bb0;--t-up:#16c784;--t-dn:#f0434f;--t-acc:#38bdf8;color-scheme:dark;background:radial-gradient(1100px 380px at 90% -10%,rgba(56,189,248,.14),transparent 60%),var(--t-bg);color:var(--t-ink);border:1px solid var(--t-line);border-radius:18px;padding:22px 20px;margin:28px 0}
+#bot5 .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+#bot5 .up{color:var(--t-up)}#bot5 .dn{color:var(--t-dn)}#bot5 .mu{color:var(--t-mute)}
+#bot5 table{width:100%;border-collapse:collapse;font-size:13px}#bot5 th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--t-mute);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--t-line)}#bot5 td{padding:8px 10px;border-bottom:1px solid var(--t-line)}
+#bot5 details summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
+#bot5 .ml-chip.oc{color:#7dd3fc;background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.4)}
+#bot5 .ml-steps li::before{background:#0c2b3c;color:#7dd3fc}
+.mt-ev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.mt-ev div{background:var(--t-p);border:1px solid var(--t-line);border-radius:12px;padding:8px 10px;font-size:11px;color:var(--t-mute)}
+.mt-ev b{display:block;font:600 14px "JetBrains Mono",monospace;color:var(--t-ink);margin-top:2px}.mt-ev small{display:block;font-size:11px}
+.mt-ev .hot{border-color:rgba(56,189,248,.6);background:rgba(56,189,248,.08)}
+.mt-tabs{display:flex;gap:6px;margin:6px 0 8px}.mt-tabs button{flex:1;min-height:34px;border-radius:8px;border:1px solid var(--t-line);background:var(--t-p2);color:var(--t-mute);font:600 12px Inter,sans-serif;cursor:pointer}
+.mt-tabs button[aria-pressed=true]{color:#111;background:var(--t-acc);border-color:var(--t-acc)}
+.mt-eq{display:block;width:100%;height:110px;margin:8px 0}
+.mt-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mt-st div{background:var(--t-p2);border:1px solid var(--t-line);border-radius:8px;padding:5px 7px;font-size:11px;color:var(--t-mute)}.mt-st b{display:block;font:700 14px "JetBrains Mono",monospace;color:var(--t-ink)}
+.mt-warn{margin-top:10px;font-size:12px;padding:8px 10px;border-radius:10px;border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.07);color:#bae6fd}
+@media(max-width:640px){#bot5{padding:16px 12px;margin:20px -8px;border-radius:14px}.mt-ev{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style><style>
+.mt-mk{width:100%;border-collapse:collapse;font-size:12.5px}.mt-mk td,.mt-mk th{padding:7px 8px}
+.mt-pill{display:inline-block;min-width:54px;text-align:center;padding:2px 6px;border-radius:6px;font:600 12px "JetBrains Mono",monospace;background:var(--t-p2);border:1px solid var(--t-line)}
+.mt-pill.go{background:rgba(22,199,132,.14);border-color:rgba(22,199,132,.45);color:var(--t-up)}
+.mt-ord{border:1px solid var(--t-line);background:var(--t-p);border-radius:12px;padding:10px 12px;margin-top:10px}
+.mt-ord .h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.mt-ord .lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px;font-size:11px;color:var(--t-mute)}.mt-ord .lv b{display:block;font:600 13px "JetBrains Mono",monospace;color:var(--t-ink)}
+.mt-why{font-size:12px;color:var(--t-mute);margin-top:6px}
+@media(max-width:640px){.mt-mk .hide-s{display:none}}
+</style>
+<section id="bot5" aria-labelledby="meta-h">
+  <div class="ml-head"><h2 id="meta-h">🧠 Bot 5 · learns from all bots · limit orders</h2><span class="ml-chip mlc-off" id="mt-live"><i></i>Connecting</span><span class="ml-chip oc">7 markets · 1h</span><span class="ml-next" id="mt-next"></span></div>
+  <p class="ml-intro">A machine-learning bot on top of the others. For every hourly candle of BTC, ETH, SOL, LINK, ADA, gold and Brent it looks at what <b>Bot 1</b> would say (its score and safety filters), what <b>Bot 2-style ML</b> expects from a long and a short, the playbook calendar rules from <b>Bot 4</b>, and 30 chart measurements. It learned from hourly candles since 2019 (Coinbase for the coins, Gate for gold and Brent). Then it predicts how a <b>limit order</b> 0.5 ATR better than the price would end, including the chance that it never fills. It places the order only when it expects at least <b id="mt-th">+0.15R</b> after fees. Limit orders pay the low maker fee. It re-learns everything once a day. Paper trades only.</p>
+  <div class="ml-grid">
+    <div>
+      <div class="ml-card"><h3>Markets now <small id="mt-rt"></small></h3><div class="scroll"><table class="mt-mk" id="mt-mk"><thead><tr><th>Market</th><th>Long</th><th>Short</th><th class="hide-s">Bot 1</th><th class="hide-s">ML L / S</th><th>Decision</th></tr></thead><tbody></tbody></table></div></div>
+      <div id="mt-orders"></div>
+      <div class="ml-feed"><div class="ml-k">Live actions</div><ol id="mt-feed"><li><span class="ic">⏳</span><time></time><div class="mu">Waiting for Bot 5's first check…</div></li></ol></div>
+    </div>
+    <div class="ml-side">
+      <div class="ml-card ml-wal" id="mt-wal"></div>
+      <div class="ml-card" id="mt-bt"></div>
+    </div>
+  </div>
+  <details style="margin-top:14px"><summary>Backtest orders (<span id="mt-btn">all</span>)</summary><div class="scroll"><table class="stack" id="mt-btt"><thead><tr><th>Placed</th><th>Market</th><th>Side</th><th>Limit</th><th>Filled</th><th>Result</th><th>R</th><th>P&amp;L</th><th>Wallet</th></tr></thead><tbody></tbody></table></div></details>
+  <details style="margin-top:6px"><summary>Bot 5 live history</summary><div class="scroll"><table class="stack" id="mt-hist"><thead><tr><th>Placed</th><th>Market</th><th>Side</th><th>Limit</th><th>Exit</th><th>Result</th><th>R</th><th>P&amp;L</th></tr></thead><tbody></tbody></table></div></details>
+</section>
+<script>
+(()=>{
+const SRC=['https://raw.githubusercontent.com/Chatur19005/market-signals/meta-state/meta.json','https://api.github.com/repos/Chatur19005/market-signals/contents/meta.json?ref=meta-state'];
+let O=null,TAB='y1',seen=new Set(),first=true;const PX={};
+const el=id=>document.getElementById(id),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=x=>x==null||!isFinite(x)?'—':(x>=10?Number(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):Number(x).toFixed(4)),U=x=>(x<0?'-':'')+'$'+Math.abs(x).toFixed(2),Rr=x=>(x>=0?'+':'')+Number(x).toFixed(2)+'R';
+const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000);return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':Math.round(s/86400)+' d ago'};
+const tm=t=>new Date(t).toLocaleString('en-GB',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const dur=ms=>{if(ms<=0)return 'now';const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h>=24?Math.floor(h/24)+'d '+(h%24)+'h':h+'h '+m+'m'};
+const CT={BTC:'BTC_USDT',ETH:'ETH_USDT',SOL:'SOL_USDT',LINK:'LINK_USDT',ADA:'ADA_USDT',XAU:'XAU_USDT',BZ:'BZ_USDT'},NM={XAU:'Gold',BZ:'Brent'};
+async function load(){for(const u of SRC){try{const r=await fetch(u+(u.includes('raw.')?'?t='+Math.floor(Date.now()/60000):''),{cache:'no-store',headers:u.includes('api.github')?{Accept:'application/vnd.github.raw+json'}:{}});if(!r.ok)continue;const j=await r.json();if(j&&j.updated){O=j;render();return}}catch(e){}}
+ if(!O){el('mt-live').innerHTML='<i></i>Starting up';el('mt-wal').innerHTML='<span class="mu">Bot 5 has not saved its first check yet. Its first daily learning takes a few minutes.</span>'}}
+async function prices(){if(!O)return;const ks=[...new Set([...Object.keys(O.orders||{}),...Object.keys(O.open||{})])];for(const k of ks){try{const j=await (await fetch('https://api.gateio.ws/api/v4/futures/usdt/tickers?contract='+CT[k])).json();PX[k]=+j[0].last}catch(e){}}if(ks.length)render(true)}
+function pill(v,th){return `<span class="mt-pill ${v>=th?'go':''} ${v<0?'dn':''}">${Rr(v)}</span>`}
+function ordBox(k,o,filled){const L=o.side>0,p=PX[k];let live='';
+ if(filled&&p){const r0=Math.abs(o.limit-o.sl0),rr=x=>o.side*(x-o.limit)/r0,R=o.tp1Hit?0.5*rr(o.tp1)+0.5*rr(p):rr(p),u=R*o.risk;live=`<span class="mono ${u>=0?'up':'dn'}">${u>=0?'+':''}${U(u)} (${Rr(R)})</span>`}
+ else if(!filled)live=`<span class="mu" style="font-weight:500">expires in ${dur(o.expires-Date.now())}</span>`;
+ return `<div class="mt-ord"><div class="h"><span><span class="side ${L?'L':'S'}" style="padding:2px 8px;border-radius:999px;font-size:12px;${L?'background:rgba(22,199,132,.15);color:var(--t-up)':'background:rgba(240,67,79,.15);color:var(--t-dn)'}">${filled?(L?'LONG':'SHORT'):(L?'LIMIT BUY':'LIMIT SELL')}</span> ${E(NM[k]||k)}</span>${live}</div>
+ <div class="lv"><div>${filled?'Entry':'Limit'}<b>${P(o.limit)}</b></div><div>Stop<b>${P(o.sl)}</b></div><div>TP1<b>${P(o.tp1)}</b></div><div>TP2<b>${P(o.tp2)}</b></div></div>
+ <div class="mt-why">Expected ${Rr(o.exp)} · Bot 1 score ${o.b1>=0?'+':''}${o.b1} · ML long ${Rr(o.bpL)} / short ${Rr(o.bpS)} · ${o.lev}x · risk ${U(o.risk)}${p?` · now ${P(p)}`:''}${o.tp1Hit?' · TP1 done, stop at entry':''}</div></div>`}
+function eqSvg(b){const pts=[[b.from,b.start],...(b.equity||[])];if(pts.length<2)return '';const W=300,H=110,t0=pts[0][0],t1=pts[pts.length-1][0],vs=pts.map(p=>p[1]),lo=Math.min(...vs)*0.97,hi=Math.max(...vs)*1.03,x=t=>(t-t0)/(t1-t0||1)*W,y=v=>H-6-(v-lo)/(hi-lo)*(H-12);
+ return `<svg class="mt-eq" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Wallet from $${b.start} to $${b.end}"><line x1="0" x2="${W}" y1="${y(b.start)}" y2="${y(b.start)}" stroke="#334155" stroke-dasharray="3 4"/><polyline fill="none" stroke="${b.end>=b.start?'#16c784':'#f0434f'}" stroke-width="2" points="${pts.map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join(' ')}"/></svg>`}
+function render(soft){if(!O)return;const S=O.settings||{},th=S.threshold??0.15;el('mt-th').textContent=Rr(th);
+ const fresh=Date.now()-O.updated<40*60e3;el('mt-live').className='ml-chip '+(fresh?'mlc-on':'mlc-off');el('mt-live').innerHTML=`<i></i>${fresh?'Live':'Paused'} · ${ago(O.updated)}`;
+ el('mt-next').innerHTML=`Next 1h candle in <b class="mono">${dur((Math.floor(Date.now()/36e5)+1)*36e5-Date.now())}</b>`;
+ const R=O.reads||{},ks=Object.keys(R);el('mt-rt').textContent=ks.length?tm(Math.max(...ks.map(k=>R[k].t))):'';
+ el('mt-mk').tBodies[0].innerHTML=ks.map(k=>{const r=R[k];return `<tr><td><b>${E(NM[k]||k)}</b><div class="mu mono" style="font-size:11px">${P(r.price)}</div></td><td>${pill(r.pL,th)}</td><td>${pill(r.pS,th)}</td><td class="hide-s mono ${r.b1>=2?'up':r.b1<=-2?'dn':'mu'}">${r.b1>=0?'+':''}${r.b1}</td><td class="hide-s mono mu">${Rr(r.bpL)} / ${Rr(r.bpS)}</td><td style="font-size:12px">${E(r.decision)}</td></tr>`}).join('')||'<tr><td colspan="6" class="mu">Waiting for the first closed candle…</td></tr>';
+ el('mt-orders').innerHTML=Object.entries(O.orders||{}).map(([k,o])=>ordBox(k,o,false)).join('')+Object.entries(O.open||{}).map(([k,o])=>ordBox(k,o,true)).join('');
+ const W=O.wallet,st=O.stats||{};el('mt-wal').innerHTML=`<div class="ml-k" style="margin-top:0">Bot 5 paper wallet</div><div class="bal mono ${W.balance>=W.start?'up':'dn'}">${U(W.balance)}</div><div class="mu" style="font-size:12px">Started ${U(W.start)} · ${S.riskPct}% risk per trade · max ${S.maxOpen} at a time</div>
+  <div class="r3"><div>Trades<b>${st.trades||0}</b></div><div>In profit<b>${st.trades?Math.round(st.wins/st.trades*100)+'%':'—'}</b></div><div>Total<b class="${(st.R||0)>=0?'up':'dn'}">${Rr(st.R||0)}</b></div></div><div class="mu" style="font-size:12px;margin-top:6px">${st.unfilled||0} orders expired unfilled${O.learned?` · last learned ${ago(O.learned.at)} from ${O.learned.rows.toLocaleString()} candles`:''}</div>`;
+ if(soft)return;
+ const B=O.backtest;if(B){const b=B[TAB],nm={y1:'last 12 months',m3:'last 3 months',d30:'last 30 days'};el('mt-btn').textContent=nm[TAB];
+  el('mt-bt').innerHTML=`<div class="ml-k" style="margin-top:0">Backtest · $100 · ${S.riskPct}% risk · limit orders</div><div class="mt-tabs" role="group" aria-label="Backtest period">${['y1','m3','d30'].map(k=>`<button data-mt="${k}" aria-pressed="${TAB===k}">${k==='y1'?'12 months':k==='m3'?'3 months':'30 days'}</button>`).join('')}</div>
+  <div class="bal mono ${b.end>=b.start?'up':'dn'}" style="font:700 26px 'JetBrains Mono',monospace">$100 → ${U(b.end)}</div>${eqSvg(b)}
+  <div class="mt-st"><div>Orders<b>${b.orders}</b></div><div>Filled<b>${b.filled}</b></div><div>In profit<b>${b.win}%</b></div><div>Avg / trade<b class="${b.avgR>=0?'up':'dn'}">${Rr(b.avgR)}</b></div><div>Profit factor<b>${b.pf??'—'}</b></div><div>Worst drop<b>${b.maxDD}%</b></div></div>
+  ${B.allR?`<div class="ml-k">Every year since ${new Date(B.from).getFullYear()} (R per year)</div><div class="mt-st" style="grid-template-columns:repeat(4,minmax(0,1fr))">${Object.entries(B.years||{}).map(([y,v])=>`<div>${y}<b class="${v.R>=0?'up':'dn'}">${v.R>=0?'+':''}${v.R}R</b>${v.trades} trades · ${v.win}%</div>`).join('')}</div>
+  <div class="mu" style="font-size:12px;margin-top:6px">All of it: ${B.allR.trades.toLocaleString()} trades, ${B.allR.win}% in profit, ${Rr(B.allR.avgR)} per trade, profit factor ${B.allR.pf}. By market: ${Object.entries(B.allR.byMarket).map(([k,v])=>`${NM[k]||k} <span class="${v[1]>=0?'up':'dn'}">${v[1]>=0?'+':''}${v[1]}R</span>`).join(' · ')}</div>`:''}
+  ${B.baseM3?`<div class="mu" style="font-size:12px;margin-top:6px">Same 3 months with the Bot 2-style ML alone and market orders: ${B.baseM3.filled} trades, $100 → ${U(B.baseM3.end)}.</div>`:''}
+  <div class="mt-warn">Most of the profit in this test came before 2026. The last 12 months were close to break-even and the last 3 months lost a little, so treat the long-run numbers with care.</div>
+  <div class="mu" style="font-size:11px;margin-top:6px">${E(B.note)} Refreshed ${ago(B.at)}.</div>`;
+  el('mt-bt').querySelectorAll('[data-mt]').forEach(x=>x.onclick=()=>{TAB=x.dataset.mt;render()});
+  el('mt-btt').tBodies[0].innerHTML=[...b.list].reverse().map(t=>`<tr><td>${tm(t.t)}</td><td>${E(NM[t.mk]||t.mk)}</td><td class="${t.side>0?'up':'dn'}">${t.side>0?'Buy':'Sell'}</td><td class="mono">${P(t.entry)}</td><td>${t.filled?'yes':'no'}</td><td>${E(t.why)}</td><td class="mono ${t.R>=0?'up':'dn'}">${t.filled?Rr(t.R):'—'}</td><td class="mono ${t.pnl>=0?'up':'dn'}">${U(t.pnl)}</td><td class="mono">${U(t.bal)}</td></tr>`).join('')||'<tr><td colspan="9" class="mu">No orders</td></tr>'}
+ else el('mt-bt').innerHTML='<span class="mu">Bot 5 runs its backtest during its daily learning…</span>';
+ const ic={check:'🔄',order:'📝',fill:'🤝',tp1:'🎯',close:'🏁',expire:'⌛',learn:'🧠'};
+ el('mt-feed').innerHTML=(O.feed||[]).slice(0,60).map(f=>{const k=f.t+f.kind+(f.mk||''),nw=!first&&!seen.has(k);seen.add(k);return `<li class="${nw?'new':''}"><span class="ic">${ic[f.kind]||'•'}</span><time>${tm(f.t)}</time><div>${E(f.text)}</div></li>`}).join('');first=false;
+ el('mt-hist').tBodies[0].innerHTML=(O.hist||[]).map(h=>`<tr><td>${tm(h.placed)}</td><td>${E(NM[h.mk]||h.mk)}</td><td class="${h.side>0?'up':'dn'}">${h.side>0?'Buy':'Sell'}</td><td class="mono">${P(h.limit)}</td><td class="mono">${h.exit!=null?P(h.exit):'—'}</td><td>${E(h.why)}</td><td class="mono ${h.R>=0?'up':'dn'}">${Rr(h.R||0)}</td><td class="mono ${(h.pnl||0)>=0?'up':'dn'}">${U(h.pnl||0)}</td></tr>`).join('')||'<tr><td colspan="8" class="mu">Nothing yet</td></tr>';
+}
+load();setInterval(load,120000);setInterval(prices,20000);setInterval(()=>render(true),30000);
+})();
+</script>
