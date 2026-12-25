@@ -114,7 +114,8 @@
    "prob": 0.4827586206896552,
    "rr1": 1,
    "rr2": 2.000000000000023,
-   "ai": null
+   "ai": null,
+   "al": {}
   }
  },
  "hist": [
@@ -1762,17 +1763,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798203352555,
-  "XAU": 1798203352555,
-  "BZ": 1798203352555,
-  "ETH": 1798203352555,
-  "SOL": 1798203352555,
-  "LINK": 1798203352555,
-  "ADA": 1798203352555,
-  "BTC@15m": 1798203352555
+  "BTC": 1798204251530,
+  "XAU": 1798204251530,
+  "BZ": 1798204251530,
+  "ETH": 1798204251530,
+  "SOL": 1798204251530,
+  "LINK": 1798204251530,
+  "ADA": 1798204251530,
+  "BTC@15m": 1798204251530
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-25 18:25 (local)",
+ "updated": "2026-12-25 18:40 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1784,8 +1785,6 @@
  },
  "walletHello": true,
  "seen": {
-  "e:Core PCE Price Index m/m1798032600000": 1798031186702,
-  "e:Final GDP q/q1798032600000": 1798031186702,
   "n:BTC/USD Signal: Bitcoin Forms Bearish Pennant Pattern As ETF Outflows Rise - TalkMarkets - Howl.link": 1798033884482,
   "n:Oil Holds Surge as Pick-Up in Vessel Attacks Endangers Supplies - Bloomberg.com": 1798046516350,
   "n:Price surge can't save Russia's oil and gas revenue from hitting six-year low - Baird Maritime": 1798048314453,
@@ -1817,7 +1816,8 @@
   "n:Bitcoin Crash Wipes Billions from Trump, Saylor and Crypto Billionaires - Share Talk": 1798195251121,
   "n:China moves to ban building, selling and even storing bitcoin mining machines - Cryptonews.net": 1798196151201,
   "n:China moves to expand Bitcoin mining ban to hardware manufacturing, sales and storage - Crypto News": 1798201550358,
-  "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1798201550358
+  "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1798201550358,
+  "n:Crypto’s Worst Year Ever: Hacks, Scandals, and Bitcoin’s Crash - Gizmodo": 1798204250700
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -2779,7 +2779,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798192552141,
-   "last": 1798201800000,
+   "last": 1798202700000,
    "score": 5,
    "label": "Strong buy",
    "rules": [
@@ -2814,7 +2814,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798153801489,
-   "last": 1798201800000,
+   "last": 1798202700000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2849,7 +2849,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798197051269,
-   "last": 1798201800000,
+   "last": 1798202700000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -2885,7 +2885,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798153801492,
-   "last": 1798201800000,
+   "last": 1798202700000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2919,7 +2919,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798153801490,
-   "last": 1798201800000,
+   "last": 1798202700000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2953,7 +2953,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798124946102,
-   "last": 1798201800000,
+   "last": 1798202700000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -9588,7 +9588,7 @@
   }
  ],
  "learn": {
-  "at": 1798203352554,
+  "at": 1798204251530,
   "n": 148,
   "open": 6,
   "rules": {
