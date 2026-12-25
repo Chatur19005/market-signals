@@ -1814,17 +1814,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798226804157,
-  "XAU": 1798226804158,
-  "BZ": 1798226804158,
-  "ETH": 1798226804157,
-  "SOL": 1798226804158,
-  "LINK": 1798226804158,
-  "ADA": 1798226804158,
-  "BTC@15m": 1798226804158
+  "BTC": 1798227705552,
+  "XAU": 1798227705552,
+  "BZ": 1798227705552,
+  "ETH": 1798227705552,
+  "SOL": 1798227705552,
+  "LINK": 1798227705552,
+  "ADA": 1798227705552,
+  "BTC@15m": 1798227705552
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-26 00:56 (local)",
+ "updated": "2026-12-26 01:11 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1836,7 +1836,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Russia’s Oil Revenue Heads for Six-Year Low Despite Price Surge - Crude Oil Prices Today | OilPrice.com": 1798054643504,
   "n:Russia’s oil and gas revenue heads for lowest level since 2020 despite Brent surge - PrimeXBT": 1798056442425,
   "n:Oil Prices Slip After Trump Signals No Immediate US Attack on Iran - Arab Times Kuwait News": 1798060941882,
   "n:US President Trump says more oil is being exported through the Strait of Hormuz than before the war - Newsquawk": 1798068141530,
@@ -2905,7 +2904,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798212378111,
-   "last": 1798225200000,
+   "last": 1798226100000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -2941,7 +2940,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798218677974,
-   "last": 1798225200000,
+   "last": 1798226100000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2975,7 +2974,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798207878513,
-   "last": 1798225200000,
+   "last": 1798226100000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3010,7 +3009,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798207878513,
-   "last": 1798225200000,
+   "last": 1798226100000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3044,7 +3043,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798218677975,
-   "last": 1798225200000,
+   "last": 1798226100000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -10079,7 +10078,7 @@
   }
  ],
  "learn": {
-  "at": 1798226804157,
+  "at": 1798227705552,
   "n": 157,
   "open": 5,
   "rules": {
