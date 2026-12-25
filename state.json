@@ -1727,17 +1727,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798193451751,
-  "XAU": 1798193451751,
-  "BZ": 1798193451751,
-  "ETH": 1798193451751,
-  "SOL": 1798193451751,
-  "LINK": 1798193451751,
-  "ADA": 1798193451751,
-  "BTC@15m": 1798193451751
+  "BTC": 1798194352168,
+  "XAU": 1798194352168,
+  "BZ": 1798194352168,
+  "ETH": 1798194352168,
+  "SOL": 1798194352168,
+  "LINK": 1798194352168,
+  "ADA": 1798194352168,
+  "BTC@15m": 1798194352168
  },
  "lastBest": "ETH|1h|1",
- "updated": "2026-12-25 15:40 (local)",
+ "updated": "2026-12-25 15:55 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1777,7 +1777,9 @@
   "n:US-Iran War Live Updates: Trump says cost of Tehran war being offset by gains from Venezuela oil - The Indian Express": 1798155601235,
   "n:Why oil prices face a supply-versus-war test in 2027 - Invezz": 1798175425683,
   "n:China reportedly plans to ban Bitcoin mining machines - Crypto Briefing": 1798182626029,
-  "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Irish Sun": 1798188952418
+  "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Irish Sun": 1798188952418,
+  "n:Arthur Hayes: AI crash like 2008, Bitcoin up to $90,000 - CryptoTicker.io": 1798194351450,
+  "n:REGULATION | China Moves to Extend Bitcoin Mining Ban to Hardware Supply Chain - BitKE": 1798194351450
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -2739,7 +2741,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798192552141,
-   "last": 1798191900000,
+   "last": 1798192800000,
    "score": 5,
    "label": "Strong buy",
    "rules": [
@@ -2774,7 +2776,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798153801489,
-   "last": 1798191900000,
+   "last": 1798192800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2812,7 +2814,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798153801492,
-   "last": 1798191900000,
+   "last": 1798192800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2846,7 +2848,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798153801490,
-   "last": 1798191900000,
+   "last": 1798192800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2880,7 +2882,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798124946102,
-   "last": 1798191900000,
+   "last": 1798192800000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -9515,7 +9517,7 @@
   }
  ],
  "learn": {
-  "at": 1798193451751,
+  "at": 1798194352168,
   "n": 148,
   "open": 5,
   "rules": {
