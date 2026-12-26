@@ -7,7 +7,10 @@
   "ADA": null,
   "LINK": null,
   "ETH": null,
-  "BTC@15m": {
+  "BTC@15m": null
+ },
+ "hist": [
+  {
    "side": 1,
    "entry": 49426.2,
    "sl": 49426.2,
@@ -48,10 +51,13 @@
    "rr1": 1.3333333333333333,
    "rr2": 2.6666666666666266,
    "ai": null,
-   "al": {}
-  }
- },
- "hist": [
+   "al": {},
+   "exit": 49426.2,
+   "reason": "Stop at entry after TP1",
+   "pnl": 0.24532262547232175,
+   "closed": 1798313312187,
+   "usd": 0.7316772755230742
+  },
   {
    "side": -1,
    "entry": 59.75,
@@ -1900,7 +1906,7 @@
  ],
  "lastClose": {
   "ADA": 1798067242094,
-  "BTC@15m": 1798234903761,
+  "BTC@15m": 1798313312187,
   "ETH": 1798135774523,
   "LINK": 1798138474475,
   "BTC": 1798205150247,
@@ -1909,29 +1915,28 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798312412204,
-  "XAU": 1798312412204,
-  "BZ": 1798312412204,
-  "ETH": 1798312412204,
-  "SOL": 1798312412204,
-  "LINK": 1798312412204,
-  "ADA": 1798312412204,
-  "BTC@15m": 1798312412204
+  "BTC": 1798313312202,
+  "XAU": 1798313312202,
+  "BZ": 1798313312202,
+  "ETH": 1798313312202,
+  "SOL": 1798313312202,
+  "LINK": 1798313312202,
+  "ADA": 1798313312202,
+  "BTC@15m": 1798313312202
  },
  "lastBest": "BZ|15m|1",
- "updated": "2026-12-27 00:43 (local)",
+ "updated": "2026-12-27 00:58 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
-  "bal": 71.74657863712781,
-  "wins": 5,
+  "bal": 72.47825591265088,
+  "wins": 6,
   "losses": 13,
   "peak": 100,
   "since": 1797682026210
  },
  "walletHello": true,
  "seen": {
-  "n:Western oil majors' profits expected to top $200 billion as Iran war lifts energy prices - Report.az": 1798140275250,
   "n:US-Iran War Live Updates: Trump says cost of Tehran war being offset by gains from Venezuela oil - The Indian Express": 1798155601235,
   "n:Why oil prices face a supply-versus-war test in 2027 - Invezz": 1798175425683,
   "n:China reportedly plans to ban Bitcoin mining machines - Crypto Briefing": 1798182626029,
@@ -3002,6 +3007,32 @@
    "R": -1.0000000000000036,
    "ret": -1.2634578195498736,
    "own": true
+  },
+  {
+   "t": 1798306113008,
+   "k": "BTC",
+   "tf": "15m",
+   "dir": 1,
+   "sc": 2,
+   "f": [
+    0.25,
+    0.3010757082286682,
+    0.25379613325948913,
+    0.09353963635887812,
+    -0.0968616027972912,
+    0.6339159786326474,
+    0.43836991770741524,
+    0.24532262547231942,
+    0.10311363827033265,
+    0.8784084915465605,
+    0.08445106495661787,
+    1.1801706440715534
+   ],
+   "t1": 1,
+   "t2": 0,
+   "R": 0.6666666666666672,
+   "ret": 0.14532262547232175,
+   "own": true
   }
  ],
  "lastSummary": "2026-12-26",
@@ -3037,7 +3068,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798283590636,
-   "last": 1798310700000,
+   "last": 1798311600000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3072,7 +3103,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798283590638,
-   "last": 1798310700000,
+   "last": 1798311600000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3106,7 +3137,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798283590635,
-   "last": 1798310700000,
+   "last": 1798311600000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3140,7 +3171,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798297991194,
-   "last": 1798310700000,
+   "last": 1798311600000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -3174,7 +3205,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798258327094,
-   "last": 1798310700000,
+   "last": 1798311600000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3208,7 +3239,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798312412192,
-   "last": 1798310700000,
+   "last": 1798311600000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -3243,7 +3274,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798218677975,
-   "last": 1798310700000,
+   "last": 1798311600000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -10854,7 +10885,7 @@
   }
  ],
  "learn": {
-  "at": 1798312412204,
+  "at": 1798313312202,
   "n": 170,
   "open": 7,
   "rules": {
@@ -10914,9 +10945,9 @@
    }
   },
   "real": {
-   "n": 40,
-   "win": 17,
-   "avg": -0.103
+   "n": 41,
+   "win": 18,
+   "avg": -0.091
   },
   "ai": {
    "on": false,
