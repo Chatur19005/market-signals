@@ -1861,17 +1861,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798283590664,
-  "XAU": 1798283590664,
-  "BZ": 1798283590664,
-  "ETH": 1798283590664,
-  "SOL": 1798283590664,
-  "LINK": 1798283590664,
-  "ADA": 1798283590664,
-  "BTC@15m": 1798283590664
+  "BTC": 1798284491142,
+  "XAU": 1798284491142,
+  "BZ": 1798284491142,
+  "ETH": 1798284491142,
+  "SOL": 1798284491142,
+  "LINK": 1798284491142,
+  "ADA": 1798284491142,
+  "BTC@15m": 1798284491142
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-26 16:43 (local)",
+ "updated": "2026-12-26 16:58 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1883,7 +1883,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Oil News: WTI and Brent Slip as War Premium Eases Despite Fresh Tanker Attack - FXEmpire": 1798111446565,
   "n:Hylo files FBI complaint and seeks user compensation after Solana exploit - Crypto Briefing": 1798112344745,
   "n:Hylo files FBI complaint and seeks user compensation after Solana exploit - Cryptonews.net": 1798118644717,
   "n:China Plans to Expand Bitcoin Mining Ban! Device Manufacturing and Repair Also Included in the Draft - Cryptonews.net": 1798121345847,
@@ -2969,7 +2968,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798283590636,
-   "last": 1798281900000,
+   "last": 1798282800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3004,7 +3003,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798283590638,
-   "last": 1798281900000,
+   "last": 1798282800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3038,7 +3037,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798283590635,
-   "last": 1798281900000,
+   "last": 1798282800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3072,7 +3071,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798258327095,
-   "last": 1798281900000,
+   "last": 1798282800000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -3107,7 +3106,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798258327094,
-   "last": 1798281900000,
+   "last": 1798282800000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3141,7 +3140,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798258327093,
-   "last": 1798281900000,
+   "last": 1798282800000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3177,7 +3176,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798218677975,
-   "last": 1798281900000,
+   "last": 1798282800000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -10697,7 +10696,7 @@
   }
  ],
  "learn": {
-  "at": 1798283590664,
+  "at": 1798284491142,
   "n": 168,
   "open": 7,
   "rules": {
