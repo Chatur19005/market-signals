@@ -1819,17 +1819,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798274566673,
-  "XAU": 1798274566673,
-  "BZ": 1798274566673,
-  "ETH": 1798274566673,
-  "SOL": 1798274566673,
-  "LINK": 1798274566673,
-  "ADA": 1798274566673,
-  "BTC@15m": 1798274566673
+  "BTC": 1798275466496,
+  "XAU": 1798275466496,
+  "BZ": 1798275466496,
+  "ETH": 1798275466496,
+  "SOL": 1798275466496,
+  "LINK": 1798275466496,
+  "ADA": 1798275466496,
+  "BTC@15m": 1798275466496
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-26 14:12 (local)",
+ "updated": "2026-12-26 14:27 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1841,8 +1841,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Bitcoin Plunges Nearly 50% in 2026, With Three of Its Five Worst Single-Day Drops Falling in December - BigGo Finance": 1798102411590,
-  "n:Bitcoin Coils in a 'Tight Triangle' After Its Plunge From $60,000. Here's What Happens Next - Moomoo": 1798102411590,
   "n:The Year in Bitcoin 2026: From a $97K High to a $40K Quantum Crash - Bitcoin News": 1798110511030,
   "n:Oil News: WTI and Brent Slip as War Premium Eases Despite Fresh Tanker Attack - FXEmpire": 1798111446565,
   "n:Hylo files FBI complaint and seeks user compensation after Solana exploit - Crypto Briefing": 1798112344745,
@@ -2932,7 +2930,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798272766449,
-   "last": 1798272900000,
+   "last": 1798273800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -2967,7 +2965,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798258327095,
-   "last": 1798272900000,
+   "last": 1798273800000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -3002,7 +3000,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798258327094,
-   "last": 1798272900000,
+   "last": 1798273800000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3036,7 +3034,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798258327093,
-   "last": 1798272900000,
+   "last": 1798273800000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3072,7 +3070,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798218677975,
-   "last": 1798272900000,
+   "last": 1798273800000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -10503,7 +10501,7 @@
   }
  ],
  "learn": {
-  "at": 1798274566673,
+  "at": 1798275466496,
   "n": 166,
   "open": 5,
   "rules": {
