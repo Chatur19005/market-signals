@@ -1957,17 +1957,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798327738094,
-  "XAU": 1798327738094,
-  "BZ": 1798327738094,
-  "ETH": 1798327738094,
-  "SOL": 1798327738094,
-  "LINK": 1798327738094,
-  "ADA": 1798327738094,
-  "BTC@15m": 1798327738094
+  "BTC": 1798328638675,
+  "XAU": 1798328638675,
+  "BZ": 1798328638675,
+  "ETH": 1798328638675,
+  "SOL": 1798328638675,
+  "LINK": 1798328638675,
+  "ADA": 1798328638675,
+  "BTC@15m": 1798328638675
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-27 04:58 (local)",
+ "updated": "2026-12-27 05:13 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -1979,7 +1979,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:US-Iran War Live Updates: Trump says cost of Tehran war being offset by gains from Venezuela oil - The Indian Express": 1798155601235,
   "n:Why oil prices face a supply-versus-war test in 2027 - Invezz": 1798175425683,
   "n:China reportedly plans to ban Bitcoin mining machines - Crypto Briefing": 1798182626029,
   "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Irish Sun": 1798188952418,
@@ -3110,7 +3109,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798283590636,
-   "last": 1798326000000,
+   "last": 1798326900000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3145,7 +3144,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798327738078,
-   "last": 1798326000000,
+   "last": 1798326900000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3179,7 +3178,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798283590635,
-   "last": 1798326000000,
+   "last": 1798326900000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3213,7 +3212,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798326838985,
-   "last": 1798326000000,
+   "last": 1798326900000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3248,7 +3247,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798258327094,
-   "last": 1798326000000,
+   "last": 1798326900000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3283,7 +3282,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798218677975,
-   "last": 1798326000000,
+   "last": 1798326900000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -11115,7 +11114,7 @@
   }
  ],
  "learn": {
-  "at": 1798327738094,
+  "at": 1798328638675,
   "n": 175,
   "open": 6,
   "rules": {
