@@ -2040,17 +2040,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798403455446,
-  "XAU": 1798403455446,
-  "BZ": 1798403455446,
-  "ETH": 1798403455446,
-  "SOL": 1798403455446,
-  "LINK": 1798403455446,
-  "ADA": 1798403455446,
-  "BTC@15m": 1798403455446
+  "BTC": 1798404354705,
+  "XAU": 1798404354705,
+  "BZ": 1798404354705,
+  "ETH": 1798404354705,
+  "SOL": 1798404354705,
+  "LINK": 1798404354705,
+  "ADA": 1798404354705,
+  "BTC@15m": 1798404354705
  },
  "lastBest": "ETH|4h|1",
- "updated": "2026-12-28 02:00 (local)",
+ "updated": "2026-12-28 02:15 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2063,7 +2063,8 @@
  "walletHello": true,
  "seen": {
   "n:Russia's upper house approves prison terms for unregistered Bitcoin miners, pending Putin's signature - Crypto Briefing": 1798234004463,
-  "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1798375523193
+  "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1798375523193,
+  "n:Ethereum Price at Risk as Annual Chain Fees Plunge 66% After Fusaka Upgrade - Benzinga": 1798404354261
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -3223,40 +3224,7 @@
   "open": null
  },
  "shadow": {
-  "ETH": {
-   "side": 1,
-   "entry": 1599.34,
-   "sl": 1599.34,
-   "tp1": 1616.478671005567,
-   "tp2": 1633.6173420111343,
-   "sl0": 1582.2013289944327,
-   "asset": "ETH",
-   "tf": "1h",
-   "opened": 1798389923080,
-   "last": 1798402500000,
-   "score": 4,
-   "label": "Strong buy",
-   "rules": [
-    "chop"
-   ],
-   "why": "choppy market",
-   "tp1Hit": true,
-   "f": [
-    0.5,
-    0.4564062873670764,
-    0.5051517691854353,
-    0.3532685817071696,
-    0.2439323471081489,
-    0.8131654279490872,
-    0.4063002497375496,
-    0.7144059843671835,
-    0.4372633648086206,
-    0.6918364587570717,
-    0.4176519869991571,
-    0.460537459260182
-   ],
-   "ai": null
-  },
+  "ETH": null,
   "SOL": {
    "side": 1,
    "entry": 60.45,
@@ -3267,7 +3235,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798383625530,
-   "last": 1798402500000,
+   "last": 1798403400000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3302,7 +3270,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798383625535,
-   "last": 1798402500000,
+   "last": 1798403400000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3336,7 +3304,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798379122990,
-   "last": 1798402500000,
+   "last": 1798403400000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -3372,7 +3340,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798362891542,
-   "last": 1798402500000,
+   "last": 1798403400000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3407,7 +3375,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798398055040,
-   "last": 1798402500000,
+   "last": 1798403400000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3442,7 +3410,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798383625531,
-   "last": 1798402500000,
+   "last": 1798403400000,
    "score": 5,
    "label": "Strong buy",
    "rules": [
@@ -3471,6 +3439,24 @@
   "XAU": null
  },
  "shadowHist": [
+  {
+   "id": "ETH",
+   "asset": "ETH",
+   "tf": "1h",
+   "side": 1,
+   "entry": 1599.34,
+   "exit": 1599.34,
+   "out": "TP1, then stop at entry",
+   "why": "choppy market",
+   "rules": [
+    "chop"
+   ],
+   "R": 0.5,
+   "net": 0.407,
+   "opened": 1798389923080,
+   "closed": 1798404354260,
+   "ai": null
+  },
   {
    "id": "XAU",
    "asset": "XAU",
@@ -12437,13 +12423,45 @@
    "R": 1.5,
    "ret": -0.03171925317086979,
    "own": false
+  },
+  {
+   "t": 1798389923080,
+   "k": "ETH",
+   "tf": "1h",
+   "dir": 1,
+   "sc": 4,
+   "f": [
+    0.5,
+    0.4564062873670764,
+    0.5051517691854353,
+    0.3532685817071696,
+    0.2439323471081489,
+    0.8131654279490872,
+    0.4063002497375496,
+    0.7144059843671835,
+    0.4372633648086206,
+    0.6918364587570717,
+    0.4176519869991571,
+    0.460537459260182
+   ],
+   "t1": 1,
+   "t2": 0,
+   "R": 0.5,
+   "ret": 0.4358044882753932,
+   "own": false
   }
  ],
  "learn": {
-  "at": 1798403455446,
-  "n": 201,
-  "open": 7,
+  "at": 1798404354705,
+  "n": 202,
+  "open": 6,
   "rules": {
+   "chop": {
+    "label": "Choppy market",
+    "n": 111,
+    "win": 46,
+    "avg": -0.301
+   },
    "agree": {
     "label": "Higher timeframe not agreeing",
     "n": 70,
@@ -12455,12 +12473,6 @@
     "n": 59,
     "win": 20,
     "avg": -0.472
-   },
-   "chop": {
-    "label": "Choppy market",
-    "n": 110,
-    "win": 45,
-    "avg": -0.308
    },
    "steady": {
     "label": "Zig-zag market",
