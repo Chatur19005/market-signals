@@ -40,7 +40,8 @@
    "prob": 0.5,
    "rr1": 1,
    "rr2": 2.0000000000000155,
-   "ai": null
+   "ai": null,
+   "al": {}
   },
   "BTC@15m": null
  },
@@ -1998,17 +1999,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798373691640,
-  "XAU": 1798373691640,
-  "BZ": 1798373691640,
-  "ETH": 1798373691640,
-  "SOL": 1798373691640,
-  "LINK": 1798373691640,
-  "ADA": 1798373691640,
-  "BTC@15m": 1798373691640
+  "BTC": 1798374593173,
+  "XAU": 1798374593173,
+  "BZ": 1798374593173,
+  "ETH": 1798374593173,
+  "SOL": 1798374593173,
+  "LINK": 1798374593173,
+  "ADA": 1798374593173,
+  "BTC@15m": 1798374593173
  },
  "lastBest": "XAU|1h|1",
- "updated": "2026-12-27 17:44 (local)",
+ "updated": "2026-12-27 17:59 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2020,8 +2021,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:China moves to expand Bitcoin mining ban to hardware manufacturing, sales and storage - Crypto News": 1798201550358,
-  "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1798201550358,
   "n:Crypto’s Worst Year Ever: Hacks, Scandals, and Bitcoin’s Crash - Gizmodo": 1798204250700,
   "n:Bitcoin Stages Strong Christmas Rally, Reclaims $50,000; Spot ETFs Draw $280 Million on Christmas Eve as Zcash Surges Ov": 1798215077282,
   "n:Bitcoin's Wall Street Takeover Tests Its 'Decentralization' Identity… Institutional Holdings Hit Record High - BigGo Fin": 1798225903806,
@@ -3169,7 +3168,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798283590636,
-   "last": 1798371900000,
+   "last": 1798372800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3203,7 +3202,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798359290803,
-   "last": 1798371900000,
+   "last": 1798372800000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -3239,7 +3238,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798373691638,
-   "last": 1798371900000,
+   "last": 1798372800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3273,7 +3272,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798283590635,
-   "last": 1798371900000,
+   "last": 1798372800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3307,7 +3306,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798362891542,
-   "last": 1798371900000,
+   "last": 1798372800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3342,7 +3341,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798258327094,
-   "last": 1798371900000,
+   "last": 1798372800000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3376,7 +3375,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798359290803,
-   "last": 1798371900000,
+   "last": 1798372800000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -3412,7 +3411,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798218677975,
-   "last": 1798371900000,
+   "last": 1798372800000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -11872,7 +11871,7 @@
   }
  ],
  "learn": {
-  "at": 1798373691640,
+  "at": 1798374593173,
   "n": 189,
   "open": 8,
   "rules": {
