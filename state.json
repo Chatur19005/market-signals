@@ -2040,17 +2040,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798398055055,
-  "XAU": 1798398055055,
-  "BZ": 1798398055055,
-  "ETH": 1798398055055,
-  "SOL": 1798398055055,
-  "LINK": 1798398055055,
-  "ADA": 1798398055055,
-  "BTC@15m": 1798398055055
+  "BTC": 1798398954825,
+  "XAU": 1798398954825,
+  "BZ": 1798398954825,
+  "ETH": 1798398954825,
+  "SOL": 1798398954825,
+  "LINK": 1798398954825,
+  "ADA": 1798398954825,
+  "BTC@15m": 1798398954825
  },
  "lastBest": "ETH|4h|1",
- "updated": "2026-12-28 00:30 (local)",
+ "updated": "2026-12-28 00:45 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2062,7 +2062,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Bitcoin's Wall Street Takeover Tests Its 'Decentralization' Identity… Institutional Holdings Hit Record High - BigGo Fin": 1798225903806,
   "n:Russia's upper house approves prison terms for unregistered Bitcoin miners, pending Putin's signature - Crypto Briefing": 1798234004463,
   "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1798375523193
  },
@@ -3234,7 +3233,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798389923080,
-   "last": 1798397100000,
+   "last": 1798398000000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -3268,7 +3267,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798383625530,
-   "last": 1798397100000,
+   "last": 1798398000000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3303,7 +3302,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798383625535,
-   "last": 1798397100000,
+   "last": 1798398000000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3337,7 +3336,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798379122990,
-   "last": 1798397100000,
+   "last": 1798398000000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -3373,7 +3372,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798362891542,
-   "last": 1798397100000,
+   "last": 1798398000000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3408,7 +3407,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798398055040,
-   "last": 1798397100000,
+   "last": 1798398000000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3443,7 +3442,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798383625531,
-   "last": 1798397100000,
+   "last": 1798398000000,
    "score": 5,
    "label": "Strong buy",
    "rules": [
@@ -3469,43 +3468,28 @@
    ],
    "ai": null
   },
-  "XAU": {
-   "side": 1,
-   "entry": 3649.89,
-   "sl": 3648.2285518997055,
-   "tp1": 3651.5514481002942,
-   "tp2": 3653.2128962005886,
-   "sl0": 3648.2285518997055,
+  "XAU": null
+ },
+ "shadowHist": [
+  {
+   "id": "XAU",
    "asset": "XAU",
    "tf": "1h",
-   "opened": 1798391723666,
-   "last": 1798397100000,
-   "score": 3,
-   "label": "Buy",
+   "side": 1,
+   "entry": 3649.89,
+   "exit": 3653.2128962005886,
+   "out": "TP2",
+   "why": "higher timeframe not agreeing, volume spike (chasing)",
    "rules": [
     "agree",
     "spike"
    ],
-   "why": "higher timeframe not agreeing, volume spike (chasing)",
-   "tp1Hit": false,
-   "f": [
-    0.375,
-    0.6578880579770987,
-    0.19481753845634495,
-    0.9758369157402332,
-    0.41528922534902923,
-    0.8509863345423524,
-    -1.4986724214757494,
-    0.030346998590721156,
-    -0.08753826845036237,
-    0.48215727987144946,
-    0.49474912869943133,
-    0.1263957628064834
-   ],
+   "R": 1.5,
+   "net": -0.697,
+   "opened": 1798391723666,
+   "closed": 1798398954168,
    "ai": null
-  }
- },
- "shadowHist": [
+  },
   {
    "id": "ADA",
    "asset": "ADA",
@@ -12427,30 +12411,56 @@
    "R": 0.5,
    "ret": 0.47076739349835595,
    "own": false
+  },
+  {
+   "t": 1798391723666,
+   "k": "XAU",
+   "tf": "1h",
+   "dir": 1,
+   "sc": 3,
+   "f": [
+    0.375,
+    0.6578880579770987,
+    0.19481753845634495,
+    0.9758369157402332,
+    0.41528922534902923,
+    0.8509863345423524,
+    -1.4986724214757494,
+    0.030346998590721156,
+    -0.08753826845036237,
+    0.48215727987144946,
+    0.49474912869943133,
+    0.1263957628064834
+   ],
+   "t1": 1,
+   "t2": 1,
+   "R": 1.5,
+   "ret": -0.03171925317086979,
+   "own": false
   }
  ],
  "learn": {
-  "at": 1798398055055,
-  "n": 200,
-  "open": 8,
+  "at": 1798398954825,
+  "n": 201,
+  "open": 7,
   "rules": {
+   "agree": {
+    "label": "Higher timeframe not agreeing",
+    "n": 70,
+    "win": 24,
+    "avg": -0.348
+   },
+   "spike": {
+    "label": "Volume spike (chasing)",
+    "n": 59,
+    "win": 20,
+    "avg": -0.472
+   },
    "chop": {
     "label": "Choppy market",
     "n": 110,
     "win": 45,
     "avg": -0.308
-   },
-   "spike": {
-    "label": "Volume spike (chasing)",
-    "n": 58,
-    "win": 20,
-    "avg": -0.468
-   },
-   "agree": {
-    "label": "Higher timeframe not agreeing",
-    "n": 69,
-    "win": 24,
-    "avg": -0.343
    },
    "steady": {
     "label": "Zig-zag market",
