@@ -2045,17 +2045,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798406153763,
-  "XAU": 1798406153763,
-  "BZ": 1798406153763,
-  "ETH": 1798406153763,
-  "SOL": 1798406153763,
-  "LINK": 1798406153763,
-  "ADA": 1798406153763,
-  "BTC@15m": 1798406153763
+  "BTC": 1798407053771,
+  "XAU": 1798407053771,
+  "BZ": 1798407053771,
+  "ETH": 1798407053771,
+  "SOL": 1798407053771,
+  "LINK": 1798407053771,
+  "ADA": 1798407053771,
+  "BTC@15m": 1798407053771
  },
  "lastBest": "ETH|4h|1",
- "updated": "2026-12-28 02:45 (local)",
+ "updated": "2026-12-28 03:00 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2067,7 +2067,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Russia's upper house approves prison terms for unregistered Bitcoin miners, pending Putin's signature - Crypto Briefing": 1798234004463,
   "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1798375523193,
   "n:Ethereum Price at Risk as Annual Chain Fees Plunge 66% After Fusaka Upgrade - Benzinga": 1798404354261
  },
@@ -3267,7 +3266,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798405253990,
-   "last": 1798405200000,
+   "last": 1798406100000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3295,21 +3294,21 @@
   "BTC@15m": {
    "side": -1,
    "entry": 49769.8,
-   "sl": 50033.49422796977,
+   "sl": 49769.8,
    "tp1": 49506.105772030234,
    "tp2": 49242.41154406046,
    "sl0": 50033.49422796977,
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798405253994,
-   "last": 1798405200000,
+   "last": 1798406100000,
    "score": -2,
    "label": "Sell",
    "rules": [
     "hiTF"
    ],
    "why": "1h chart says the opposite",
-   "tp1Hit": false,
+   "tp1Hit": true,
    "f": [
     0.25,
     0.3671172850779007,
@@ -3336,7 +3335,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798405253989,
-   "last": 1798405200000,
+   "last": 1798406100000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -3371,7 +3370,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798362891542,
-   "last": 1798405200000,
+   "last": 1798406100000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3406,7 +3405,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798398055040,
-   "last": 1798405200000,
+   "last": 1798406100000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3441,7 +3440,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798405253991,
-   "last": 1798405200000,
+   "last": 1798406100000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3476,7 +3475,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798405253993,
-   "last": 1798405200000,
+   "last": 1798406100000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -12698,7 +12697,7 @@
   }
  ],
  "learn": {
-  "at": 1798406153763,
+  "at": 1798407053771,
   "n": 206,
   "open": 7,
   "rules": {
