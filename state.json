@@ -1999,17 +1999,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798376424141,
-  "XAU": 1798376424141,
-  "BZ": 1798376424141,
-  "ETH": 1798376424141,
-  "SOL": 1798376424141,
-  "LINK": 1798376424141,
-  "ADA": 1798376424141,
-  "BTC@15m": 1798376424141
+  "BTC": 1798377323862,
+  "XAU": 1798377323862,
+  "BZ": 1798377323862,
+  "ETH": 1798377323862,
+  "SOL": 1798377323862,
+  "LINK": 1798377323862,
+  "ADA": 1798377323862,
+  "BTC@15m": 1798377323862
  },
- "lastBest": "XAU|1h|1",
- "updated": "2026-12-27 18:30 (local)",
+ "lastBest": "XAU|15m|1",
+ "updated": "2026-12-27 18:45 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2021,7 +2021,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Crypto’s Worst Year Ever: Hacks, Scandals, and Bitcoin’s Crash - Gizmodo": 1798204250700,
   "n:Bitcoin Stages Strong Christmas Rally, Reclaims $50,000; Spot ETFs Draw $280 Million on Christmas Eve as Zcash Surges Ov": 1798215077282,
   "n:Bitcoin's Wall Street Takeover Tests Its 'Decentralization' Identity… Institutional Holdings Hit Record High - BigGo Fin": 1798225903806,
   "n:Russia's upper house approves prison terms for unregistered Bitcoin miners, pending Putin's signature - Crypto Briefing": 1798234004463,
@@ -3169,7 +3168,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798283590636,
-   "last": 1798375500000,
+   "last": 1798376400000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3203,7 +3202,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798359290803,
-   "last": 1798375500000,
+   "last": 1798376400000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -3229,7 +3228,40 @@
    ],
    "ai": null
   },
-  "BTC@15m": null,
+  "BTC@15m": {
+   "side": 1,
+   "entry": 49851.6,
+   "sl": 49630.20821863212,
+   "tp1": 50072.99178136788,
+   "tp2": 50294.38356273576,
+   "sl0": 49630.20821863212,
+   "asset": "BTC",
+   "tf": "15m",
+   "opened": 1798377323846,
+   "last": 1798376400000,
+   "score": 2,
+   "label": "Buy",
+   "rules": [
+    "steady"
+   ],
+   "why": "zig-zag market",
+   "tp1Hit": false,
+   "f": [
+    0.25,
+    0.28360582031519754,
+    0.353408179631235,
+    0.5367056432239309,
+    -0.295993547502053,
+    0.2930751483176693,
+    0.4331400441485353,
+    0.2960677709680737,
+    0.19218718599727502,
+    1.3256982269141537,
+    0.4276581516035256,
+    0.49432729310826395
+   ],
+   "ai": null
+  },
   "BTC": {
    "side": 1,
    "entry": 49389.7,
@@ -3240,7 +3272,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798283590635,
-   "last": 1798375500000,
+   "last": 1798376400000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3274,7 +3306,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798362891542,
-   "last": 1798375500000,
+   "last": 1798376400000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3309,7 +3341,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798258327094,
-   "last": 1798375500000,
+   "last": 1798376400000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3343,7 +3375,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798359290803,
-   "last": 1798375500000,
+   "last": 1798376400000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -3379,7 +3411,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798218677975,
-   "last": 1798375500000,
+   "last": 1798376400000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -11883,9 +11915,9 @@
   }
  ],
  "learn": {
-  "at": 1798376424141,
+  "at": 1798377323862,
   "n": 190,
-  "open": 7,
+  "open": 8,
   "rules": {
    "edge": {
     "label": "Similar past signals lost",
