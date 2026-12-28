@@ -77,7 +77,8 @@
    "prob": 0.46938775510204084,
    "rr1": 1,
    "rr2": 2,
-   "ai": null
+   "ai": null,
+   "al": {}
   }
  },
  "hist": [
@@ -2157,17 +2158,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798435904691,
-  "XAU": 1798435904691,
-  "BZ": 1798435904691,
-  "ETH": 1798435904691,
-  "SOL": 1798435904691,
-  "LINK": 1798435904691,
-  "ADA": 1798435904691,
-  "BTC@15m": 1798435904691
+  "BTC": 1798436805280,
+  "XAU": 1798436805280,
+  "BZ": 1798436805280,
+  "ETH": 1798436805280,
+  "SOL": 1798436805280,
+  "LINK": 1798436805280,
+  "ADA": 1798436805280,
+  "BTC@15m": 1798436805280
  },
  "lastBest": "XAU|1d|-1",
- "updated": "2026-12-28 11:01 (local)",
+ "updated": "2026-12-28 11:16 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2180,7 +2181,8 @@
  "walletHello": true,
  "seen": {
   "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1798375523193,
-  "n:Ethereum Price at Risk as Annual Chain Fees Plunge 66% After Fusaka Upgrade - Benzinga": 1798404354261
+  "n:Ethereum Price at Risk as Annual Chain Fees Plunge 66% After Fusaka Upgrade - Benzinga": 1798404354261,
+  "n:Strive Bitcoin Purchases Crash 95%. Then Came 5 Words From Its CEO - NewsBTC": 1798436804857
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -3403,7 +3405,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798416082883,
-   "last": 1798434900000,
+   "last": 1798435800000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3437,7 +3439,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798412454137,
-   "last": 1798434900000,
+   "last": 1798435800000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3474,7 +3476,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798426881314,
-   "last": 1798434900000,
+   "last": 1798435800000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -3510,7 +3512,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798414280122,
-   "last": 1798434900000,
+   "last": 1798435800000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -3545,7 +3547,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798412454138,
-   "last": 1798434900000,
+   "last": 1798435800000,
    "score": -4,
    "label": "Strong sell",
    "rules": [
@@ -3574,14 +3576,14 @@
   "XAU": {
    "side": -1,
    "entry": 3622.03,
-   "sl": 3638.0529139189616,
+   "sl": 3622.03,
    "tp1": 3606.007086081039,
    "tp2": 3589.984172162078,
    "sl0": 3638.0529139189616,
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798434105985,
-   "last": 1798434900000,
+   "last": 1798435800000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -3589,7 +3591,7 @@
     "spike"
    ],
    "why": "choppy market, volume spike (chasing)",
-   "tp1Hit": false,
+   "tp1Hit": true,
    "f": [
     0.375,
     0.31487553564560444,
@@ -13885,7 +13887,7 @@
   }
  ],
  "learn": {
-  "at": 1798435904691,
+  "at": 1798436805280,
   "n": 230,
   "open": 6,
   "rules": {
