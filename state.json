@@ -2374,17 +2374,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798576531472,
-  "XAU": 1798576531472,
-  "BZ": 1798576531472,
-  "ETH": 1798576531472,
-  "SOL": 1798576531472,
-  "LINK": 1798576531472,
-  "ADA": 1798576531472,
-  "BTC@15m": 1798576531472
+  "BTC": 1798577429689,
+  "XAU": 1798577429689,
+  "BZ": 1798577429689,
+  "ETH": 1798577429689,
+  "SOL": 1798577429689,
+  "LINK": 1798577429689,
+  "ADA": 1798577429689,
+  "BTC@15m": 1798577429689
  },
  "lastBest": "ADA|4h|-1",
- "updated": "2026-12-30 02:05 (local)",
+ "updated": "2026-12-30 02:20 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2396,7 +2396,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Ethereum Price at Risk as Annual Chain Fees Plunge 66% After Fusaka Upgrade - Benzinga": 1798404354261,
   "n:Strive Bitcoin Purchases Crash 95%. Then Came 5 Words From Its CEO - NewsBTC": 1798436804857,
   "n:‘I’m incredibly bullish’, crypto expert reveals why Bitcoin can soar in 2027 - Finbold": 1798542269888,
   "n:‘I'm incredibly bullish’, crypto expert reveals why Bitcoin can soar in 2027 - Cryptonews.net": 1798548599840,
@@ -3781,7 +3780,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798538668112,
-   "last": 1798575300000,
+   "last": 1798576200000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -3816,7 +3815,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798542270371,
-   "last": 1798575300000,
+   "last": 1798576200000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -3851,7 +3850,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798559401014,
-   "last": 1798575300000,
+   "last": 1798576200000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3885,7 +3884,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798538668111,
-   "last": 1798575300000,
+   "last": 1798576200000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -3920,7 +3919,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798549500839,
-   "last": 1798575300000,
+   "last": 1798576200000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -3954,7 +3953,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798531467843,
-   "last": 1798575300000,
+   "last": 1798576200000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -3988,7 +3987,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798542270373,
-   "last": 1798575300000,
+   "last": 1798576200000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -16336,7 +16335,7 @@
   }
  ],
  "learn": {
-  "at": 1798576531472,
+  "at": 1798577429689,
   "n": 276,
   "open": 7,
   "rules": {
