@@ -2426,17 +2426,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798608984928,
-  "XAU": 1798608984928,
-  "BZ": 1798608984928,
-  "ETH": 1798608984928,
-  "SOL": 1798608984928,
-  "LINK": 1798608984928,
-  "ADA": 1798608984928,
-  "BTC@15m": 1798608984928
+  "BTC": 1798609886301,
+  "XAU": 1798609886301,
+  "BZ": 1798609886301,
+  "ETH": 1798609886301,
+  "SOL": 1798609886301,
+  "LINK": 1798609886301,
+  "ADA": 1798609886301,
+  "BTC@15m": 1798609886301
  },
  "lastBest": "SOL|1h|-1",
- "updated": "2026-12-30 11:06 (local)",
+ "updated": "2026-12-30 11:21 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2448,7 +2448,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Strive Bitcoin Purchases Crash 95%. Then Came 5 Words From Its CEO - NewsBTC": 1798436804857,
   "n:‘I’m incredibly bullish’, crypto expert reveals why Bitcoin can soar in 2027 - Finbold": 1798542269888,
   "n:‘I'm incredibly bullish’, crypto expert reveals why Bitcoin can soar in 2027 - Cryptonews.net": 1798548599840,
   "n:Bitcoin Price Eyes $50,000 Breakout as $371 Million in ETF Inflows Revive Bullish Hopes - Cryptonews.net": 1798548599840,
@@ -3887,7 +3886,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798608984925,
-   "last": 1798607700000,
+   "last": 1798608600000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -3922,7 +3921,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798593658301,
-   "last": 1798607700000,
+   "last": 1798608600000,
    "score": -4,
    "label": "Strong sell",
    "rules": [
@@ -3955,8 +3954,8 @@
    "sl0": 0.12407071936759127,
    "asset": "ADA",
    "tf": "1h",
-   "opened": 1798608984924,
-   "last": 1798607700000,
+   "opened": 1798609886297,
+   "last": 1798608600000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -3989,8 +3988,8 @@
    "sl0": 7.4780841560698095,
    "asset": "LINK",
    "tf": "1h",
-   "opened": 1798608984923,
-   "last": 1798607700000,
+   "opened": 1798609886296,
+   "last": 1798608600000,
    "score": -4,
    "label": "Strong sell",
    "rules": [
@@ -4017,6 +4016,42 @@
   "XAU": null
  },
  "shadowHist": [
+  {
+   "id": "LINK",
+   "asset": "LINK",
+   "tf": "1h",
+   "side": -1,
+   "entry": 7.377,
+   "exit": 7.4780841560698095,
+   "out": "Stop-loss",
+   "why": "similar past signals lost money",
+   "rules": [
+    "edge"
+   ],
+   "R": -1,
+   "net": -1.073,
+   "opened": 1798608984923,
+   "closed": 1798609886293,
+   "ai": null
+  },
+  {
+   "id": "ADA",
+   "asset": "ADA",
+   "tf": "1h",
+   "side": -1,
+   "entry": 0.12245,
+   "exit": 0.12407071936759127,
+   "out": "Stop-loss",
+   "why": "choppy market",
+   "rules": [
+    "chop"
+   ],
+   "R": -1,
+   "net": -1.076,
+   "opened": 1798608984924,
+   "closed": 1798609886293,
+   "ai": null
+  },
   {
    "id": "XAU",
    "asset": "XAU",
@@ -16912,24 +16947,82 @@
    "R": -1,
    "ret": -0.5339452354853002,
    "own": false
+  },
+  {
+   "t": 1798608984924,
+   "k": "ADA",
+   "tf": "1h",
+   "dir": -1,
+   "sc": 5,
+   "f": [
+    0.625,
+    0.16692647528447963,
+    0.3238617286719493,
+    0.3090929927609436,
+    0.02869494699991961,
+    0.0002929999999997379,
+    -0.1687746937651736,
+    0.8823843024860606,
+    0.352114669617292,
+    0.7193491396925635,
+    0.488671892146929,
+    0.25174006565144796
+   ],
+   "t1": 0,
+   "t2": 0,
+   "R": -1,
+   "ret": -1.4235764537290918,
+   "own": false
+  },
+  {
+   "t": 1798608984923,
+   "k": "LINK",
+   "tf": "1h",
+   "dir": -1,
+   "sc": 4,
+   "f": [
+    0.5,
+    0.5038439894714861,
+    0.421942392608602,
+    0.5993844349491905,
+    0.23654597480902317,
+    0.0802000000000005,
+    -0.689761495451381,
+    0.913507352309519,
+    0.31033545282017916,
+    0.8572711004145738,
+    1.0031245641500144,
+    0.10684166955443816
+   ],
+   "t1": 0,
+   "t2": 0,
+   "R": -1,
+   "ret": -1.4702610284642703,
+   "own": false
   }
  ],
  "learn": {
-  "at": 1798608984928,
-  "n": 289,
+  "at": 1798609886301,
+  "n": 291,
   "open": 4,
   "rules": {
+   "edge": {
+    "label": "Similar past signals lost",
+    "n": 8,
+    "win": 2,
+    "avg": -0.642
+   },
+   "chop": {
+    "label": "Choppy market",
+    "n": 157,
+    "win": 63,
+    "avg": -0.337
+   },
    "agree": {
     "label": "Higher timeframe not agreeing",
     "n": 107,
     "win": 40,
     "avg": -0.354
-   },
-   "chop": {
-    "label": "Choppy market",
-    "n": 156,
-    "win": 63,
-    "avg": -0.332
    },
    "adx": {
     "label": "Weak trend (ADX 20 or less)",
@@ -16966,12 +17059,6 @@
     "n": 6,
     "win": 2,
     "avg": -0.205
-   },
-   "edge": {
-    "label": "Similar past signals lost",
-    "n": 7,
-    "win": 2,
-    "avg": -0.58
    }
   },
   "real": {
