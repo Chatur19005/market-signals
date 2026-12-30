@@ -46,7 +46,8 @@
    "prob": 0.6,
    "rr1": 2,
    "rr2": 4,
-   "ai": null
+   "ai": null,
+   "al": {}
   },
   "BTC@15m": null
  },
@@ -2467,17 +2468,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798650438997,
-  "XAU": 1798650438997,
-  "BZ": 1798650438997,
-  "ETH": 1798650438997,
-  "SOL": 1798650438997,
-  "LINK": 1798650438997,
-  "ADA": 1798650438997,
-  "BTC@15m": 1798650438997
+  "BTC": 1798651338811,
+  "XAU": 1798651338811,
+  "BZ": 1798651338811,
+  "ETH": 1798651338811,
+  "SOL": 1798651338811,
+  "LINK": 1798651338811,
+  "ADA": 1798651338811,
+  "BTC@15m": 1798651338811
  },
  "lastBest": "LINK|4h|-1",
- "updated": "2026-12-30 22:37 (local)",
+ "updated": "2026-12-30 22:52 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2492,7 +2493,8 @@
   "n:‘I’m incredibly bullish’, crypto expert reveals why Bitcoin can soar in 2027 - Finbold": 1798542269888,
   "n:‘I'm incredibly bullish’, crypto expert reveals why Bitcoin can soar in 2027 - Cryptonews.net": 1798548599840,
   "n:Bitcoin Price Eyes $50,000 Breakout as $371 Million in ETF Inflows Revive Bullish Hopes - Cryptonews.net": 1798548599840,
-  "n:Solana Falls 56% This Year Despite Landmark Upgrade, Broader Wall Street Adoption; Still 81% Below Record High - bloomin": 1798576531134
+  "n:Solana Falls 56% This Year Despite Landmark Upgrade, Broader Wall Street Adoption; Still 81% Below Record High - bloomin": 1798576531134,
+  "n:Aave Clears $83.7M in Bad Debt on Ethereum From Kelp DAO Hack - The Crypto Times": 1798651338383
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -3925,7 +3927,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798610785785,
-   "last": 1798649100000,
+   "last": 1798650000000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -3959,7 +3961,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798650438992,
-   "last": 1798649100000,
+   "last": 1798650000000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -3993,7 +3995,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798648638140,
-   "last": 1798649100000,
+   "last": 1798650000000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -4020,36 +4022,36 @@
   },
   "BTC": {
    "side": 1,
-   "entry": 48617.4,
-   "sl": 48617.4,
-   "tp1": 49164.20936812807,
-   "tp2": 49711.018736256134,
-   "sl0": 48070.590631871935,
+   "entry": 48687.7,
+   "sl": 48129.3723319792,
+   "tp1": 49246.0276680208,
+   "tp2": 49804.3553360416,
+   "sl0": 48129.3723319792,
    "asset": "BTC",
    "tf": "1h",
-   "opened": 1798619785747,
-   "last": 1798649100000,
-   "score": 2,
-   "label": "Buy",
+   "opened": 1798651338806,
+   "last": 1798650000000,
+   "score": 4,
+   "label": "Strong buy",
    "rules": [
     "agree",
     "chop"
    ],
    "why": "higher timeframe not agreeing, choppy market",
-   "tp1Hit": true,
+   "tp1Hit": false,
    "f": [
-    0.25,
-    0.285379541952274,
-    0.0856400399597236,
-    -0.25765026560916277,
-    0.7045631841462288,
-    0.8748366675033229,
-    -0.34260320556520757,
-    0.7498129861984486,
-    0.04482304957473049,
-    0.8358619060085657,
-    0.058429869461411765,
-    0.929995039662338
+    0.5,
+    0.10829527977583836,
+    0.09133505944267178,
+    0.017593400574842745,
+    0.41261413435196803,
+    0.27343620318087364,
+    -0.5452224180067697,
+    0.7645020104609576,
+    0.06266110444484324,
+    1.0181289547552854,
+    0.2596862170810374,
+    0.3290003532355088
    ],
    "ai": null
   },
@@ -4063,7 +4065,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798646838875,
-   "last": 1798649100000,
+   "last": 1798650000000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -4099,7 +4101,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798646838873,
-   "last": 1798649100000,
+   "last": 1798650000000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -4134,7 +4136,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798650438993,
-   "last": 1798649100000,
+   "last": 1798650000000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -4162,6 +4164,25 @@
   }
  },
  "shadowHist": [
+  {
+   "id": "BTC",
+   "asset": "BTC",
+   "tf": "1h",
+   "side": 1,
+   "entry": 48617.4,
+   "exit": 48617.4,
+   "out": "TP1, then stop at entry",
+   "why": "higher timeframe not agreeing, choppy market",
+   "rules": [
+    "agree",
+    "chop"
+   ],
+   "R": 0.5,
+   "net": 0.411,
+   "opened": 1798619785747,
+   "closed": 1798651338382,
+   "ai": null
+  },
   {
    "id": "SOL",
    "asset": "SOL",
@@ -17902,18 +17923,50 @@
    "R": -0.5435676093250774,
    "ret": -0.8171447631754479,
    "own": false
+  },
+  {
+   "t": 1798619785747,
+   "k": "BTC",
+   "tf": "1h",
+   "dir": 1,
+   "sc": 2,
+   "f": [
+    0.25,
+    0.285379541952274,
+    0.0856400399597236,
+    -0.25765026560916277,
+    0.7045631841462288,
+    0.8748366675033229,
+    -0.34260320556520757,
+    0.7498129861984486,
+    0.04482304957473049,
+    0.8358619060085657,
+    0.058429869461411765,
+    0.929995039662338
+   ],
+   "t1": 1,
+   "t2": 0,
+   "R": 0.5,
+   "ret": 0.46235973964883226,
+   "own": false
   }
  ],
  "learn": {
-  "at": 1798650438997,
-  "n": 308,
+  "at": 1798651338811,
+  "n": 309,
   "open": 7,
   "rules": {
+   "agree": {
+    "label": "Higher timeframe not agreeing",
+    "n": 113,
+    "win": 44,
+    "avg": -0.336
+   },
    "chop": {
     "label": "Choppy market",
-    "n": 162,
-    "win": 64,
-    "avg": -0.349
+    "n": 163,
+    "win": 65,
+    "avg": -0.344
    },
    "spike": {
     "label": "Volume spike (chasing)",
@@ -17926,12 +17979,6 @@
     "n": 41,
     "win": 23,
     "avg": 0.046
-   },
-   "agree": {
-    "label": "Higher timeframe not agreeing",
-    "n": 112,
-    "win": 43,
-    "avg": -0.342
    },
    "adx": {
     "label": "Weak trend (ADX 20 or less)",
