@@ -2636,17 +2636,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798701817946,
-  "XAU": 1798701817946,
-  "BZ": 1798701817946,
-  "ETH": 1798701817946,
-  "SOL": 1798701817946,
-  "LINK": 1798701817946,
-  "ADA": 1798701817946,
-  "BTC@15m": 1798701817946
+  "BTC": 1798702717897,
+  "XAU": 1798702717897,
+  "BZ": 1798702717897,
+  "ETH": 1798702717897,
+  "SOL": 1798702717897,
+  "LINK": 1798702717897,
+  "ADA": 1798702717897,
+  "BTC@15m": 1798702717897
  },
  "lastBest": "ETH|4h|1",
- "updated": "2026-12-31 12:53 (local)",
+ "updated": "2026-12-31 13:08 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2666,7 +2666,8 @@
   "n:Bitcoin Plunges 45% in 2026, Nearing First Back-to-Back Annual Decline - bloomingbit": 1798682889303,
   "n:US Government Identifies Targets for Post-Quantum Cryptography Migration, Including Bitcoin Signature Scheme; NIST to Ba": 1798684689358,
   "n:Crypto market December 31, 2026: Bitcoin at $51,100, short squeeze, Bittensor hack - CryptoTicker.io": 1798698217194,
-  "n:Oil prices surge as Trump weighs fresh military action against Iran - Latest news from Azerbaijan": 1798701817532
+  "n:Oil prices surge as Trump weighs fresh military action against Iran - Latest news from Azerbaijan": 1798701817532,
+  "n:Oil prices surge over 4% as Iran reports 7 tanker fires, Trump reportedly weighs fresh strikes - Anadolu Ajansı": 1798702717472
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -4151,7 +4152,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798678363089,
-   "last": 1798700400000,
+   "last": 1798701300000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -4185,7 +4186,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798679289428,
-   "last": 1798700400000,
+   "last": 1798701300000,
    "score": 5,
    "label": "Strong buy",
    "rules": [
@@ -4221,7 +4222,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798680189627,
-   "last": 1798700400000,
+   "last": 1798701300000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -4257,7 +4258,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798680189630,
-   "last": 1798700400000,
+   "last": 1798701300000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -4292,7 +4293,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798700916855,
-   "last": 1798700400000,
+   "last": 1798701300000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -19631,7 +19632,7 @@
   }
  ],
  "learn": {
-  "at": 1798701817945,
+  "at": 1798702717897,
   "n": 343,
   "open": 5,
   "rules": {
