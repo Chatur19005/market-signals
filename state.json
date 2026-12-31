@@ -41,7 +41,8 @@
    "prob": 0.8421052631578947,
    "rr1": 1,
    "rr2": 1.9999999999999827,
-   "ai": null
+   "ai": null,
+   "al": {}
   },
   "BTC": {
    "side": 1,
@@ -83,7 +84,8 @@
    "prob": 0.5319148936170213,
    "rr1": 1,
    "rr2": 2,
-   "ai": null
+   "ai": null,
+   "al": {}
   },
   "SOL": null,
   "ADA": null,
@@ -2634,17 +2636,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798700916859,
-  "XAU": 1798700916859,
-  "BZ": 1798700916859,
-  "ETH": 1798700916859,
-  "SOL": 1798700916859,
-  "LINK": 1798700916859,
-  "ADA": 1798700916859,
-  "BTC@15m": 1798700916859
+  "BTC": 1798701817946,
+  "XAU": 1798701817946,
+  "BZ": 1798701817946,
+  "ETH": 1798701817946,
+  "SOL": 1798701817946,
+  "LINK": 1798701817946,
+  "ADA": 1798701817946,
+  "BTC@15m": 1798701817946
  },
  "lastBest": "ETH|4h|1",
- "updated": "2026-12-31 12:38 (local)",
+ "updated": "2026-12-31 12:53 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2663,7 +2665,8 @@
   "n:Aave Clears $83.7M in Bad Debt on Ethereum From Kelp DAO Hack - The Crypto Times": 1798651338383,
   "n:Bitcoin Plunges 45% in 2026, Nearing First Back-to-Back Annual Decline - bloomingbit": 1798682889303,
   "n:US Government Identifies Targets for Post-Quantum Cryptography Migration, Including Bitcoin Signature Scheme; NIST to Ba": 1798684689358,
-  "n:Crypto market December 31, 2026: Bitcoin at $51,100, short squeeze, Bittensor hack - CryptoTicker.io": 1798698217194
+  "n:Crypto market December 31, 2026: Bitcoin at $51,100, short squeeze, Bittensor hack - CryptoTicker.io": 1798698217194,
+  "n:Oil prices surge as Trump weighs fresh military action against Iran - Latest news from Azerbaijan": 1798701817532
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -4148,7 +4151,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798678363089,
-   "last": 1798699500000,
+   "last": 1798700400000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -4182,7 +4185,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798679289428,
-   "last": 1798699500000,
+   "last": 1798700400000,
    "score": 5,
    "label": "Strong buy",
    "rules": [
@@ -4218,7 +4221,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798680189627,
-   "last": 1798699500000,
+   "last": 1798700400000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -4254,7 +4257,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798680189630,
-   "last": 1798699500000,
+   "last": 1798700400000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -4289,7 +4292,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798700916855,
-   "last": 1798699500000,
+   "last": 1798700400000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -19628,7 +19631,7 @@
   }
  ],
  "learn": {
-  "at": 1798700916859,
+  "at": 1798701817945,
   "n": 343,
   "open": 5,
   "rules": {
