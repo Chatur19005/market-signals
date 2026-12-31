@@ -2551,17 +2551,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798683789318,
-  "XAU": 1798683789318,
-  "BZ": 1798683789318,
-  "ETH": 1798683789318,
-  "SOL": 1798683789318,
-  "LINK": 1798683789318,
-  "ADA": 1798683789318,
-  "BTC@15m": 1798683789318
+  "BTC": 1798684689796,
+  "XAU": 1798684689796,
+  "BZ": 1798684689796,
+  "ETH": 1798684689796,
+  "SOL": 1798684689796,
+  "LINK": 1798684689796,
+  "ADA": 1798684689796,
+  "BTC@15m": 1798684689796
  },
  "lastBest": "ETH|4h|1",
- "updated": "2026-12-31 07:53 (local)",
+ "updated": "2026-12-31 08:08 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2578,7 +2578,8 @@
   "n:Bitcoin Price Eyes $50,000 Breakout as $371 Million in ETF Inflows Revive Bullish Hopes - Cryptonews.net": 1798548599840,
   "n:Solana Falls 56% This Year Despite Landmark Upgrade, Broader Wall Street Adoption; Still 81% Below Record High - bloomin": 1798576531134,
   "n:Aave Clears $83.7M in Bad Debt on Ethereum From Kelp DAO Hack - The Crypto Times": 1798651338383,
-  "n:Bitcoin Plunges 45% in 2026, Nearing First Back-to-Back Annual Decline - bloomingbit": 1798682889303
+  "n:Bitcoin Plunges 45% in 2026, Nearing First Back-to-Back Annual Decline - bloomingbit": 1798682889303,
+  "n:US Government Identifies Targets for Post-Quantum Cryptography Migration, Including Bitcoin Signature Scheme; NIST to Ba": 1798684689358
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -4027,7 +4028,7 @@
    "own": true
   }
  ],
- "lastSummary": "2026-12-30",
+ "lastSummary": "2026-12-31",
  "pause": {
   "BTC@15m": 1798256503761,
   "ETH": 1798675637620,
@@ -4063,7 +4064,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798678363089,
-   "last": 1798682400000,
+   "last": 1798683300000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -4097,7 +4098,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798679289428,
-   "last": 1798682400000,
+   "last": 1798683300000,
    "score": 5,
    "label": "Strong buy",
    "rules": [
@@ -4133,7 +4134,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798680189627,
-   "last": 1798682400000,
+   "last": 1798683300000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -4169,7 +4170,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798680189630,
-   "last": 1798682400000,
+   "last": 1798683300000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -4205,7 +4206,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798650438993,
-   "last": 1798682400000,
+   "last": 1798683300000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -19498,7 +19499,7 @@
   }
  ],
  "learn": {
-  "at": 1798683789317,
+  "at": 1798684689796,
   "n": 342,
   "open": 5,
   "rules": {
@@ -19572,5 +19573,5 @@
    "skipAvg": null
   }
  },
- "lastLearnReport": "2026-12-30"
+ "lastLearnReport": "2026-12-31"
 }
