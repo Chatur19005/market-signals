@@ -2769,17 +2769,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798754084705,
-  "XAU": 1798754084705,
-  "BZ": 1798754084705,
-  "ETH": 1798754084705,
-  "SOL": 1798754084705,
-  "LINK": 1798754084705,
-  "ADA": 1798754084705,
-  "BTC@15m": 1798754084705
+  "BTC": 1798754984964,
+  "XAU": 1798754984964,
+  "BZ": 1798754984964,
+  "ETH": 1798754984964,
+  "SOL": 1798754984964,
+  "LINK": 1798754984964,
+  "ADA": 1798754984964,
+  "BTC@15m": 1798754984964
  },
  "lastBest": "ETH|4h|1",
- "updated": "2027-01-01 03:24 (local)",
+ "updated": "2027-01-01 03:39 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2800,7 +2800,8 @@
   "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1798707216853,
   "n:Warren Buffett Called Bitcoin “Rat Poison Squared.” After Its 44% Plunge in 2026, History Says He Was Right About 1 Thin": 1798716216484,
   "n:How MicroStrategy, BlackRock and Tesla handled Bitcoin crash in 2026 - TheStreet": 1798721640989,
-  "n:Financial markets 2026 review: stocks' surge damped, bitcoin melted, and Treasury yields climbed - TradingView": 1798754084286
+  "n:Financial markets 2026 review: stocks' surge damped, bitcoin melted, and Treasury yields climbed - TradingView": 1798754084286,
+  "n:'NYE day massacre': Bond market melts down, hitting bitcoin, as Trump approves copper tariffs, mulls Iran strikes - Coin": 1798754984635
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -4391,7 +4392,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798733340587,
-   "last": 1798752600000,
+   "last": 1798753500000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -4427,7 +4428,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798751362996,
-   "last": 1798752600000,
+   "last": 1798753500000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -4462,7 +4463,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798729742554,
-   "last": 1798752600000,
+   "last": 1798753500000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -4497,7 +4498,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798733340589,
-   "last": 1798752600000,
+   "last": 1798753500000,
    "score": -4,
    "label": "Strong sell",
    "rules": [
@@ -4533,7 +4534,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798733340588,
-   "last": 1798752600000,
+   "last": 1798753500000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -4569,7 +4570,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798740561807,
-   "last": 1798752600000,
+   "last": 1798753500000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -20484,7 +20485,7 @@
   }
  ],
  "learn": {
-  "at": 1798754084705,
+  "at": 1798754984964,
   "n": 356,
   "open": 6,
   "rules": {
