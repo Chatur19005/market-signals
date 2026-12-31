@@ -78,7 +78,8 @@
    "prob": 0.7857142857142857,
    "rr1": 1,
    "rr2": 2,
-   "ai": null
+   "ai": null,
+   "al": {}
   }
  },
  "hist": [
@@ -2768,14 +2769,14 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798754062815,
-  "XAU": 1798754062815,
-  "BZ": 1798754062815,
-  "ETH": 1798754062815,
-  "SOL": 1798754062815,
-  "LINK": 1798754062815,
-  "ADA": 1798754062815,
-  "BTC@15m": 1798754062815
+  "BTC": 1798754084705,
+  "XAU": 1798754084705,
+  "BZ": 1798754084705,
+  "ETH": 1798754084705,
+  "SOL": 1798754084705,
+  "LINK": 1798754084705,
+  "ADA": 1798754084705,
+  "BTC@15m": 1798754084705
  },
  "lastBest": "ETH|4h|1",
  "updated": "2027-01-01 03:24 (local)",
@@ -2798,7 +2799,8 @@
   "n:Oil prices surge over 4% as Iran reports 7 tanker fires, Trump reportedly weighs fresh strikes - Anadolu Ajansı": 1798702717472,
   "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1798707216853,
   "n:Warren Buffett Called Bitcoin “Rat Poison Squared.” After Its 44% Plunge in 2026, History Says He Was Right About 1 Thin": 1798716216484,
-  "n:How MicroStrategy, BlackRock and Tesla handled Bitcoin crash in 2026 - TheStreet": 1798721640989
+  "n:How MicroStrategy, BlackRock and Tesla handled Bitcoin crash in 2026 - TheStreet": 1798721640989,
+  "n:Financial markets 2026 review: stocks' surge damped, bitcoin melted, and Treasury yields climbed - TradingView": 1798754084286
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -20482,7 +20484,7 @@
   }
  ],
  "learn": {
-  "at": 1798754062815,
+  "at": 1798754084705,
   "n": 356,
   "open": 6,
   "rules": {
