@@ -2552,17 +2552,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798697316825,
-  "XAU": 1798697316825,
-  "BZ": 1798697316825,
-  "ETH": 1798697316825,
-  "SOL": 1798697316825,
-  "LINK": 1798697316825,
-  "ADA": 1798697316825,
-  "BTC@15m": 1798697316825
+  "BTC": 1798698218068,
+  "XAU": 1798698218068,
+  "BZ": 1798698218068,
+  "ETH": 1798698218068,
+  "SOL": 1798698218068,
+  "LINK": 1798698218068,
+  "ADA": 1798698218068,
+  "BTC@15m": 1798698218068
  },
  "lastBest": "ETH|4h|1",
- "updated": "2026-12-31 11:38 (local)",
+ "updated": "2026-12-31 11:53 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2580,7 +2580,8 @@
   "n:Solana Falls 56% This Year Despite Landmark Upgrade, Broader Wall Street Adoption; Still 81% Below Record High - bloomin": 1798576531134,
   "n:Aave Clears $83.7M in Bad Debt on Ethereum From Kelp DAO Hack - The Crypto Times": 1798651338383,
   "n:Bitcoin Plunges 45% in 2026, Nearing First Back-to-Back Annual Decline - bloomingbit": 1798682889303,
-  "n:US Government Identifies Targets for Post-Quantum Cryptography Migration, Including Bitcoin Signature Scheme; NIST to Ba": 1798684689358
+  "n:US Government Identifies Targets for Post-Quantum Cryptography Migration, Including Bitcoin Signature Scheme; NIST to Ba": 1798684689358,
+  "n:Crypto market December 31, 2026: Bitcoin at $51,100, short squeeze, Bittensor hack - CryptoTicker.io": 1798698217194
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -4065,7 +4066,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798678363089,
-   "last": 1798695900000,
+   "last": 1798696800000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -4099,7 +4100,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798679289428,
-   "last": 1798695900000,
+   "last": 1798696800000,
    "score": 5,
    "label": "Strong buy",
    "rules": [
@@ -4135,7 +4136,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798680189627,
-   "last": 1798695900000,
+   "last": 1798696800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -4171,7 +4172,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798680189630,
-   "last": 1798695900000,
+   "last": 1798696800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -19511,7 +19512,7 @@
   }
  ],
  "learn": {
-  "at": 1798697316824,
+  "at": 1798698218068,
   "n": 343,
   "open": 4,
   "rules": {
