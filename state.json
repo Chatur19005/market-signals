@@ -2733,17 +2733,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798748662525,
-  "XAU": 1798748662525,
-  "BZ": 1798748662525,
-  "ETH": 1798748662525,
-  "SOL": 1798748662525,
-  "LINK": 1798748662525,
-  "ADA": 1798748662525,
-  "BTC@15m": 1798748662525
+  "BTC": 1798749562378,
+  "XAU": 1798749562378,
+  "BZ": 1798749562378,
+  "ETH": 1798749562378,
+  "SOL": 1798749562378,
+  "LINK": 1798749562378,
+  "ADA": 1798749562378,
+  "BTC@15m": 1798749562378
  },
  "lastBest": "ETH|4h|1",
- "updated": "2027-01-01 01:54 (local)",
+ "updated": "2027-01-01 02:09 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2755,7 +2755,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Solana Falls 56% This Year Despite Landmark Upgrade, Broader Wall Street Adoption; Still 81% Below Record High - bloomin": 1798576531134,
   "n:Aave Clears $83.7M in Bad Debt on Ethereum From Kelp DAO Hack - The Crypto Times": 1798651338383,
   "n:Bitcoin Plunges 45% in 2026, Nearing First Back-to-Back Annual Decline - bloomingbit": 1798682889303,
   "n:US Government Identifies Targets for Post-Quantum Cryptography Migration, Including Bitcoin Signature Scheme; NIST to Ba": 1798684689358,
@@ -4355,7 +4354,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798733340587,
-   "last": 1798747200000,
+   "last": 1798748100000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -4393,7 +4392,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798729742554,
-   "last": 1798747200000,
+   "last": 1798748100000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -4428,7 +4427,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798733340589,
-   "last": 1798747200000,
+   "last": 1798748100000,
    "score": -4,
    "label": "Strong sell",
    "rules": [
@@ -4464,7 +4463,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798733340588,
-   "last": 1798747200000,
+   "last": 1798748100000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -4500,7 +4499,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798740561807,
-   "last": 1798747200000,
+   "last": 1798748100000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -20415,7 +20414,7 @@
   }
  ],
  "learn": {
-  "at": 1798748662525,
+  "at": 1798749562378,
   "n": 356,
   "open": 5,
   "rules": {
