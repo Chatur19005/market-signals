@@ -2865,17 +2865,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798823455904,
-  "XAU": 1798823455904,
-  "BZ": 1798823455904,
-  "ETH": 1798823455904,
-  "SOL": 1798823455904,
-  "LINK": 1798823455904,
-  "ADA": 1798823455904,
-  "BTC@15m": 1798823455904
+  "BTC": 1798824353419,
+  "XAU": 1798824353419,
+  "BZ": 1798824353419,
+  "ETH": 1798824353419,
+  "SOL": 1798824353419,
+  "LINK": 1798824353419,
+  "ADA": 1798824353419,
+  "BTC@15m": 1798824353419
  },
- "lastBest": "XAU|1d|-1",
- "updated": "2027-01-01 22:40 (local)",
+ "lastBest": "LINK|15m|1",
+ "updated": "2027-01-01 22:55 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2887,7 +2887,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Aave Clears $83.7M in Bad Debt on Ethereum From Kelp DAO Hack - The Crypto Times": 1798651338383,
   "n:Bitcoin Plunges 45% in 2026, Nearing First Back-to-Back Annual Decline - bloomingbit": 1798682889303,
   "n:US Government Identifies Targets for Post-Quantum Cryptography Migration, Including Bitcoin Signature Scheme; NIST to Ba": 1798684689358,
   "n:Crypto market December 31, 2026: Bitcoin at $51,100, short squeeze, Bittensor hack - CryptoTicker.io": 1798698217194,
@@ -4594,7 +4593,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798758585611,
-   "last": 1798821900000,
+   "last": 1798822800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -4628,7 +4627,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798815353004,
-   "last": 1798821900000,
+   "last": 1798822800000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -4662,7 +4661,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798821654012,
-   "last": 1798821900000,
+   "last": 1798822800000,
    "score": -4,
    "label": "Strong sell",
    "rules": [
@@ -4696,7 +4695,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798819853843,
-   "last": 1798821900000,
+   "last": 1798822800000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -4731,7 +4730,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798821654012,
-   "last": 1798821900000,
+   "last": 1798822800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -4765,7 +4764,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798815353005,
-   "last": 1798821900000,
+   "last": 1798822800000,
    "score": 4,
    "label": "Strong buy",
    "rules": [
@@ -4790,41 +4789,7 @@
    ],
    "ai": null
   },
-  "LINK": {
-   "side": -1,
-   "entry": 7.485,
-   "sl": 7.595209328349984,
-   "tp1": 7.3747906716500164,
-   "tp2": 7.264581343300033,
-   "sl0": 7.595209328349984,
-   "asset": "LINK",
-   "tf": "1h",
-   "opened": 1798816254032,
-   "last": 1798821900000,
-   "score": -3,
-   "label": "Sell",
-   "rules": [
-    "chop",
-    "spike"
-   ],
-   "why": "choppy market, volume spike (chasing)",
-   "tp1Hit": false,
-   "f": [
-    0.375,
-    0.04873084824106172,
-    0.166050776663251,
-    0.17562738115403045,
-    -0.8083365741399864,
-    -0.03554999999999886,
-    1.38158274850242,
-    0.9816016775772337,
-    0.11867205403822689,
-    0.7601976685484649,
-    0.48181039477324455,
-    0.4926987652765959
-   ],
-   "ai": null
-  },
+  "LINK": null,
   "XAU": {
    "side": 1,
    "entry": 3582.46,
@@ -4835,7 +4800,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798740561807,
-   "last": 1798821900000,
+   "last": 1798822800000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -4862,6 +4827,25 @@
   }
  },
  "shadowHist": [
+  {
+   "id": "LINK",
+   "asset": "LINK",
+   "tf": "1h",
+   "side": -1,
+   "entry": 7.485,
+   "exit": 7.595209328349984,
+   "out": "Stop-loss",
+   "why": "choppy market, volume spike (chasing)",
+   "rules": [
+    "chop",
+    "spike"
+   ],
+   "R": -1,
+   "net": -1.068,
+   "opened": 1798816254032,
+   "closed": 1798824353406,
+   "ai": null
+  },
   {
    "id": "BTC@15m",
    "asset": "BTC",
@@ -21417,13 +21401,51 @@
    "R": -1,
    "ret": -0.5507972541366145,
    "own": false
+  },
+  {
+   "t": 1798816254032,
+   "k": "LINK",
+   "tf": "1h",
+   "dir": -1,
+   "sc": 3,
+   "f": [
+    0.375,
+    0.04873084824106172,
+    0.166050776663251,
+    0.17562738115403045,
+    -0.8083365741399864,
+    -0.03554999999999886,
+    1.38158274850242,
+    0.9816016775772337,
+    0.11867205403822689,
+    0.7601976685484649,
+    0.48181039477324455,
+    0.4926987652765959
+   ],
+   "t1": 0,
+   "t2": 0,
+   "R": -1,
+   "ret": -1.572402516365845,
+   "own": false
   }
  ],
  "learn": {
-  "at": 1798823455904,
-  "n": 371,
-  "open": 8,
+  "at": 1798824353419,
+  "n": 372,
+  "open": 7,
   "rules": {
+   "chop": {
+    "label": "Choppy market",
+    "n": 193,
+    "win": 71,
+    "avg": -0.402
+   },
+   "spike": {
+    "label": "Volume spike (chasing)",
+    "n": 109,
+    "win": 43,
+    "avg": -0.369
+   },
    "pause": {
     "label": "Pause after 2 stop-losses",
     "n": 11,
@@ -21435,18 +21457,6 @@
     "n": 146,
     "win": 53,
     "avg": -0.38
-   },
-   "chop": {
-    "label": "Choppy market",
-    "n": 192,
-    "win": 71,
-    "avg": -0.398
-   },
-   "spike": {
-    "label": "Volume spike (chasing)",
-    "n": 108,
-    "win": 43,
-    "avg": -0.363
    },
    "hiTF": {
     "label": "Bigger chart said the opposite",
