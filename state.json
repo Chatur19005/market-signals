@@ -2812,17 +2812,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798794631114,
-  "XAU": 1798794631114,
-  "BZ": 1798794631114,
-  "ETH": 1798794631114,
-  "SOL": 1798794631114,
-  "LINK": 1798794631114,
-  "ADA": 1798794631114,
-  "BTC@15m": 1798794631114
+  "BTC": 1798795531976,
+  "XAU": 1798795531976,
+  "BZ": 1798795531976,
+  "ETH": 1798795531976,
+  "SOL": 1798795531976,
+  "LINK": 1798795531976,
+  "ADA": 1798795531976,
+  "BTC@15m": 1798795531976
  },
  "lastBest": "LINK|4h|-1",
- "updated": "2027-01-01 14:40 (local)",
+ "updated": "2027-01-01 14:55 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2845,7 +2845,8 @@
   "n:How MicroStrategy, BlackRock and Tesla handled Bitcoin crash in 2026 - TheStreet": 1798721640989,
   "n:Financial markets 2026 review: stocks' surge damped, bitcoin melted, and Treasury yields climbed - TradingView": 1798754084286,
   "n:'NYE day massacre': Bond market melts down, hitting bitcoin, as Trump approves copper tariffs, mulls Iran strikes - Coin": 1798754984635,
-  "n:Crude oil leads commodity gains in 2026 as precious metals plunge - 联合早报": 1798791008154
+  "n:Crude oil leads commodity gains in 2026 as precious metals plunge - 联合早报": 1798791008154,
+  "n:Oil leads commodity gains in 2026, precious metals plunge - Profit by Pakistan Today": 1798795531566
  },
  "lane:BTC@15m": true,
  "tune": {
@@ -4461,7 +4462,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798758585611,
-   "last": 1798793100000,
+   "last": 1798794000000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -4495,7 +4496,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798787407181,
-   "last": 1798793100000,
+   "last": 1798794000000,
    "score": 3,
    "label": "Buy",
    "rules": [
@@ -4520,40 +4521,7 @@
    ],
    "ai": null
   },
-  "BTC@15m": {
-   "side": -1,
-   "entry": 49250.7,
-   "sl": 49519.926840251195,
-   "tp1": 48981.4731597488,
-   "tp2": 48712.24631949759,
-   "sl0": 49519.926840251195,
-   "asset": "BTC",
-   "tf": "15m",
-   "opened": 1798760384487,
-   "last": 1798793100000,
-   "score": -2,
-   "label": "Sell",
-   "rules": [
-    "steady"
-   ],
-   "why": "zig-zag market",
-   "tp1Hit": false,
-   "f": [
-    0.25,
-    0.4554593870890437,
-    0.21456377818504815,
-    0.8513216096994614,
-    -0.7733556770827295,
-    0.32267553727613724,
-    0.5589355866241762,
-    0.36443047543987755,
-    -0.13537165168518148,
-    1.198023993631087,
-    -0.0037886267173307996,
-    0.4274462378736992
-   ],
-   "ai": null
-  },
+  "BTC@15m": null,
   "BTC": {
    "side": -1,
    "entry": 49392,
@@ -4564,7 +4532,7 @@
    "asset": "BTC",
    "tf": "1h",
    "opened": 1798794631109,
-   "last": 1798793100000,
+   "last": 1798794000000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -4598,7 +4566,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798729742554,
-   "last": 1798793100000,
+   "last": 1798794000000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -4634,7 +4602,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798756785367,
-   "last": 1798793100000,
+   "last": 1798794000000,
    "score": -4,
    "label": "Strong sell",
    "rules": [
@@ -4668,7 +4636,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798740561807,
-   "last": 1798793100000,
+   "last": 1798794000000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -4695,6 +4663,24 @@
   }
  },
  "shadowHist": [
+  {
+   "id": "BTC@15m",
+   "asset": "BTC",
+   "tf": "15m",
+   "side": -1,
+   "entry": 49250.7,
+   "exit": 49519.926840251195,
+   "out": "Stop-loss",
+   "why": "zig-zag market",
+   "rules": [
+    "steady"
+   ],
+   "R": -1,
+   "net": -1.183,
+   "opened": 1798760384487,
+   "closed": 1798795531315,
+   "ai": null
+  },
   {
    "id": "ADA",
    "asset": "ADA",
@@ -20762,13 +20748,45 @@
    "R": 0.5000000000000029,
    "ret": 0.8546896552408146,
    "own": false
+  },
+  {
+   "t": 1798760384487,
+   "k": "BTC",
+   "tf": "15m",
+   "dir": -1,
+   "sc": 2,
+   "f": [
+    0.25,
+    0.4554593870890437,
+    0.21456377818504815,
+    0.8513216096994614,
+    -0.7733556770827295,
+    0.32267553727613724,
+    0.5589355866241762,
+    0.36443047543987755,
+    -0.13537165168518148,
+    1.198023993631087,
+    -0.0037886267173307996,
+    0.4274462378736992
+   ],
+   "t1": 0,
+   "t2": 0,
+   "R": -1,
+   "ret": -0.6466457131598101,
+   "own": false
   }
  ],
  "learn": {
-  "at": 1798794631114,
-  "n": 360,
-  "open": 7,
+  "at": 1798795531975,
+  "n": 361,
+  "open": 6,
   "rules": {
+   "steady": {
+    "label": "Zig-zag market",
+    "n": 34,
+    "win": 12,
+    "avg": -0.415
+   },
    "agree": {
     "label": "Higher timeframe not agreeing",
     "n": 141,
@@ -20798,12 +20816,6 @@
     "n": 28,
     "win": 11,
     "avg": -0.287
-   },
-   "steady": {
-    "label": "Zig-zag market",
-    "n": 33,
-    "win": 12,
-    "avg": -0.392
    },
    "hiTF": {
     "label": "Bigger chart said the opposite",
