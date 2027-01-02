@@ -2865,17 +2865,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798855019369,
-  "XAU": 1798855019369,
-  "BZ": 1798855019369,
-  "ETH": 1798855019369,
-  "SOL": 1798855019369,
-  "LINK": 1798855019369,
-  "ADA": 1798855019369,
-  "BTC@15m": 1798855019369
+  "BTC": 1798855920314,
+  "XAU": 1798855920314,
+  "BZ": 1798855920314,
+  "ETH": 1798855920314,
+  "SOL": 1798855920314,
+  "LINK": 1798855920314,
+  "ADA": 1798855920314,
+  "BTC@15m": 1798855920314
  },
  "lastBest": "LINK|4h|-1",
- "updated": "2027-01-02 07:26 (local)",
+ "updated": "2027-01-02 07:42 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2887,7 +2887,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Bitcoin Plunges 45% in 2026, Nearing First Back-to-Back Annual Decline - bloomingbit": 1798682889303,
   "n:US Government Identifies Targets for Post-Quantum Cryptography Migration, Including Bitcoin Signature Scheme; NIST to Ba": 1798684689358,
   "n:Crypto market December 31, 2026: Bitcoin at $51,100, short squeeze, Bittensor hack - CryptoTicker.io": 1798698217194,
   "n:Oil prices surge as Trump weighs fresh military action against Iran - Latest news from Azerbaijan": 1798701817532,
@@ -4583,7 +4582,41 @@
   "open": null
  },
  "shadow": {
-  "ETH": null,
+  "ETH": {
+   "side": -1,
+   "entry": 1549,
+   "sl": 1573.2798947480328,
+   "tp1": 1524.7201052519672,
+   "tp2": 1500.4402105039344,
+   "sl0": 1573.2798947480328,
+   "asset": "ETH",
+   "tf": "1h",
+   "opened": 1798855920310,
+   "last": 1798854300000,
+   "score": -4,
+   "label": "Strong sell",
+   "rules": [
+    "agree",
+    "chop"
+   ],
+   "why": "higher timeframe not agreeing, choppy market",
+   "tp1Hit": false,
+   "f": [
+    0.5,
+    0.7030731350526566,
+    0.1522107428621212,
+    0.22089326034115417,
+    1.5235681899593672,
+    0.9126046068183331,
+    -0.5450892475335392,
+    1.0449707229624636,
+    -0.2655200952573507,
+    1.1070192851148504,
+    0.48756389279484524,
+    0.29135216908521044
+   ],
+   "ai": null
+  },
   "SOL": {
    "side": -1,
    "entry": 58.64,
@@ -4594,7 +4627,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798849619743,
-   "last": 1798853400000,
+   "last": 1798854300000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -4630,7 +4663,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798853220469,
-   "last": 1798853400000,
+   "last": 1798854300000,
    "score": -4,
    "label": "Strong sell",
    "rules": [
@@ -4666,7 +4699,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798841496479,
-   "last": 1798853400000,
+   "last": 1798854300000,
    "score": -4,
    "label": "Strong sell",
    "rules": [
@@ -4702,7 +4735,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798849619744,
-   "last": 1798853400000,
+   "last": 1798854300000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -4738,7 +4771,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798853220468,
-   "last": 1798853400000,
+   "last": 1798854300000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -22568,9 +22601,9 @@
   }
  ],
  "learn": {
-  "at": 1798855019369,
+  "at": 1798855920314,
   "n": 399,
-  "open": 5,
+  "open": 6,
   "rules": {
    "agree": {
     "label": "Higher timeframe not agreeing",
