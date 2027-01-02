@@ -2865,17 +2865,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798870340441,
-  "XAU": 1798870340441,
-  "BZ": 1798870340441,
-  "ETH": 1798870340441,
-  "SOL": 1798870340441,
-  "LINK": 1798870340441,
-  "ADA": 1798870340441,
-  "BTC@15m": 1798870340441
+  "BTC": 1798871239296,
+  "XAU": 1798871239296,
+  "BZ": 1798871239296,
+  "ETH": 1798871239296,
+  "SOL": 1798871239296,
+  "LINK": 1798871239296,
+  "ADA": 1798871239296,
+  "BTC@15m": 1798871239296
  },
  "lastBest": "ADA|4h|-1",
- "updated": "2027-01-02 11:42 (local)",
+ "updated": "2027-01-02 11:57 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -2887,7 +2887,6 @@
  },
  "walletHello": true,
  "seen": {
-  "n:Crypto market December 31, 2026: Bitcoin at $51,100, short squeeze, Bittensor hack - CryptoTicker.io": 1798698217194,
   "n:Oil prices surge as Trump weighs fresh military action against Iran - Latest news from Azerbaijan": 1798701817532,
   "n:Oil prices surge over 4% as Iran reports 7 tanker fires, Trump reportedly weighs fresh strikes - Anadolu Ajansı": 1798702717472,
   "n:Cryptocurrency crash latest – Bitcoin and Ethereum plunge to one year low as new Clucoin currency surges - The Sun": 1798707216853,
@@ -4591,7 +4590,7 @@
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798855920310,
-   "last": 1798868700000,
+   "last": 1798869600000,
    "score": -4,
    "label": "Strong sell",
    "rules": [
@@ -4626,7 +4625,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798849619743,
-   "last": 1798868700000,
+   "last": 1798869600000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -4662,7 +4661,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798853220469,
-   "last": 1798868700000,
+   "last": 1798869600000,
    "score": -4,
    "label": "Strong sell",
    "rules": [
@@ -4697,7 +4696,7 @@
    "asset": "BZ",
    "tf": "1h",
    "opened": 1798870340438,
-   "last": 1798868700000,
+   "last": 1798869600000,
    "score": 2,
    "label": "Buy",
    "rules": [
@@ -4732,7 +4731,7 @@
    "asset": "ADA",
    "tf": "1h",
    "opened": 1798870340436,
-   "last": 1798868700000,
+   "last": 1798869600000,
    "score": -2,
    "label": "Sell",
    "rules": [
@@ -4766,7 +4765,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798849619744,
-   "last": 1798868700000,
+   "last": 1798869600000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -4802,7 +4801,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798866718644,
-   "last": 1798868700000,
+   "last": 1798869600000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -22703,7 +22702,7 @@
   }
  ],
  "learn": {
-  "at": 1798870340441,
+  "at": 1798871239296,
   "n": 400,
   "open": 7,
   "rules": {
