@@ -2865,17 +2865,17 @@
   "XAU": 1797949145031
  },
  "lastCheck": {
-  "BTC": 1798867639651,
-  "XAU": 1798867639651,
-  "BZ": 1798867639651,
-  "ETH": 1798867639651,
-  "SOL": 1798867639651,
-  "LINK": 1798867639651,
-  "ADA": 1798867639651,
-  "BTC@15m": 1798867639651
+  "BTC": 1798868539898,
+  "XAU": 1798868539899,
+  "BZ": 1798868539899,
+  "ETH": 1798868539899,
+  "SOL": 1798868539899,
+  "LINK": 1798868539899,
+  "ADA": 1798868539899,
+  "BTC@15m": 1798868539899
  },
  "lastBest": "ADA|4h|-1",
- "updated": "2027-01-02 10:57 (local)",
+ "updated": "2027-01-02 11:12 (local)",
  "tgWelcomed": true,
  "wallet": {
   "start": 100,
@@ -4584,14 +4584,14 @@
   "ETH": {
    "side": -1,
    "entry": 1549,
-   "sl": 1573.2798947480328,
+   "sl": 1549,
    "tp1": 1524.7201052519672,
    "tp2": 1500.4402105039344,
    "sl0": 1573.2798947480328,
    "asset": "ETH",
    "tf": "1h",
    "opened": 1798855920310,
-   "last": 1798866000000,
+   "last": 1798866900000,
    "score": -4,
    "label": "Strong sell",
    "rules": [
@@ -4599,7 +4599,7 @@
     "chop"
    ],
    "why": "higher timeframe not agreeing, choppy market",
-   "tp1Hit": false,
+   "tp1Hit": true,
    "f": [
     0.5,
     0.7030731350526566,
@@ -4626,7 +4626,7 @@
    "asset": "SOL",
    "tf": "1h",
    "opened": 1798849619743,
-   "last": 1798866000000,
+   "last": 1798866900000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -4662,7 +4662,7 @@
    "asset": "BTC",
    "tf": "15m",
    "opened": 1798853220469,
-   "last": 1798866000000,
+   "last": 1798866900000,
    "score": -4,
    "label": "Strong sell",
    "rules": [
@@ -4688,42 +4688,7 @@
   },
   "BTC": null,
   "BZ": null,
-  "ADA": {
-   "side": -1,
-   "entry": 0.12435,
-   "sl": 0.12435,
-   "tp1": 0.12194025426985582,
-   "tp2": 0.11953050853971163,
-   "sl0": 0.12675974573014417,
-   "asset": "ADA",
-   "tf": "1h",
-   "opened": 1798841496479,
-   "last": 1798866000000,
-   "score": -4,
-   "label": "Strong sell",
-   "rules": [
-    "agree",
-    "chop",
-    "spike"
-   ],
-   "why": "higher timeframe not agreeing, choppy market, volume spike (chasing)",
-   "tp1Hit": true,
-   "f": [
-    0.5,
-    0.4644647085812932,
-    0.11498623639273613,
-    -0.19281951345941134,
-    0.49211395655982093,
-    0.0025714999999998517,
-    2,
-    1.2919156843019353,
-    -0.05705735253612333,
-    0.9661992271053248,
-    -0.06224723136703101,
-    0.34235977251867056
-   ],
-   "ai": null
-  },
+  "ADA": null,
   "LINK": {
    "side": -1,
    "entry": 7.216,
@@ -4734,7 +4699,7 @@
    "asset": "LINK",
    "tf": "1h",
    "opened": 1798849619744,
-   "last": 1798866000000,
+   "last": 1798866900000,
    "score": -5,
    "label": "Strong sell",
    "rules": [
@@ -4770,7 +4735,7 @@
    "asset": "XAU",
    "tf": "1h",
    "opened": 1798866718644,
-   "last": 1798866000000,
+   "last": 1798866900000,
    "score": -3,
    "label": "Sell",
    "rules": [
@@ -4796,6 +4761,26 @@
   }
  },
  "shadowHist": [
+  {
+   "id": "ADA",
+   "asset": "ADA",
+   "tf": "1h",
+   "side": -1,
+   "entry": 0.12435,
+   "exit": 0.11953050853971163,
+   "out": "TP2",
+   "why": "higher timeframe not agreeing, choppy market, volume spike (chasing)",
+   "rules": [
+    "agree",
+    "chop",
+    "spike"
+   ],
+   "R": 1.5,
+   "net": 1.448,
+   "opened": 1798841496479,
+   "closed": 1798868539888,
+   "ai": null
+  },
   {
    "id": "XAU",
    "asset": "XAU",
@@ -12219,25 +12204,6 @@
    "net": 1.417,
    "opened": 1797763478157,
    "closed": 1797772503011,
-   "ai": null
-  },
-  {
-   "id": "BTC@15m",
-   "asset": "BTC",
-   "tf": "15m",
-   "side": -1,
-   "entry": 46373.6,
-   "exit": 46554.7,
-   "out": "Signal flipped",
-   "why": "Strong signal on 15m, zig-zag market",
-   "rules": [
-    "weak",
-    "steady"
-   ],
-   "R": -0.657,
-   "net": -0.825,
-   "opened": 1797763478158,
-   "closed": 1797767977617,
    "ai": null
   }
  ],
@@ -22641,30 +22607,56 @@
    "R": 1.5,
    "ret": 0.17315995083504462,
    "own": false
+  },
+  {
+   "t": 1798841496479,
+   "k": "ADA",
+   "tf": "1h",
+   "dir": -1,
+   "sc": 4,
+   "f": [
+    0.5,
+    0.4644647085812932,
+    0.11498623639273613,
+    -0.19281951345941134,
+    0.49211395655982093,
+    0.0025714999999998517,
+    2,
+    1.2919156843019353,
+    -0.05705735253612333,
+    0.9661992271053248,
+    -0.06224723136703101,
+    0.34235977251867056
+   ],
+   "t1": 1,
+   "t2": 1,
+   "R": 1.5000000000000087,
+   "ret": 2.806810289679357,
+   "own": false
   }
  ],
  "learn": {
-  "at": 1798867639651,
+  "at": 1798868539898,
   "n": 400,
-  "open": 6,
+  "open": 5,
   "rules": {
    "agree": {
     "label": "Higher timeframe not agreeing",
-    "n": 156,
-    "win": 58,
-    "avg": -0.345
-   },
-   "spike": {
-    "label": "Volume spike (chasing)",
-    "n": 120,
-    "win": 49,
-    "avg": -0.319
+    "n": 157,
+    "win": 59,
+    "avg": -0.334
    },
    "chop": {
     "label": "Choppy market",
-    "n": 207,
-    "win": 79,
-    "avg": -0.35
+    "n": 208,
+    "win": 80,
+    "avg": -0.342
+   },
+   "spike": {
+    "label": "Volume spike (chasing)",
+    "n": 121,
+    "win": 50,
+    "avg": -0.305
    },
    "edge": {
     "label": "Similar past signals lost",
@@ -22680,15 +22672,15 @@
    },
    "weak": {
     "label": "Strong signal on 15m",
-    "n": 21,
+    "n": 20,
     "win": 12,
-    "avg": 0.238
+    "avg": 0.291
    },
    "steady": {
     "label": "Zig-zag market",
-    "n": 35,
+    "n": 34,
     "win": 13,
-    "avg": -0.368
+    "avg": -0.354
    },
    "pause": {
     "label": "Pause after 2 stop-losses",
